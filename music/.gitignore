@@ -1,0 +1,7 @@
+# Local experiments, render output and intermediate files
+.local/
+.cache/
+renders/
+*.wav
+*.m4a
+!/flow/flow.m4a

@@ -1,0 +1,20 @@
+{
+  "name": "caffold-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc && node tools/prepare.mjs",
+    "capture": "tsc && node tools/capture-all.mjs",
+    "serve": "node tools/serve.mjs",
+    "check:video": "npm run build && node tools/video-live.mjs",
+    "check": "npm run build && node tools/check.mjs"
+  },
+  "dependencies": {
+    "lit": "3.3.3",
+    "lucide": "1.22.0"
+  },
+  "devDependencies": {
+    "playwright": "1.61.1",
+    "typescript": "5.9.3"
+  }
+}

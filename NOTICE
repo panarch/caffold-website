@@ -1,0 +1,15 @@
+Caffold Website
+Copyright 2026 Taehoon Moon (panarch)
+https://caffold.dev/
+
+The original work in this project includes the Caffold website, the
+introduction film, the original score "Flow" and the code used to
+produce them. These works are licensed under the Apache License,
+Version 2.0 (see LICENSE).
+
+This project incorporates code and assets from Caffold.
+https://github.com/panarch/caffold
+
+Third-party components retain their respective licenses. See
+site/public/licenses/ and video/film-locales/fonts/ for bundled
+notices and site/README.md for additional credits.

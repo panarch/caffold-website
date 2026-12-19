@@ -1,0 +1,8 @@
+node_modules/
+.npm-cache/
+.browsers/
+dist/
+review/
+/REVIEW.md
+/public/assets/scenes/
+/tools/**/*.json

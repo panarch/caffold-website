@@ -1,0 +1,211 @@
+# Column and box names
+In review|검토 중|レビュー中|En revisión|审核中|審查中|Em revisão|En révision|In Prüfung|In revisione|На проверке|قيد المراجعة
+Shipped|배포 완료|公開済み|Publicado|已发布|已發布|Publicado|Publié|Veröffentlicht|Pubblicato|Выпущено|تم النشر
+Watching|모니터링|監視中|Seguimiento|监控中|監控中|Monitoramento|Suivi|Überwachung|Monitoraggio|Мониторинг|المراقبة
+Film · Shot list|영상 · 장면 목록|動画・カット一覧|Vídeo · Tomas|视频 · 分镜|影片 · 分鏡|Vídeo · Cenas|Film · Plans|Film · Szenen|Video · Scene|Видео · Кадры|الفيديو · اللقطات
+Translating|번역 중|翻訳中|En traducción|翻译中|翻譯中|Em tradução|Traduction|Übersetzung|Traduzione|Перевод|قيد الترجمة
+Language QA|언어 검수|言語チェック|Control de idiomas|语言检查|語言檢查|Revisão linguística|Relecture|Sprachprüfung|Verifica lingue|Проверка языков|مراجعة اللغات
+Design|디자인|デザイン|Diseño|设计|設計|Design|Design|Design|Design|Дизайн|تصميم
+Mobile layouts|모바일 시안|モバイル案|Diseños móviles|移动布局|行動版配置|Layouts móveis|Maquettes mobiles|Mobile Layouts|Layout mobili|Мобильные макеты|تصاميم الهاتف
+Release|출시|リリース|Versión|发布|發布|Versão|Sortie|Release|Rilascio|Релиз|إصدار
+Live checks|운영 점검|公開後の確認|Pruebas en vivo|上线检查|上線檢查|Testes em produção|Suivi en production|Live-Tests|Test in produzione|После выпуска|فحوص ما بعد النشر
+User guide|사용 안내|利用ガイド|Guía de uso|用户指南|使用指南|Guia de uso|Guide d’utilisation|Handbuch|Guida utente|Руководство|دليل المستخدم
+Device lab|기기 테스트|端末テスト|Dispositivos|设备测试|裝置測試|Dispositivos|Appareils|Gerätetests|Dispositivi|Устройства|الأجهزة
+Playback|재생|再生|Reproducción|播放|播放|Reprodução|Lecture|Wiedergabe|Riproduzione|Просмотр|تشغيل
+Type & direction|글꼴과 방향|書体と方向|Texto y dirección|字体与方向|字型與方向|Texto e direção|Police et sens|Schrift und Richtung|Testo e direzione|Шрифт и направление|الخط والاتجاه
+Ready|준비 완료|準備完了|Listo|就绪|就緒|Pronto|Prêt|Bereit|Pronto|Готово|جاهز
+Website|웹사이트|サイト|Web|网站|網站|Site|Site|Website|Sito|Сайт|الموقع
+In progress|진행 중|進行中|En curso|进行中|進行中|Em curso|En cours|Läuft|In corso|В работе|قيد العمل
+Film|영상|動画|Vídeo|视频|影片|Vídeo|Film|Film|Video|Видео|فيديو
+Checks|검사|テスト|Pruebas|测试|測試|Testes|Tests|Tests|Test|Тесты|فحص
+Languages|언어|言語|Idiomas|语言|語言|Idiomas|Langues|Sprachen|Lingue|Языки|لغات
+Access|접근성|操作|Acceso|访问|存取|Acesso|Accès|Zugriff|Accesso|Доступ|وصول
+Review|검토|確認|Revisar|审核|審查|Revisão|À revoir|Prüfen|Verifica|Проверка|مراجعة
+Live|공개|公開中|En línea|已上线|已上線|No ar|En ligne|Online|Online|В сети|منشور
+Agents|에이전트|エージェント|Agentes|智能体|代理|Agentes|Agents|Agenten|Agenti|Агенты|وكلاء
+Routes|경로|経路|Rutas|路由|路由|Rotas|Routes|Routen|Percorsi|Пути|مسارات
+Performance|성능|性能|Rendimiento|性能|效能|Desempenho|Performance|Leistung|Prestazioni|Скорость|الأداء
+Scheduled|예약됨|予約済み|Programado|已安排|已排程|Agendado|Planifié|Geplant|Pianificato|По плану|مجدول
+Waiting|대기 중|待機中|En espera|等待|等待|Aguardando|En attente|Wartet|In attesa|Ожидание|انتظار
+Reports|보고서|報告|Informes|报告|報告|Relatórios|Rapports|Berichte|Rapporti|Отчёты|تقارير
+Keys|단축키|キー|Teclas|按键|按鍵|Teclas|Touches|Tasten|Tasti|Клавиши|مفاتيح
+Queued|대기열|順番待ち|En cola|排队中|排隊中|Na fila|En file|In Warteschlange|In coda|В очереди|في الصف
+Approval|승인|承認|Permisos|审批|核准|Aprovação|Validation|Freigabe|Consenso|Допуск|موافقة
+Preview|미리보기|プレビュー|Vista previa|预览|預覽|Prévia|Aperçu|Vorschau|Anteprima|Просмотр|معاينة
+Needs decision|결정 필요|選択待ち|Por decidir|待决定|待決定|A decidir|À décider|Auswahl nötig|Da decidere|Нужен выбор|بانتظار قرار
+Pass|통과|合格|Correcto|通过|通過|Passou|Réussi|Bestanden|Superato|Успешно|نجاح
+Approved|승인됨|承認済み|Aprobado|已批准|已核准|Aprovado|Validé|Freigegeben|Approvato|Одобрено|معتمد
+Choice B|B안|B案|Opción B|方案 B|方案 B|Opção B|Option B|Variante B|Scelta B|Вариант B|الخيار B
+1 to review|1건 검토|要確認 1件|1 pendiente|1 项待审|1 項待審|1 pendente|1 à revoir|1 offen|1 verifica|1 к проверке|مراجعة واحدة
+Reported|보고 완료|報告済み|Enviado|已报告|已回報|Enviado|Envoyé|Gemeldet|Inviato|Отправлено|تم الإبلاغ
+Weekly check|주간 점검|週次チェック|Control semanal|每周检查|每週檢查|Revisão semanal|Bilan hebdo|Wochencheck|Test settimanale|Плановая проверка|الفحص الأسبوعي
+Run weekly checks|주간 검사 실행|週次テストを実行|Ejecutar pruebas|运行每周检查|執行每週檢查|Rodar testes|Lancer les tests|Tests starten|Avvia i test|Запуск тестов|تشغيل الفحوص
+Every Monday|매주 월요일|毎週月曜日|Cada lunes|每周一|每週一|Toda segunda|Chaque lundi|Jeden Montag|Ogni lunedì|По понедельникам|كل اثنين
+Review findings|결과 검토|結果を確認|Revisar resultados|查看结果|檢視結果|Rever resultados|Bilan des tests|Befunde prüfen|Esamina risultati|Разбор итогов|مراجعة النتائج
+Check the protocol|프로토콜 점검|プロトコル確認|Probar protocolo|检查协议|檢查協定|Ver protocolo|Vérifier le protocole|Protokoll prüfen|Verifica protocollo|Тест протокола|فحص البروتوكول
+Test tool calls|도구 호출 테스트|ツール呼び出し|Probar llamadas|测试工具调用|測試工具呼叫|Testar chamadas|Tester les appels|Toolaufrufe testen|Test chiamate|Вызов инструментов|اختبار استدعاء الأدوات
+Compare releases|버전 비교|バージョン比較|Comparar versiones|对比版本|比較版本|Comparar versões|Comparer les versions|Versionen prüfen|Confronta versioni|Сверка версий|مقارنة الإصدارات
+Check permissions|권한 확인|権限の確認|Revisar permisos|检查权限|檢查權限|Ver permissões|Vérifier les droits|Rechte prüfen|Verifica permessi|Проверка прав|فحص الأذونات
+Test the CLI|CLI 테스트|CLIテスト|Probar CLI|测试 CLI|測試 CLI|Testar CLI|Tester la CLI|CLI testen|Test CLI|Проверка CLI|اختبار CLI
+Verify streaming|스트리밍 확인|配信確認|Verificar flujo|验证流式输出|驗證串流|Verificar fluxo|Vérifier le flux|Stream testen|Verifica flusso|Проверка потока|اختبار البث
+Test approval model|승인 모델 시험|承認モデル検証|Probar aprobación|测试审批模型|測試核准模型|Testar aprovação|Tester la validation|Freigabe testen|Prova consenso|Тест разрешений|اختبار نموذج الموافقة
+Write the brief|기획안 작성|要件をまとめる|Redactar el plan|编写需求|撰寫需求|Criar o plano|Rédiger le brief|Konzept erstellen|Scrivi il piano|Подготовить ТЗ|كتابة المتطلبات
+Build the homepage|홈페이지 제작|ホームを作成|Crear la portada|制作首页|製作首頁|Criar a página inicial|Créer l’accueil|Startseite bauen|Crea la home|Создать главную|بناء الصفحة الرئيسية
+Translate homepage|홈페이지 번역|ホームを翻訳|Traducir portada|翻译首页|翻譯首頁|Traduzir o site|Traduire l’accueil|Seite übersetzen|Traduci la home|Перевод сайта|ترجمة الرئيسية
+Set breakpoints|분기점 설정|切り替え幅を設定|Puntos de corte|设置断点|設定斷點|Definir quebras|Seuils d’affichage|Umbrüche setzen|Punti di rottura|Точки перехода|نقاط التحول
+Match all sizes|모든 크기에 맞추기|全サイズに対応|Ajustar tamaños|适配所有尺寸|配合各種尺寸|Ajustar tamanhos|Adapter les tailles|Größen anpassen|Adatta misure|Подогнать размеры|ضبط المقاسات
+Prepare assets|소재 준비|素材を準備|Preparar recursos|准备素材|準備素材|Preparar recursos|Préparer les visuels|Material sammeln|Prepara risorse|Подготовить файлы|تجهيز الموارد
+Assemble the hero|첫 화면 구성|冒頭を構成|Diseñar cabecera|组装首屏|組合首屏|Montar destaque|Créer l’en-tête|Kopf gestalten|Componi testata|Первый экран|بناء الواجهة
+Homepage layout options|홈페이지 시안|ホームの候補|Opciones de diseño|首页方案|首頁方案|Opções de layout|Choix de maquettes|Layoutvarianten|Opzioni di layout|Варианты макета|خيارات التخطيط
+Review both layouts|두 시안 검토|両案を確認|Revisar diseños|评审两个方案|審查兩個方案|Rever opções|Examiner les options|Entwürfe prüfen|Verifica proposte|Проверить макеты|مراجعة التصميمين
+Compare the previews|미리보기 비교|プレビュー比較|Comparar vistas|对比预览|比較預覽|Comparar prévias|Comparer les aperçus|Vorschauvergleich|Confronta viste|Сравнить версии|مقارنة المعاينات
+Check the foldable|폴더블 점검|折りたたみ確認|Probar plegable|检查折叠屏|檢查摺疊螢幕|Testar dobrável|Tester le pliable|Faltgerät testen|Test pieghevole|Складной экран|اختبار الهاتف القابل للطي
+Try two screens|화면 두 개 시험|2画面を試す|Dos pantallas|测试双屏|測試雙螢幕|Duas telas|Deux écrans|Zwei Bildschirme|Due schermi|Два экрана|تجربة شاشتين
+Choose a mobile layout|모바일 시안 선택|モバイル案を選択|Elegir diseño móvil|选择移动布局|選擇行動版配置|Escolher layout móvel|Choisir la version mobile|Mobiles Layout wählen|Scegli il layout mobile|Выбрать макет|اختيار تصميم الهاتف
+Video captions|영상 자막|動画字幕|Subtítulos|视频字幕|影片字幕|Legendas|Sous-titres|Untertitel|Sottotitoli|Субтитры|ترجمة الفيديو
+Review the captions|자막 검토|字幕の確認|Revisar subtítulos|检查字幕|檢查字幕|Rever legendas|Relire les sous-titres|Untertitel prüfen|Rivedi sottotitoli|Сверить субтитры|مراجعة الترجمة
+Review the walkthrough|안내 검토|解説を確認|Revisar tutorial|审核教程|審查教學|Rever tutorial|Relire le guide|Anleitung prüfen|Rivedi guida|Проверить обзор|مراجعة الشرح
+Japanese examples|일본어 예시|日本語の例|Ejemplos en japonés|日语示例|日文範例|Exemplos em japonês|Exemples en japonais|Japanische Beispiele|Esempi in giapponese|Примеры на японском|أمثلة يابانية
+Check terminology|용어 확인|用語を確認|Revisar términos|检查术语|檢查術語|Rever termos|Vérifier les termes|Begriffe prüfen|Verifica termini|Сверить термины|فحص المصطلحات
+FAQ for self-hosting|직접 호스팅 FAQ|自前ホストのFAQ|FAQ de alojamiento|自托管常见问题|自架常見問題|FAQ de hospedagem|FAQ auto-hébergement|FAQ zum Selbsthosting|FAQ self-hosting|Частые вопросы|أسئلة الاستضافة الذاتية
+Read the answers|답변 읽기|回答を読む|Leer respuestas|阅读回答|閱讀回答|Ler respostas|Lire les réponses|Antworten lesen|Leggi risposte|Прочитать ответы|قراءة الإجابات
+Record the next guide|다음 가이드 녹화|次の解説を収録|Grabar otra guía|录制下一期指南|錄製下期指南|Gravar novo guia|Filmer le prochain guide|Neuen Guide drehen|Registra la guida|Записать инструкцию|تسجيل الدليل التالي
+Choose a scene|장면 선택|場面選択|Elegir escena|选择场景|選擇場景|Escolher cena|Choisir une scène|Szene wählen|Scegli scena|Выбрать сцену|اختيار مشهد
+Review the shortcuts|단축키 검토|ショートカット確認|Revisar atajos|检查快捷键|檢查快速鍵|Rever atalhos|Revoir les raccourcis|Kurzbefehle prüfen|Rivedi scorciatoie|Проверка клавиш|مراجعة الاختصارات
+Review key hints|키 힌트 검토|キーヒント確認|Revisar pistas|检查按键提示|檢查按鍵提示|Rever dicas|Vérifier les touches|Hinweise prüfen|Verifica suggerimenti|Проверка подсказок|مراجعة التلميحات
+Showcase clips|시연 영상|デモ映像|Clips de muestra|演示片段|示範片段|Demonstrações|Extraits de démo|Demo-Clips|Clip demo|Демонстрации|مقاطع العرض
+Pick a thumbnail|썸네일 선택|サムネイル選択|Elegir miniatura|选缩略图|選縮圖|Escolher miniatura|Choisir la vignette|Vorschaubild wählen|Scegli miniatura|Выбрать обложку|اختيار صورة مصغرة
+Keyboard shortcuts|키보드 단축키|キーボード操作|Atajos de teclado|键盘快捷键|鍵盤快速鍵|Atalhos de teclado|Raccourcis clavier|Tastenkürzel|Scorciatoie da tastiera|Сочетания клавиш|اختصارات لوحة المفاتيح
+Check shortcuts|단축키 점검|キー操作の検証|Probar atajos|测试快捷键|測試快速鍵|Testar atalhos|Tester les raccourcis|Kürzel testen|Prova scorciatoie|Тест клавиш|فحص الاختصارات
+Getting started|시작하기|はじめに|Primeros pasos|快速入门|快速入門|Primeiros passos|Premiers pas|Erste Schritte|Primi passi|Начало работы|البدء
+Write the guide|가이드 작성|ガイド執筆|Redactar guía|编写指南|撰寫指南|Escrever guia|Rédiger le guide|Anleitung schreiben|Scrivi guida|Написать введение|كتابة الدليل
+Install guides|설치 안내|導入ガイド|Guías de instalación|安装指南|安裝指南|Guias de instalação|Guides d’installation|Installationshilfen|Guide di installazione|Установка|أدلة التثبيت
+Verify both paths|두 경로 확인|両方の手順を確認|Probar ambas rutas|验证两种方法|驗證兩種方式|Testar as duas vias|Vérifier les deux voies|Beide Wege prüfen|Verifica i metodi|Проверить оба пути|فحص المسارين
+Tablet preview|태블릿 미리보기|タブレット表示|Vista de tableta|平板预览|平板預覽|Prévia no tablet|Aperçu tablette|Tablet-Vorschau|Anteprima tablet|Вид на планшете|معاينة الجهاز اللوحي
+Try landscape|가로 모드 시험|横向きを試す|Modo horizontal|横屏测试|橫向測試|Modo paisagem|Mode paysage|Querformat testen|Prova orizzontale|Альбомный вид|تجربة الوضع الأفقي
+Starter project|시작 프로젝트|サンプルプロジェクト|Proyecto inicial|入门项目|入門專案|Projeto inicial|Projet de départ|Startprojekt|Progetto iniziale|Стартовый проект|مشروع أولي
+Open the example|예시 열기|サンプルを開く|Abrir ejemplo|打开示例|開啟範例|Abrir exemplo|Ouvrir l’exemple|Beispiel öffnen|Apri esempio|Открыть пример|فتح المثال
+Homepage uptime|홈페이지 가동 상태|ホーム稼働状況|Disponibilidad web|首页可用性|首頁可用性|Disponibilidade|Disponibilité du site|Verfügbarkeit|Disponibilità sito|Доступность сайта|توافر الموقع
+Check production|운영 환경 점검|本番の確認|Probar producción|检查生产环境|檢查正式環境|Testar produção|Tester la production|Produktivtest|Test in produzione|Проверить сайт|فحص الموقع المنشور
+Launch check|출시 점검|公開時の確認|Control inicial|上线检查|上線檢查|Teste inicial|Test au lancement|Startprüfung|Test di lancio|При запуске|فحص الإطلاق
+Next morning|다음 날 아침|翌朝|Mañana siguiente|次日早晨|次日早晨|Manhã seguinte|Le lendemain matin|Am nächsten Morgen|Mattina seguente|Наутро|صباح الغد
+Video delivery|영상 전송|動画配信|Entrega del vídeo|视频分发|影片傳送|Entrega de vídeo|Diffusion vidéo|Videoauslieferung|Invio video|Доставка видео|توصيل الفيديو
+Check edge cache|엣지 캐시 확인|キャッシュ確認|Ver caché local|检查边缘缓存|檢查邊緣快取|Ver cache de borda|Vérifier le cache|Edge-Cache prüfen|Controlla cache|Проверить кеш|فحص ذاكرة التخزين
+Delivery check|전송 점검|配信確認|Probar entrega|分发检查|傳送測試|Teste de entrega|Test de diffusion|Lieferprüfung|Test di invio|Тест доставки|فحص التوصيل
+Install links|설치 링크|インストールリンク|Enlaces de instalación|安装链接|安裝連結|Links de instalação|Liens d’installation|Installationslinks|Link di installazione|Ссылки установки|روابط التثبيت
+Check downloads|다운로드 확인|ダウンロード確認|Probar descargas|检查下载|檢查下載|Testar downloads|Tester le téléchargement|Downloads prüfen|Verifica download|Проверить загрузки|فحص التنزيلات
+Install test|설치 시험|インストール試験|Prueba de instalación|安装测试|安裝測試|Teste de instalação|Test d’installation|Installationstest|Test di installazione|Тест установки|اختبار التثبيت
+Agent versions|에이전트 버전|エージェントの版|Versiones de agentes|智能体版本|代理版本|Versões dos agentes|Versions des agents|Agentenversionen|Versioni agenti|Версии агентов|إصدارات الوكلاء
+CLI digest|CLI 요약|CLI まとめ|Resumen CLI|CLI 摘要|CLI 摘要|Resumo CLI|Bilan CLI|CLI-Bericht|Riepilogo CLI|Обзор CLI|ملخص CLI
+Guide links|가이드 링크|ガイドのリンク|Enlaces de la guía|指南链接|指南連結|Links do guia|Liens du guide|Anleitungslinks|Link della guida|Ссылки справки|روابط الدليل
+Scan pages|페이지 검사|ページ走査|Analizar páginas|扫描页面|掃描頁面|Examinar páginas|Analyser les pages|Seiten prüfen|Analizza pagine|Проверить страницы|مسح الصفحات
+Link audit|링크 점검|リンク監査|Verificar enlaces|链接审核|連結審查|Revisar links|Audit des liens|Linkprüfung|Verifica link|Аудит ссылок|تدقيق الروابط
+Missing strings|누락된 문구|未翻訳の文言|Textos ausentes|缺失文本|缺漏字串|Textos ausentes|Textes manquants|Fehlende Texte|Testi mancanti|Пропуски перевода|النصوص الناقصة
+Review strings|문구 검토|文言の確認|Revisar textos|检查文本|檢查字串|Rever textos|Relire les textes|Texte prüfen|Rivedi testi|Проверить строки|مراجعة النصوص
+Locale audit|언어 점검|言語監査|Revisar idiomas|语言审核|語言審查|Rever idiomas|Audit des langues|Sprachprüfung|Verifica lingue|Аудит языков|تدقيق اللغات
+Approve the preview|미리보기 승인|プレビュー承認|Aprobar vista|批准预览|核准預覽|Aprovar prévia|Valider l’aperçu|Vorschau freigeben|Approva anteprima|Одобрить макет|اعتماد المعاينة
+Review the preview|미리보기 검토|プレビュー確認|Revisar vista|检查预览|檢查預覽|Rever prévia|Vérifier l’aperçu|Vorschau prüfen|Verifica anteprima|Проверить макет|مراجعة المعاينة
+Stage the release|배포 준비|公開準備|Preparar versión|准备发布|準備發布|Preparar versão|Préparer la sortie|Release planen|Prepara rilascio|Подготовка релиза|تجهيز الإصدار
+Stage the build|빌드 준비|ビルド準備|Preparar build|准备构建|準備建置|Preparar build|Préparer le build|Build vorbereiten|Prepara build|Подготовить сборку|تجهيز النسخة
+Publish caffold.dev|caffold.dev 공개|caffold.dev 公開|Publicar caffold.dev|发布 caffold.dev|發布 caffold.dev|Publicar caffold.dev|Publier caffold.dev|caffold.dev starten|Pubblica caffold.dev|Запуск caffold.dev|نشر caffold.dev
+Deploy the site|사이트 배포|サイト公開|Publicar el sitio|部署网站|部署網站|Publicar site|Déployer le site|Website starten|Pubblica sito|Запустить сайт|نشر الموقع
+Check the live site|운영 사이트 확인|本番サイト確認|Verificar sitio|检查线上网站|檢查正式網站|Verificar site|Contrôler le site|Website prüfen|Controlla sito|Проверить сайт|فحص الموقع
+Verify the homepage|홈페이지 확인|ホーム確認|Probar portada|检查首页|檢查首頁|Testar página|Tester l’accueil|Startseite testen|Test della home|Тест главной|فحص الرئيسية
+Build locale pages|언어별 페이지|多言語ページ|Páginas por idioma|多语言页面|多語頁面|Páginas por idioma|Pages traduites|Sprachversionen|Pagine tradotte|Языковые версии|صفحات اللغات
+Render 12 locales|12개 언어 생성|12言語で出力|Crear 12 versiones|生成 12 种语言|產生 12 種語言|Gerar 12 idiomas|Générer 12 langues|12 Sprachen bauen|Genera 12 lingue|Сборка 12 языков|إنتاج 12 لغة
+Stage assets|소재 준비|素材の準備|Preparar recursos|准备资源|準備資源|Preparar recursos|Préparer les fichiers|Assets bereitstellen|Prepara risorse|Сбор ресурсов|تجهيز الملفات
+Publish the poster|포스터 공개|ポスター公開|Publicar cartel|发布海报|發布海報|Publicar pôster|Publier l’affiche|Poster hochladen|Pubblica poster|Загрузка обложки|نشر الملصق
+Probe the CDN|CDN 점검|CDN確認|Probar CDN|检查 CDN|檢查 CDN|Testar CDN|Tester le CDN|CDN testen|Test CDN|Проверка CDN|فحص CDN
+Check the cache|캐시 확인|キャッシュ確認|Ver caché|检查缓存|檢查快取|Ver cache|Vérifier le cache|Cache prüfen|Verifica cache|Проверить кеш|فحص الذاكرة المؤقتة
+Run link checks|링크 검사|リンク確認|Probar enlaces|检查链接|檢查連結|Testar links|Tester les liens|Links prüfen|Controlla link|Проверка ссылок|فحص الروابط
+Scan the links|링크 검색|リンクを走査|Buscar enlaces|扫描链接|掃描連結|Buscar links|Analyser les liens|Links durchsuchen|Scansiona link|Сканировать ссылки|مسح الروابط
+Check redirects|리디렉션 확인|転送確認|Ver redirecciones|检查重定向|檢查重新導向|Redirecionamentos|Redirections|Weiterleitungen|Reindirizzamenti|Перенаправления|فحص التوجيه
+Verify redirects|경로 확인|転送先を確認|Validar rutas|核对跳转|確認轉址|Verificar rotas|Vérifier les cibles|Ziele prüfen|Verifica percorsi|Проверить пути|فحص المسارات
+Check text contrast|대비 확인|コントラスト|Contraste|检查对比度|檢查對比度|Contraste|Contraste|Kontrast prüfen|Contrasto|Контраст текста|تباين النص
+Sketch a symbol|심볼 스케치|シンボル案|Bocetar símbolo|绘制标志|繪製標誌|Esboçar símbolo|Dessiner un logo|Symbol skizzieren|Disegna simbolo|Эскиз знака|رسم الرمز
+Export the favicon|파비콘 추출|アイコン出力|Exportar icono|导出图标|匯出圖示|Exportar ícone|Exporter l’icône|Icon exportieren|Esporta icona|Экспорт значка|تصدير الأيقونة
+Pick a palette|색상표 선택|配色選択|Elegir paleta|选择配色|選擇配色|Escolher paleta|Choisir les couleurs|Farben wählen|Scegli colori|Выбор палитры|اختيار الألوان
+Try dark mode|다크 모드 확인|ダークモード|Modo oscuro|试用深色模式|測試深色模式|Modo escuro|Mode sombre|Dunkelmodus|Tema scuro|Тёмная тема|الوضع الداكن
+Publish styles|스타일 공개|スタイル公開|Publicar estilos|发布样式|發布樣式|Publicar estilos|Publier les styles|Stile freigeben|Pubblica stili|Выпуск стилей|نشر الأنماط
+Prepare the theme|테마 준비|テーマを準備|Preparar tema|准备主题|準備主題|Preparar tema|Préparer le thème|Theme vorbereiten|Prepara tema|Подготовка темы|إعداد المظهر
+Outline the story|줄거리 구성|構成を練る|Esbozar historia|拟定大纲|擬定大綱|Esboçar roteiro|Écrire la trame|Handlung planen|Traccia la storia|Сюжет|تخطيط القصة
+Storyboard the film|콘티 작성|絵コンテ作成|Guion gráfico|绘制分镜|繪製分鏡|Criar storyboard|Scénarimage|Storyboard|Storyboard|Раскадровка|رسم المشاهد
+Stage the workspace|작업 공간 준비|環境準備|Preparar entorno|准备工作区|準備工作區|Preparar ambiente|Préparer l’espace|Umgebung planen|Prepara l’area|Рабочая область|تجهيز مساحة العمل
+Prepare five states|다섯 상태 준비|5状態を準備|Preparar 5 estados|准备五种状态|準備五種狀態|Preparar 5 estados|Préparer 5 états|5 Zustände planen|Prepara 5 stati|Пять состояний|تجهيز ٥ حالات
+Capture five states|다섯 화면 촬영|5画面を収録|Capturar 5 estados|拍摄五种状态|擷取五種狀態|Captar 5 estados|Capturer 5 états|5 Ansichten filmen|Cattura 5 stati|Снять 5 кадров|تصوير ٥ حالات
+Record UI|UI 녹화|UI収録|Grabar interfaz|录制界面|錄製介面|Gravar interface|Filmer l’interface|UI aufnehmen|Registra UI|Запись экрана|تسجيل الواجهة
+Match the message|문장 위치 맞추기|文の位置合わせ|Alinear mensaje|对齐消息|對齊訊息|Alinhar mensagem|Aligner le message|Text ausrichten|Allinea messaggio|Совместить текст|محاذاة الرسالة
+Reveal the tablet|태블릿 등장|タブレット登場|Mostrar tableta|展示平板|顯示平板|Mostrar tablet|Montrer la tablette|Tablet zeigen|Mostra tablet|Показ планшета|عرض الجهاز اللوحي
+Camera pass|카메라 동선|カメラ動作|Cámara|运镜|運鏡|Câmera|Caméra|Kamerafahrt|Ripresa|Камера|حركة الكاميرا
+Time the reply|응답 타이밍|返答のタイミング|Ajustar respuesta|调整回复时间|調整回覆時間|Ajustar resposta|Caler la réponse|Antwort timen|Tempi di risposta|Час ответа|توقيت الرد
+Render the handoff|전환 렌더링|切り替えを出力|Crear transición|渲染切换|算繪轉場|Gerar transição|Rendu du passage|Übergang rendern|Crea transizione|Рендер перехода|إنتاج الانتقال
+Check frames|프레임 확인|フレーム確認|Ver fotogramas|检查帧|檢查影格|Checar quadros|Vérifier les images|Bilder prüfen|Verifica fotogrammi|Проверка кадров|فحص الإطارات
+Encode the film|영상 인코딩|動画エンコード|Codificar vídeo|视频编码|影片編碼|Codificar vídeo|Encoder le film|Film kodieren|Codifica video|Кодировка видео|ترميز الفيديو
+Prepare the film|영상 준비|動画準備|Preparar vídeo|准备视频|準備影片|Preparar vídeo|Préparer le film|Film vorbereiten|Prepara video|Готовим ролик|تجهيز الفيديو
+Measure the fold|첫 화면 측정|表示領域を測る|Medir pantalla|测量首屏|測量首屏|Medir tela|Mesurer l’écran|Höhe messen|Misura schermo|Замер экрана|قياس الشاشة
+Show the preview|미리보기 표시|プレビュー表示|Ver vista previa|显示预览|顯示預覽|Mostrar prévia|Afficher l’aperçu|Vorschau zeigen|Vedi anteprima|Показ макета|عرض المعاينة
+Social preview|공유 미리보기|共有プレビュー|Vista en redes|社交预览|社群預覽|Prévia social|Aperçu social|Social-Vorschau|Anteprima social|Вид в соцсетях|معاينة المشاركة
+Choose a cover image|표지 선택|表紙を選ぶ|Elegir portada|选择封面|選擇封面|Escolher capa|Choisir l’image|Titelbild wählen|Scegli copertina|Обложка|اختيار الغلاف
+Write release notes|출시 노트 작성|リリースノート|Novedades|撰写更新日志|撰寫版本說明|Notas da versão|Notes de version|Versionshinweise|Note di rilascio|Описание релиза|ملاحظات الإصدار
+Prepare the changelog|변경 내역 정리|変更履歴を整理|Listar cambios|整理变更|整理變更|Listar mudanças|Lister les changements|Änderungsliste|Elenca modifiche|Список изменений|قائمة التغييرات
+Compare devices|기기 비교|端末を比較|Comparar equipos|对比设备|比較裝置|Comparar telas|Comparer les écrans|Gerätevergleich|Confronta schermi|Сравнить экраны|مقارنة الأجهزة
+Try the phone layout|폰 레이아웃 확인|スマホ表示|Probar en móvil|试用手机布局|測試手機配置|Testar no celular|Test sur mobile|Handy testen|Test su telefono|Вид на телефоне|تجربة الهاتف
+Test the shortcuts|단축키 테스트|キー操作テスト|Probar atajos|测试快捷键|測試快速鍵|Testar atalhos|Tester les raccourcis|Tasten testen|Test scorciatoie|Тест клавиш|اختبار الاختصارات
+Verify key hints|키 힌트 확인|ヒントを検証|Verificar pistas|核对按键提示|核對按鍵提示|Verificar dicas|Vérifier les indices|Hinweise prüfen|Verifica tasti|Подсказки клавиш|فحص التلميحات
+Desktop preview|데스크톱 화면|PCプレビュー|Vista de PC|桌面预览|桌面預覽|Prévia no PC|Aperçu bureau|PC-Vorschau|Anteprima PC|Вид на ПК|معاينة الحاسوب
+Test the first screen|첫 화면 테스트|初期画面テスト|Probar portada|测试首屏|測試首屏|Testar início|Tester l’accueil|Start prüfen|Prova home|Тест главной|اختبار الواجهة
+Package the CLI|CLI 패키징|CLIの配布準備|Empaquetar CLI|打包 CLI|封裝 CLI|Empacotar CLI|Préparer la CLI|CLI paketieren|Pacchetto CLI|Сборка CLI|تحزيم CLI
+Link an agent|에이전트 연결|エージェント接続|Vincular agente|连接智能体|連接代理|Conectar agente|Lier un agent|Agent verbinden|Collega agente|Связать агента|ربط وكيل
+Review the diff|차이 검토|差分確認|Revisar cambios|检查差异|檢視差異|Rever diferenças|Revoir le diff|Diff prüfen|Verifica diff|Сверить правки|مراجعة الفروق
+Test Arabic RTL|아랍어 RTL|アラビア語 RTL|Árabe RTL|测试阿拉伯语|測試阿拉伯文|Árabe RTL|Arabe RTL|Arabisch RTL|Arabo RTL|Арабский RTL|اتجاه العربية
+Compare screenshots|화면 비교|画面の比較|Comparar capturas|对比截图|比較截圖|Comparar capturas|Comparer les captures|Bilder vergleichen|Confronta catture|Сравнить снимки|مقارنة اللقطات
+Rotate the tablet|태블릿 회전|端末を回転|Girar tableta|旋转平板|旋轉平板|Girar tablet|Pivoter la tablette|Tablet drehen|Ruota tablet|Поворот планшета|تدوير الجهاز
+Verify the layout|레이아웃 확인|レイアウト確認|Ver diseño|检查布局|檢查配置|Ver layout|Vérifier la mise en page|Layout prüfen|Verifica layout|Проверка макета|فحص التخطيط
+Try keyboard only|키보드만 사용|キー操作のみ|Solo teclado|仅用键盘|僅用鍵盤|Só teclado|Clavier seul|Nur Tastatur|Solo tastiera|С клавиатуры|لوحة المفاتيح فقط
+Test slow networks|저속망 시험|低速テスト|Red lenta|慢速网络|低速網路|Rede lenta|Réseau lent|Langsames Netz|Rete lenta|Медленная сеть|شبكة بطيئة
+Choose poster frames|포스터 선택|ポスター選択|Elegir cartel|选择海报|選擇海報|Escolher pôster|Choisir l’affiche|Poster wählen|Scegli poster|Выбор постера|اختيار الملصق
+Check the download links|다운로드 링크|配布リンク|Enlaces de descarga|下载链接|下載連結|Links de download|Liens de chargement|Downloadlinks|Link di download|Ссылки загрузки|روابط التنزيل
+Audit the cask|Cask 검토|Caskの検証|Auditar cask|检查 Cask|檢查 Cask|Revisar cask|Vérifier le cask|Cask prüfen|Verifica cask|Проверка cask|مراجعة Cask
+Install on macOS|macOS 설치|macOSに導入|Instalar en macOS|安装到 macOS|安裝到 macOS|Instalar no macOS|Installer sur macOS|macOS-Installation|Installa su macOS|Установка macOS|تثبيت على macOS
+Check digests|해시 확인|ハッシュ確認|Verificar hashes|检查哈希|檢查雜湊|Verificar hashes|Vérifier les hachages|Hashes prüfen|Verifica hash|Сверка сумм|فحص البصمات
+Set up a host|호스트 설정|ホスト設定|Configurar host|设置主机|設定主機|Configurar host|Configurer l’hôte|Host einrichten|Configura host|Настройка хоста|إعداد المضيف
+Run a first Task|첫 작업 실행|初タスク実行|Primera tarea|运行首个任务|執行第一個任務|Primeira tarefa|Première tâche|Erste Aufgabe|Prima attività|Первая задача|المهمة الأولى
+Review a change|변경 검토|変更確認|Revisar cambio|审核更改|審查變更|Rever alteração|Vérifier un ajout|Änderung prüfen|Rivedi modifica|Проверить правку|مراجعة تغيير
+Create a Bot|봇 만들기|ボット作成|Crear bot|创建机器人|建立機器人|Criar bot|Créer un bot|Bot erstellen|Crea bot|Создать бота|إنشاء روبوت
+Delegate a Task|작업 위임|タスクを委任|Delegar tarea|委派任务|委派任務|Delegar tarefa|Déléguer une tâche|Aufgabe zuweisen|Delega attività|Передать задачу|تفويض مهمة
+Subscribe to updates|업데이트 구독|更新を購読|Suscribirse|订阅更新|訂閱更新|Assinar novidades|S’abonner|Updates abonnieren|Iscriviti|Подписка|الاشتراك
+Start a worktree|워크트리 생성|作業ツリー作成|Crear worktree|创建工作树|建立工作樹|Criar worktree|Créer un worktree|Worktree anlegen|Crea worktree|Создать worktree|إنشاء شجرة عمل
+Merge the change|변경 병합|変更を統合|Fusionar cambio|合并更改|合併變更|Mesclar mudança|Fusionner|Zusammenführen|Unisci modifica|Слить правки|دمج التغيير
+Check mixed text|혼합 문구 확인|混在文の確認|Texto mixto|混排文本|混排文字|Texto misto|Texte mixte|Gemischter Text|Testo misto|Смешанный текст|نص مختلط
+Check line breaks|줄바꿈 확인|改行確認|Saltos de línea|检查换行|檢查換行|Quebras de linha|Retours à la ligne|Umbrüche prüfen|A capo|Переносы|فواصل الأسطر
+Test mobile Safari|모바일 Safari|モバイル Safari|Safari móvil|移动 Safari|行動版 Safari|Safari móvel|Safari mobile|Mobiles Safari|Safari mobile|Safari на телефоне|سفاري للهاتف
+Unfold the screen|화면 펼치기|画面を開く|Abrir pantalla|展开屏幕|展開螢幕|Abrir tela|Déplier l’écran|Display aufklappen|Apri schermo|Раскрыть экран|فتح الشاشة
+Check widths|너비 확인|幅の確認|Ver anchos|检查宽度|檢查寬度|Ver larguras|Tester les largeurs|Breiten testen|Verifica larghezze|Проверить ширину|فحص العرض
+Mute the film|영상 음소거|動画を消音|Silenciar vídeo|视频静音|影片靜音|Silenciar vídeo|Couper le son|Ton aus|Silenzia video|Без звука|كتم الفيديو
+Reduce motion|동작 줄이기|動きを抑える|Reducir movimiento|减弱动效|減少動態效果|Reduzir movimento|Réduire l’animation|Bewegung reduzieren|Riduci movimento|Меньше движения|تقليل الحركة
+Verify the signed builds|빌드 서명 검증|署名の検証|Validar firmas|验证签名|驗證簽章|Validar assinaturas|Valider les signatures|Signaturen prüfen|Verifica firme|Сверка подписей|فحص التوقيعات
+Check the origin and all edge regions|원본과 엣지 점검|配信元とエッジ|Origen y nodos|源站与边缘节点|原站與邊緣節點|Origem e nós|Origine et relais|Server und Knoten|Origine e nodi|Сервер и узлы|المصدر والعقد
+Compare video startup times|재생 지연 비교|開始時間の比較|Tiempo de inicio|比较起播时间|比較啟播時間|Tempo de início|Délai de lecture|Startzeitvergleich|Tempi di avvio|Время запуска|توقيت التشغيل
+Check video captions|영상 자막 점검|字幕の検証|Probar subtítulos|测试字幕|測試字幕|Testar legendas|Tester les sous-titres|Untertitel testen|Test sottotitoli|Проверка титров|فحص الترجمة
+Verify fallback fonts|대체 글꼴 확인|代替フォント|Fuentes alternativas|备用字体|備用字型|Fontes alternativas|Polices de secours|Ersatzschriften|Font alternativi|Запасной шрифт|الخطوط البديلة
+First response|첫 응답|初回応答|Primera respuesta|首次响应|首次回應|Primeira resposta|Première réponse|Erste Antwort|Prima risposta|Первый отклик|أول رد
+Check again in 1 h|1시간 뒤 재검사|1時間後に確認|Repetir en 1 h|一小时后复查|一小時後複查|Repetir em 1 h|Dans une heure|In 1 Std. prüfen|Tra un’ora|Через час|بعد ساعة
+After font update|글꼴 갱신 후|書体更新後|Al cambiar fuente|更新字体后|更新字型後|Após trocar fonte|Après mise à jour|Nach Font-Update|Dopo aggiornamento|После обновления|بعد تحديث الخط
+After publish|공개 후|公開後|Tras publicar|发布后|發布後|Após publicar|Après publication|Nach Freigabe|Dopo il lancio|После запуска|بعد النشر
+Folded|접힌 상태|閉じた状態|Plegado|折叠|摺疊|Fechado|Plié|Zugeklappt|Chiuso|Сложен|مطوي
+Unfolded|펼친 상태|開いた状態|Desplegado|展开|展開|Aberto|Déplié|Aufgeklappt|Aperto|Раскрыт|مفتوح
+Monday briefing|월요일 보고|月曜報告|Informe semanal|周一简报|週一簡報|Resumo semanal|Point du lundi|Montagsbericht|Rapporto lunedì|Итоги недели|تقرير الاثنين
+Release reminder|출시 알림|公開通知|Aviso de versión|发布提醒|發布提醒|Lembrete|Rappel de sortie|Release-Hinweis|Promemoria|Напоминание|تذكير بالنشر
+Try the guide|가이드 따라하기|手順を試す|Probar guía|试用指南|測試指南|Testar guia|Tester le guide|Anleitung testen|Prova guida|Проверка гайда|تجربة الدليل
+Write the example|예시 작성|例を作る|Crear ejemplo|编写示例|撰寫範例|Criar exemplo|Écrire l’exemple|Beispiel schreiben|Scrivi esempio|Пример|كتابة المثال
+Read long labels|긴 라벨 읽기|長いラベル|Etiquetas largas|长标签|長標籤|Textos longos|Libellés longs|Lange Texte|Etichette lunghe|Длинные метки|التسميات الطويلة
+Update terms|용어 갱신|用語更新|Actualizar términos|更新术语|更新術語|Atualizar termos|Mettre à jour|Begriffe ändern|Aggiorna termini|Обновить термины|تحديث المصطلحات
+Edit the intro|소개 문구 편집|紹介文編集|Editar intro|编辑介绍|編輯介紹|Editar introdução|Modifier l’intro|Intro bearbeiten|Modifica intro|Правка вступления|تحرير المقدمة
+Review timing|타이밍 검토|時間調整|Ajustar tiempos|检查时间|檢查時間|Rever tempos|Vérifier le rythme|Timing prüfen|Verifica tempi|Тайминг|مراجعة التوقيت
+Compare glyphs|글자 모양 비교|字形比較|Comparar glifos|比较字形|比較字形|Comparar glifos|Comparer les glyphes|Zeichen prüfen|Confronta glifi|Сверка знаков|مقارنة الحروف
+Measure playback|재생 측정|再生測定|Medir reproducción|测量播放|測量播放|Medir reprodução|Mesurer la lecture|Wiedergabe messen|Misura riproduzione|Замер просмотра|قياس التشغيل
+Phone to tablet|폰에서 태블릿으로|スマホからタブレットへ|Del móvil a la tableta|从手机到平板|從手機到平板|Do celular ao tablet|Du mobile à la tablette|Handy zu Tablet|Dal telefono al tablet|С телефона на планшет|من الهاتف إلى اللوحي
+The full board|보드 전체|ボード全体|Tablero completo|完整看板|完整看板|Quadro completo|Tableau complet|Ganzes Board|Bacheca intera|Вся доска|اللوحة كاملة
+A message arrives|메시지 도착|メッセージ到着|Llega un mensaje|收到消息|收到訊息|Nova mensagem|Message reçu|Neue Nachricht|Nuovo messaggio|Сообщение|وصول رسالة
+Parallel work|병렬 작업|並行作業|Trabajo paralelo|并行工作|並行工作|Trabalho paralelo|Travail en parallèle|Parallel arbeiten|Lavoro parallelo|Параллельно|عمل متوازٍ
+Keyboard hints|키보드 힌트|キーヒント|Pistas de teclado|按键提示|按鍵提示|Dicas de teclado|Touches du clavier|Tastenhinweise|Suggerimenti|Подсказки|تلميحات المفاتيح

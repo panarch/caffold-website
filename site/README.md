@@ -1,0 +1,145 @@
+# Caffold website
+
+[Open the site](https://caffold.dev/) · [Repository guide](../README.md) · [Capture product screens](CAPTURES.md)
+
+This directory builds the public website as a static, client-rendered
+TypeScript and Lit application. The homepage, getting started guide, six
+feature areas, five use cases, reference and changelog share one shell.
+Visitors can explore a fictional project in 12 languages and two themes
+without connecting to a Caffold server.
+
+## Local setup
+
+Run the commands below from `site/`. The reference environment uses
+Node.js 26.13.0 and npm. The capture tools import TypeScript directly.
+Use Node.js 24 or newer.
+
+```sh
+npm ci
+```
+
+**Check for product screens before building.** Git excludes both the WebP
+files in `public/assets/scenes/` and their JSON records under `tools/`.
+
+| What you have | What to do |
+| --- | --- |
+| A fresh checkout, or only one of those two sets | Follow [First capture](CAPTURES.md#first-capture). It requires a separate Caffold build. |
+| A complete, matching set of images and records | Go straight to the build below. You can leave the product, video and music projects closed. |
+
+```sh
+npm run build
+npm run serve
+```
+
+Open the URL printed by the server. It binds to a free loopback port and
+prints the Korean homepage. Open `/` on that port to test language selection,
+or try `/en/docs/board/#create` to test a deep link. Run `npm run build`
+again after edits, then refresh. To choose a free port yourself, use
+`npm run serve -- 57958`.
+
+[TypeScript](tsconfig.json) emits modules into `dist/app/`.
+[The preparation script](tools/prepare.mjs) copies static files, Lit modules
+and licenses, then adds the Lucide symbols and capture dimensions to
+[the HTML shell](public/index.html). The import map resolves browser modules
+locally. The build copies files into `dist/` without clearing old output.
+After removing or renaming assets, check for stale copies.
+
+Serve **only `dist/`**. A static host must return the shell for localized
+page paths and serve assets as files. The [local server](tools/serve.mjs)
+handles those paths. It does not serve an installer or publish the site.
+
+## Find the right source
+
+| Change | Start here |
+| --- | --- |
+| Home, getting started, changelog, navigation or player | [Lit shell and routing](src/main.ts), [site styles](public/site.css) |
+| Feature or use case | [Copy and prompts](src/content.ts), [scene order and follow-ups](src/paths.ts) |
+| Reference article or section link | [Articles](src/docs.ts), [section definitions and 34 question destinations](src/reference.ts) |
+| Screenshot, caption or alternative text | [Capture guide](CAPTURES.md), [scene descriptions](src/scenes.ts) |
+| Language or translation | [Supported locales](src/locales.ts), [translator](src/translations.ts), [catalogs](src/i18n/) |
+| Keyboard interaction | [Action hints](src/hints.ts), [hint geometry](src/hint-model.ts), [scroll mode](src/scroll.ts) |
+| Intro film | [Playback mapping](src/media.ts), [video handoff](../video/README.md#website-handoff) |
+
+### Editing a guide
+
+Keep page slugs and section IDs stable across languages. For example, the
+board creation section uses `#create` in both `/en/docs/board/` and
+`/ko/docs/board/`. When moving a section, check incoming links and the
+destination table as well as the visible navigation.
+
+Describe the visitor's goal, who receives the request, and what the visitor
+can inspect afterward. Keep the recipient outside the copyable text.
+When a request changes, update the matching [fixture dialogue](tools/samples/)
+and recapture the affected screens. Keep the example outcome specific to
+the fictional project.
+
+### Languages and themes
+
+An explicit URL language wins. On `/`, the site uses a saved manual choice,
+then the first supported browser preference, then English. Visiting a direct
+link or using the browser default leaves the saved choice intact. Chinese
+uses `zh-Hans` and `zh-Hant`. Arabic uses RTL layout with LTR commands and
+version numbers.
+
+The `t(ko, en, ar)` calls supply three translations inline. The English text
+is also the exact key in nine catalogs. Update all nine when adding a message
+or changing its English key. Product screenshots have their own
+[translation inputs](CAPTURES.md#change-a-scene). The video tools also import
+the site's language list. Coordinate locale changes across all three sets
+of content.
+
+### Updating the film
+
+The [video production guide](../video/PRODUCTION.md#encode-and-verify-the-mp4s)
+describes the local exports. Match each `lang`, `theme` and `file` entry in
+`video/preview/film-locales/mp4.json` to [the site mapping](src/media.ts).
+Check file sizes and hashes before changing the CDN version. Update the
+[expected URLs](tools/movie-check.mjs) with the mapping.
+
+The poster is the localized `board-review` capture. Pressing play selects
+one MP4 under `https://cdn.caffold.dev/intro/v1/` using the active language
+and resolved light or dark theme. The file includes the full soundtrack.
+Playback keeps its selected file across theme changes. Closing the player
+releases the source. Neither the build nor the browser fetches a manifest.
+
+## Verification
+
+The browser checks use Playwright. If the binaries are missing, run
+`npx playwright install chromium webkit` from this directory.
+
+| Command | Coverage |
+| --- | --- |
+| `npm run check` | Rebuilds, checks catalogs and capture hashes, then runs Chromium and WebKit against a temporary loopback server. Tests links, mobile layouts, keyboard controls, image viewing and selection of all 24 film URLs. CDN requests are intercepted. |
+| `npm run check:video` | Rebuilds and streams from the actual CDN. Covers Korean light in Chromium and Traditional Chinese dark in mobile WebKit, including seeking, fullscreen and focus return. |
+| `node tools/language-check.mjs` | Uses the current build to check language switching, saved choices, fragments and narrow layouts. |
+| `node tools/review.mjs` | Generates a [local gallery](CAPTURES.md#compare-the-results) from the current build and captures. |
+
+For a quick manual pass, open the homepage and press `F` to select the
+poster. Close the player with `Esc` and check that focus returns. Open a
+guide, press `S` to select a scrollable area, and use `J` or `K` to move.
+Press `?` for the keyboard guide. Switch to Arabic on a section link, reload
+and go back. The heading and active navigation item should still agree.
+
+Browser checks use simulated viewports and fixture data. Review translations,
+physical devices, assistive technology and OS input methods separately.
+
+## Credits and licenses
+
+The content and UI adaptations use
+[Caffold v0.36.0](https://github.com/panarch/caffold/tree/a37ad90b65c2fce98aee6cc8cf80e547096f3cfd)
+as their reference. The [capture build](CAPTURES.md#first-capture) has its
+own provenance.
+
+- [Caffold, Apache 2.0](public/licenses/Caffold.txt) — The site adapts
+  `frontend/action-hints/model.ts` and `components/dialog.css` under
+  `frontend/action-hints/`, theme tokens from `frontend/styles.css`, and
+  language matching from `frontend/localization.ts`. Scroll controls follow
+  `frontend/keyboard-navigation.ts`, its control, model and HUD modules,
+  and `frontend/scroll-scope.ts`. Site controls operate on page elements.
+- The Caffold mark comes from `website/docs/assets/brand/caffold.png`.
+  [Geist Sans](public/licenses/GeistSans-OFL.txt) and
+  [Geist Mono](public/licenses/GeistMono-OFL.txt) come from
+  `website/docs/assets/fonts/` in the product repository.
+- [Dependencies](package.json) include Lit and Lucide. The build copies
+  their package license notices into `dist/licenses/` alongside the
+  Caffold and font notices.

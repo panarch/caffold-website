@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Caffold · MP4 검수</title>
+<style>
+@font-face{font-family:Geist;src:url(geist.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:#111214;color:#f5f5f5;font:14px Geist,system-ui,sans-serif;min-height:100dvh;display:grid;place-items:center}
+main{width:min(94vw,1920px,max(56vw,(100dvh - 158px)*16/9))}
+header,footer,.bar,.themes,a,button{display:flex;align-items:center}
+header,footer{min-height:72px;justify-content:space-between;gap:12px}
+strong{font-size:23px;letter-spacing:-1.1px;font-weight:720}
+.bar{gap:12px}
+select,button,a{border:0;font:inherit;font-size:13px;color:inherit;cursor:pointer}
+select,.themes,a.save{background:#1c1d20;border:1px solid #36383d;border-radius:10px;height:40px}
+select{max-width:165px;padding:0 12px}
+.themes{padding:3px}
+button{justify-content:center;border-radius:7px;min-width:40px;height:32px;padding:0 12px;gap:6px;font-weight:550;color:#bdc0c7;background:transparent}
+button[aria-pressed=true]{color:#fff;background:#42454b}
+button:hover,a:hover{color:white;background:#2f3136}
+:focus-visible{outline:2px solid #bed0f1;outline-offset:2px}
+svg{height:17px;width:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+section{position:relative;background:#1b1c1e;border-radius:6px;overflow:hidden;aspect-ratio:16/9}
+video{width:100%;height:100%;display:block}
+p{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#1b1c1e;margin:0}
+p[hidden]{display:none}
+footer{font-size:13px;color:#a9acb2;font-variant-numeric:tabular-nums}
+a{padding:0 8px;gap:6px;border-radius:6px;text-decoration:none;height:34px}
+a.save{padding:0 14px;color:white}
+a.save:hover{background:#313235}
+a:not([href]){opacity:.5;pointer-events:none}
+@media(max-width:660px){
+  strong{font-size:20px}.bar{gap:7px}button span,.detail{display:none}
+  button{padding:0 6px;min-width:36px}select{padding:0 6px;max-width:33vw}
+  footer,a,button,select{font-size:12px}header,footer{gap:4px;min-height:62px}
+  a,a.save{padding:0 6px}
+}
+</style>
+<main aria-busy="true">
+<header>
+ <strong>Caffold</strong>
+ <div class="bar">
+  <select disabled aria-label="언어"></select>
+  <div class="themes" role="group" aria-label="영상 테마">
+   <button disabled aria-label="라이트" title="라이트" data-theme="light"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg><span>라이트</span></button>
+   <button disabled aria-label="다크" title="다크" data-theme="dark"><svg viewBox="0 0 24 24"><path d="M21 14a9.5 9.5 0 0 1-11-11 9.4 9.4 0 1 0 11 11Z"/></svg><span>다크</span></button>
+  </div>
+ </div>
+</header>
+<section>
+ <video controls playsinline preload="auto" aria-label="Caffold 소개 영상"></video>
+ <p role="status">영상 불러오는 중…</p>
+</section>
+<footer>
+ <div><span class="detail">1920 × 1080 · 30 fps · </span>01:57 &nbsp; / &nbsp; <span id="size"></span></div>
+ <div class="bar">
+  <a href="mp4.csv" download>파일 목록<span class="detail"> CSV</span></a>
+  <a class="save" download><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>MP4 저장</a>
+ </div>
+</footer>
+</main>
+<script type="module">
+const $=s=>document.querySelector(s)
+const video=$('video'),message=$('p'),save=$('.save'),select=$('select'),buttons=[...document.querySelectorAll('button')]
+let current,files,objectURL
+function busy(on){
+ $('main').ariaBusy=String(on)
+ select.disabled=on
+ for(const b of buttons)b.disabled=on
+}
+function fail(){
+ message.textContent='영상을 불러오지 못했습니다. 새로고침해 주세요.'
+ message.hidden=false
+ busy(false)
+}
+async function show(lang,theme){
+ const row=files.find(f=>f.lang===lang&&f.theme===theme)
+ if(!row||row===current)return
+ const pos=video.ended?0:video.currentTime,resume=!video.paused&&!video.ended
+ video.pause()
+ busy(true)
+ select.value=lang
+ const name=row.name+' · '+(theme==='dark'?'다크':'라이트')
+ document.title='Caffold · '+name+' · MP4'
+ video.ariaLabel=document.title
+ for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.theme===theme))
+ $('#size').textContent=(row.bytes/1e6).toFixed(2)+' MB'
+ message.hidden=false
+ message.textContent=name+' 불러오는 중…'
+ save.removeAttribute('href')
+ try{
+   // This review server sends complete files. Give native controls a seekable Blob.
+   const r=await fetch(row.file)
+   if(!r.ok)throw Error(r.status)
+   const blob=await r.blob()
+   if(blob.size!==row.bytes)throw Error('Incomplete file')
+   const last=objectURL
+   objectURL=URL.createObjectURL(blob)
+   save.download=row.file
+   save.href=objectURL
+   const loaded=new Promise((ok,err)=>{video.onloadeddata=ok;video.onerror=err})
+   video.src=objectURL
+   if(last)URL.revokeObjectURL(last)
+   await loaded
+   if(pos>0){
+     const moved=new Promise((ok,err)=>{video.onseeked=ok;video.onerror=err})
+     video.currentTime=pos
+     await moved
+   }
+   current=row
+   history.replaceState(null,'','?lang='+lang+'&theme='+theme)
+   message.hidden=true
+   if(resume)await video.play().catch(()=>{})
+ }catch(e){current=null;fail()}
+ finally{busy(false)}
+}
+try{
+ const data=await (await fetch('mp4.json',{cache:'no-store'})).json()
+ files=data.files
+ for(const [code,name] of new Map(files.map(f=>[f.lang,f.name]))){
+   const option=new Option(name,code)
+   option.lang=code
+   option.dir=code==='ar'?'rtl':'ltr'
+   select.add(option)
+ }
+ const query=new URLSearchParams(location.search)
+ select.onchange=()=>show(select.value,current?.theme||'light')
+ for(const b of buttons)b.onclick=()=>show(select.value,b.dataset.theme)
+ await show(files.some(f=>f.lang===query.get('lang'))?query.get('lang'):'ko',query.get('theme')==='dark'?'dark':'light')
+}catch(e){fail()}
+</script>
+</html>

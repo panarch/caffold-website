@@ -1,0 +1,48 @@
+# Titles use / for intentional line breaks
+On/schedule.|정해진/시간에.|予定/どおりに。|A su/hora.|按时/启动。|準時/啟動。|Na hora/certa.|À l’heure/prévue.|Nach/Plan.|In/orario.|Точно/по плану.|في الموعد/المحدد.
+Work in parallel.|동시에 여러 작업을.|並行して進める。|Trabaja en paralelo.|并行工作。|平行作業。|Trabalhe em paralelo.|Travaillez en parallèle.|Parallel arbeiten.|Lavora in parallelo.|Работайте параллельно.|اعمل بالتوازي.
+Agents talk to each other.|에이전트끼리 대화합니다.|エージェント同士で会話。|Los agentes se comunican.|智能体之间直接沟通。|代理之間直接溝通。|Os agentes conversam entre si.|Les agents se parlent.|Agenten sprechen miteinander.|Gli agenti comunicano tra loro.|Агенты общаются между собой.|يتواصل الوكلاء فيما بينهم.
+Isolated worktrees.|작업마다 독립된 워크트리.|作業ごとにワークツリーを分離。|Worktrees independientes.|独立的工作树。|獨立的工作樹。|Worktrees independentes.|Des worktrees isolés.|Getrennte Worktrees.|Worktree isolati.|Изолированные рабочие деревья.|شجرة عمل مستقلة لكل مهمة.
+Shared notes.|노트를 함께 봅니다.|ノートを共有。|Notas compartidas.|共享笔记。|共享筆記。|Notas compartilhadas.|Des notes partagées.|Gemeinsame Notizen.|Note condivise.|Общие заметки.|ملاحظات مشتركة.
+Keyboard first.|키보드로 바로.|キーボードで操作。|Con el teclado.|键盘优先。|鍵盤優先。|Pelo teclado.|Tout au clavier.|Per Tastatur.|Con la tastiera.|С клавиатуры.|بلوحة المفاتيح.
+Any/device.|어떤/기기에서든.|どの/端末でも。|En cualquier/dispositivo.|任意/设备。|任何/裝置。|Em qualquer/dispositivo.|Sur tous/vos appareils.|Auf jedem/Gerät.|Su qualsiasi/dispositivo.|На любом/устройстве.|على أي/جهاز.
+Even on/your phone.|스마트폰에서도/가능합니다.|スマホ/でも。|Incluso en/tu móvil.|手机上/也可以。|用手機/也可以。|Até no/seu celular.|Même sur/votre mobile.|Sogar auf/dem Handy.|Anche sul/telefono.|Даже на/телефоне.|حتى على/هاتفك.
+Who keeps this board up to date?|이 보드, 누가 계속 업데이트할까요?|このボードを更新しているのは？|¿Quién mantiene el tablero al día?|谁在实时更新这个看板？|誰一直在更新這個看板？|Quem mantém o quadro atualizado?|Qui tient ce tableau à jour ?|Wer hält das Board aktuell?|Chi tiene aggiornata la bacheca?|Кто обновляет эту доску?|من يحدّث هذه اللوحة؟
+Your agents do.|여러분의 에이전트가 합니다.|あなたのエージェントです。|Tus agentes.|你的智能体。|你的 AI 代理。|Seus agentes.|Vos agents.|Deine Agenten.|I tuoi agenti.|Ваши агенты.|وكلاؤك.
+Turn your AI agents into a team.|AI 에이전트를 하나의 팀으로.|AIエージェントをひとつのチームに。|Convierte a tus agentes de IA en un equipo.|让你的 AI 智能体组成一支团队。|讓你的 AI 代理組成一支團隊。|Transforme seus agentes de IA em uma equipe.|Faites de vos agents IA une équipe.|Mach deine KI-Agenten zum Team.|Trasforma i tuoi agenti IA in una squadra.|Объедините ИИ-агентов в команду.|حوّل وكلاء الذكاء الاصطناعي إلى فريق.
+now|지금|たった今|ahora|现在|現在|agora|à l’instant|jetzt|ora|сейчас|الآن
+Schedule|예약|予約|Programación|计划|排程|Agenda|Planning|Zeitplan|Piano|Расписание|الجدول
+Parallel|병렬 작업|並行作業|En paralelo|并行|平行|Em paralelo|En parallèle|Parallel|In parallelo|Параллельно|بالتوازي
+Issue|이슈|課題|Incidencia|议题|議題|Item|Ticket|Vorgang|Problema|Задача|المسألة
+Worktrees|워크트리|ワークツリー|Worktrees|工作树|工作樹|Worktrees|Worktrees|Worktrees|Worktree|Рабочие деревья|أشجار العمل
+Studio|제작|制作|Estudio|制作|製作|Estúdio|Studio|Studio|Studio|Студия|الاستوديو
+Notes|노트|ノート|Notas|笔记|筆記|Notas|Notes|Notizen|Note|Заметки|الملاحظات
+Keyboard|키보드|キーボード|Teclado|键盘|鍵盤|Teclado|Clavier|Tastatur|Tastiera|Клавиатура|لوحة المفاتيح
+Devices|기기|端末|Dispositivos|设备|裝置|Dispositivos|Appareils|Geräte|Dispositivi|Устройства|الأجهزة
+Code|코드|コード|Código|代码|程式碼|Código|Code|Code|Codice|Код|الشفرة
+Ship|배포|公開|Publicar|上线|上線|Publicar|Publication|Start|Pubblica|Выпуск|النشر
+Overview|전경|全体|Vista general|全景|全景|Visão geral|Vue d’ensemble|Überblick|Panoramica|Обзор|نظرة عامة
+Question|질문|質問|Pregunta|提问|提問|Pergunta|Question|Frage|Domanda|Вопрос|السؤال
+Play with sound|소리와 함께 재생|音声付きで再生|Reproducir con sonido|有声播放|有聲播放|Reproduzir com som|Lire avec le son|Mit Ton abspielen|Riproduci con audio|Смотреть со звуком|تشغيل مع الصوت
+Play muted|무음 재생|消音で再生|Reproducir sin sonido|静音播放|靜音播放|Reproduzir sem som|Lire sans le son|Ohne Ton abspielen|Riproduci senza audio|Без звука|تشغيل بلا صوت
+Sound on|소리 켜짐|音声オン|Con sonido|声音开|聲音開|Com som|Son activé|Ton an|Con audio|Со звуком|الصوت مفعّل
+Sound off|소리 꺼짐|音声オフ|Sin sonido|声音关|聲音關|Sem som|Son coupé|Ton aus|Senza audio|Без звука|الصوت مكتوم
+Loop|반복|ループ|Bucle|循环|循環|Repetir|Boucle|Schleife|Ripeti|Повтор|تكرار
+Play|재생|再生|Reproducir|播放|播放|Reproduzir|Lire|Abspielen|Riproduci|Пуск|تشغيل
+Pause|일시정지|一時停止|Pausa|暂停|暫停|Pausar|Pause|Pause|Pausa|Пауза|إيقاف مؤقت
+Replay|다시 보기|もう一度|Repetir|重播|重播|Repetir|Revoir|Neustart|Rivedi|Сначала|إعادة
+Language|언어|言語|Idioma|语言|語言|Idioma|Langue|Sprache|Lingua|Язык|اللغة
+Preparing…|준비 중…|準備中…|Preparando…|准备中…|準備中…|Preparando…|Chargement…|Laden…|Caricamento…|Загрузка…|جارٍ التحميل…
+Previous frame|이전 프레임|前のフレーム|Fotograma anterior|上一帧|上一影格|Quadro anterior|Image précédente|Vorheriges Bild|Fotogramma precedente|Предыдущий кадр|الإطار السابق
+Next frame|다음 프레임|次のフレーム|Fotograma siguiente|下一帧|下一影格|Próximo quadro|Image suivante|Nächstes Bild|Fotogramma successivo|Следующий кадр|الإطار التالي
+Frame|프레임|フレーム|Fotograma|帧|影格|Quadro|Image|Bild|Fotogramma|Кадр|إطار
+Retry|다시 시도|再試行|Reintentar|重试|重試|Tentar de novo|Réessayer|Erneut versuchen|Riprova|Повторить|إعادة المحاولة
+Caffold PM|Caffold 기획자|Caffold 企画担当|Gestor de Caffold|Caffold 项目经理|Caffold 專案經理|Gestor do Caffold|Chef de projet Caffold|Caffold-Projektleitung|Responsabile Caffold|Менеджер Caffold|مدير مشروع Caffold
+Build watch|빌드 모니터|ビルド監視|Monitor de compilación|构建监控|建置監控|Monitor de compilação|Suivi des builds|Build-Monitor|Monitor build|Монитор сборки|مراقب البناء
+Docs editor|문서 편집자|ドキュメント編集|Editor de documentos|文档编辑|文件編輯|Editor de documentos|Éditeur de docs|Dokumentation|Editor di documenti|Редактор документов|محرر المستندات
+Translation desk|번역 담당|翻訳担当|Equipo de traducción|翻译组|翻譯小組|Equipe de tradução|Équipe de traduction|Übersetzungsteam|Team di traduzione|Отдел переводов|فريق الترجمة
+Orchard OSS|오차드 오픈소스|オーチャード OSS|Orchard · Código abierto|果园开源项目|果園開源專案|Orchard · Código aberto|Orchard · Logiciel libre|Orchard · Open Source|Orchard · Open source|Орчард · Открытый код|أورتشارد مفتوح المصدر
+Swim log|수영 기록|水泳記録|Registro de natación|游泳记录|游泳紀錄|Diário de natação|Carnet de natation|Schwimmtagebuch|Diario di nuoto|Дневник плавания|سجل السباحة
+Theme|테마|テーマ|Tema|主题|主題|Tema|Thème|Design|Tema|Тема|المظهر
+Light|라이트|ライト|Claro|浅色|淺色|Claro|Clair|Hell|Chiaro|Светлая|فاتح
+Dark|다크|ダーク|Oscuro|深色|深色|Escuro|Sombre|Dunkel|Scuro|Тёмная|داكن

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Caffold</title>
+  <link rel="icon" href="/assets/caffold.png">
+  <link rel="preload" href="/assets/GeistSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    let mode = "system";
+    try { mode = localStorage.getItem("site-theme") || mode; } catch {}
+    document.documentElement.dataset.theme = mode === "system"
+      ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+      : mode;
+  </script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/hints.css">
+  <script type="importmap">
+    {"imports": {
+      "lit": "/vendor/lit/index.js",
+      "lit-html": "/vendor/lit-html/lit-html.js",
+      "lit-html/": "/vendor/lit-html/",
+      "lit-element/": "/vendor/lit-element/",
+      "@lit/reactive-element": "/vendor/@lit/reactive-element/reactive-element.js"
+    }}
+  </script>
+  <script type="module" src="/app/main.js"></script>
+</head>
+<body>
+  <caffold-site></caffold-site>
+  <dialog class="action-hint-dialog" aria-label="Action Hints"></dialog>
+</body>
+</html>

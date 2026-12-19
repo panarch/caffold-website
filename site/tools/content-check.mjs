@@ -1,0 +1,456 @@
+import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
+import {readFile, readdir} from "node:fs/promises";
+import {content,languages} from "../dist/app/content.js";
+import {manual} from "../dist/app/docs.js";
+import {destinations} from "../dist/app/reference.js";
+import {sequences,featureShots,entry,outcome} from "../dist/app/paths.js";
+import {scenes} from "../dist/app/scenes.js";
+import ts from "typescript";
+import {catalogs} from "../dist/app/translations.js";
+import {displayLanguages} from "../dist/app/locales.js";
+import {frames} from "./manifest.mjs";
+
+export const required={
+  pm:"board-review bot-delegate pm-issue pm-choice subscriptions pm-report board-after",
+  parallel:"board-parallel parallel branch-homepage branch-translation-de diff-homepage diff-translation board-parallel-done",
+  mobile:"board-mobile phone-diff phone-menu phone-definition phone-request desktop-result board-mobile-done",
+  weekly:"board-weekly-map weekly-issue weekly-time automation weekly-report weekly-note",
+  gathering:"board-gathering gathering-note shopping board-gathering-done"
+};
+const strip=id=>id.replace(/-compact$/,"").replace(/-dark$/,"");
+// Derive required messages from the actual Lit templates and guide data.
+// Include accessibility labels and dialog-only strings that a crawl can miss.
+async function checkCatalogs(){
+  const keys=new Set();
+  for (const file of (await readdir("src")).filter(f=>f.endsWith(".ts"))){
+    const tree=ts.createSourceFile(file,await readFile("src/"+file,"utf8"),ts.ScriptTarget.Latest,true);
+    function visit(node){
+      if(ts.isCallExpression(node) && /(^|\.)t$/.test(node.expression.getText(tree))){
+        const en=node.arguments[1];
+        assert(en && ts.isStringLiteral(en),file+" requires a literal English key");
+        keys.add(en.text);
+      }
+      ts.forEachChild(node,visit);
+    }
+    visit(tree);
+  }
+  assert.deepEqual(languages,Object.keys(displayLanguages));
+  assert.equal(languages.length,12);
+  for(const [lang,catalog] of Object.entries(catalogs)){
+    assert.deepEqual(new Set(Object.keys(catalog)),keys,lang+" message coverage");
+    for(const [key,value] of Object.entries(catalog)){
+      assert(value.trim() && !/@\d+|undefined/.test(value),lang+" "+key);
+      assert.deepEqual(value.match(/\{os\}/g),key.match(/\{os\}/g),lang+" "+key);
+      if(key.length>28) assert.notEqual(value,key,lang+" untranslated text");
+    }
+  }
+  console.log(keys.size,"messages per catalog verified against source");
+}
+// Compare the copyable messages to the vocabulary used in the isolated product.
+function examples(locale){
+  const {prompts,cases}=content(locale);
+  const story=id=>cases.find(s=>s.id===id);
+  const docs=manual(locale);
+  function message(id,section){
+    const answer=docs.find(d=>d.id===id).sections.find(s=>s.id===section);
+    assert(answer?.prompt && answer.recipient,locale+" "+id+"#"+section);
+    return answer.prompt;
+  }
+  assert.equal(message("bots","role"),prompts.role);
+  assert.equal(message("bots","delegate"),story("pm").prompt);
+  assert.equal(message("board","create"),prompts.organize);
+  assert.equal(message("board","layout"),prompts.order);
+  assert.equal(message("notes","memory"),story("gathering").prompt);
+  assert.equal(message("schedules","create"),story("weekly").prompt);
+  assert.notEqual(message("schedules","cancel"),story("weekly").prompt);
+  return [prompts.role,prompts.first,prompts.trees,prompts.sample,message("bots","messages"),story("pm").prompt,story("pm").reply,story("mobile").prompt,
+    story("gathering").reply,message("subscriptions","report"),message("development","review")];
+}
+
+export async function assets(){
+  await checkCatalogs();
+  const hashes=new Map();
+  let sourceKeys;
+  for(const language of languages.filter(l=>l!=="en")){
+    const pack=(await import("./samples/"+language+".mjs")).default;
+    assert.deepEqual(examples(language),examples("en").map(key=>pack[key]),language+" fixture dialogue");
+    const slots=text=>text.match(/\{(?:\d+|file|branch)\}/g)?.sort()??[];
+    sourceKeys??=Object.keys(pack).sort();
+    assert.deepEqual(Object.keys(pack).sort(),sourceKeys,language+" sample vocabulary");
+    for(const [key,value] of Object.entries(pack)){
+      assert(value.trim() && (value!==key || /^(Terminal|Design|Notifications|Section|Notes|Mobile|Board|Repository|Review|Website|Status|Area)$/.test(key)),language+" missing text for "+key);
+      assert.deepEqual(slots(value),slots(key),language+" links or names in "+key);
+    }
+  }
+  const master=Object.keys(frames).filter(k=>!k.includes("/"));
+  const keys=languages.flatMap(l=>master.map(id=>l==="en"?id:l+"/"+id));
+  assert.deepEqual(Object.keys(frames).sort(),keys.sort(),"Every language must have a complete set");
+  const expected={bots:["bot-new","bot-delegate","bot-trace"],board:["board-map","pm-issue","board-review","closed"],
+    schedules:["automation","history"],notes:["gathering-note","bot-files"],devices:["settings-remote-access","settings-notifications"],
+    worktrees:["parallel","task-details"],agents:["settings-copilot","approval-card"],updates:["about"]};
+  for(const doc of manual("ko")){
+    for(const scene of expected[doc.id]??[])assert(doc.sections.some(s=>s.image===scene),doc.id+" missing "+scene);
+  }
+  assert.equal(new Set(Object.values(destinations)).size,34);
+  assert.equal(Object.values(sequences).flat().length,11);
+  const ids=Object.values(required).flatMap(path=>path.split(" "));
+  assert.equal(ids.length,new Set(ids).size);
+  for(const [id,frame] of Object.entries(frames)){
+    const data=await readFile("dist/assets/scenes/"+id+".webp");
+    const name=id.split("/").at(-1);
+    const locale=id.includes("/")?id.split("/")[0]:"en";
+    const dark=/-dark(-compact)?$/.test(name);
+    const other=dark?id.replace(/-dark(?=-compact$|$)/,""):id.replace(/(-compact)?$/,"-dark$1");
+    assert.equal(frame.file,name+".webp");
+    assert.equal(frame.locale,locale);
+    assert.equal(frame.theme,dark?"dark":"light",id);
+    if (/^(diff-homepage|desktop-request)(-dark)?$/.test(name)) {
+      assert.equal(frame.width*10,frame.height*16,id+" laptop screen");
+    }
+    if (name.startsWith("phone-")) {
+      assert.deepEqual(frame.view,{width:430,height:873},id+" phone app viewport");
+    }
+    assert(frames[other] && frames[other].sha256!==frame.sha256,other);
+    assert.deepEqual([frame.width,frame.height],[frames[other].width,frames[other].height],id);
+    assert.equal(data.toString("ascii",8,12),"WEBP");
+    const hash=createHash("sha256").update(data).digest("hex");
+    assert.equal(frame.sha256,hash,id);
+    // Only source code and icons are visible in this narrow view. LTR pixels can coincide.
+    if(hashes.has(hash))assert(/^source-package(-dark)?-compact$/.test(name) && hashes.get(hash)===name,"repeated file "+id);
+    hashes.set(hash,name);
+    for(const value of frame.models??[]) assert.match(value,strip(name)==="task-handoff"?/(?:6\.3 Astra|Opus 5\.5).*xhigh/s:/6\.3 Astra.*xhigh/s);
+    assert(scenes(locale)[strip(name)]?.trim().length>=5,id);
+  }
+  assert.deepEqual((await readdir("public/assets/scenes",{recursive:true})).filter(n=>n.endsWith(".webp")).sort(),keys.map(k=>k+".webp").sort());
+  for(const lang of languages){
+    const docs=manual(lang);
+    assert.equal(new Set(docs.map(d=>d.group)).size,10);
+    for(const path of Object.values(destinations)){
+      const [doc,id]=path.split("#");
+      const answer=docs.find(d=>d.id===doc)?.sections.find(s=>s.id===id);
+      assert(answer?.body.length>=(/^(ja|zh)/.test(lang)?20:40),lang+" "+path);
+    }
+    for(const doc of docs){
+      assert.equal(new Set(doc.sections.map(x=>x.id)).size,doc.sections.length);
+      for(const section of doc.sections){
+        assert(section.body.trim() && section.title.trim());
+        if(section.image) assert(frames[section.image],section.image);
+      }
+    }
+    for(const story of content(lang).cases){
+      const path=required[story.id].split(" ");
+      assert.equal(path[0],entry[story.id]);
+      assert.equal(path.at(-1),outcome[story.id]);
+      assert(story.prompt && story.result && story.lead);
+      for(const id of path)assert(frames[id],id);
+    }
+  }
+  console.log(keys.length,"localized files,",hashes.size,"distinct images, 34 answers in all locales, 11 core steps OK");
+}
+
+export async function walkthroughs(browser,base,save) {
+  const p=await browser.newPage({colorScheme:"light"});
+  const errors=[];
+  p.on("pageerror",e=>errors.push(e.message));
+  p.on("response",r=>{if(r.status()>=400)errors.push(r.url())});
+  p.setDefaultTimeout(6000);
+  const settle=()=>p.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
+  const snap=async(name,fullPage=false)=>{
+    if(save)await p.screenshot({path:"review/"+name+".png",fullPage});
+  };
+  const load=async()=>p.locator(".scene").evaluateAll(async figures=>{
+    const result=[];
+    for(const el of figures){
+      const i=el.querySelector("img");
+      i.scrollIntoView({block:"center"});
+      await i.decode();
+      if(i.loading!=="lazy"||!i.alt||el.querySelector("figcaption")?.textContent===i.alt||
+        el.querySelector("a")||!el.querySelector(".scene-open[aria-haspopup=dialog]")||
+        i.width<1||i.naturalWidth!==Number(i.getAttribute("width"))||i.naturalHeight!==Number(i.getAttribute("height")))throw Error(i.src);
+      result.push(el.dataset.scene);
+    }
+    return result;
+  });
+  for(const [device,width,height] of [["desktop",1440,900],["phone",390,844]]){
+    await p.setViewportSize({width,height});
+    for(const lang of languages){
+      const root=base+"/"+lang+"/";
+      await p.goto(root+"use-cases/pm/");
+      await p.waitForSelector(".scene");
+      let geometry;
+      for(const story of content(lang).cases){
+        const slug=story.id;
+        if(width<950) await p.click(".section-button");
+        const link=':is(aside,.rail) a[href$="/'+slug+'/"]';
+        await p.click(link);
+        await p.mouse.move(1,1);
+        await settle();
+        assert.equal(p.url(),root+"use-cases/"+slug+"/");
+        assert.equal(await p.locator(link).getAttribute("aria-current"),"page");
+        const shape=await p.evaluate(()=>[...document.querySelectorAll("aside,aside a,article")].map(e=>{
+          const r=e.getBoundingClientRect();
+          return [r.x,r.y,r.width,e.matches("article")?0:r.height];
+        }));
+        if(geometry)assert.deepEqual(shape,geometry,lang+slug);
+        geometry=shape;
+        assert.equal(await p.locator("#request + .snippet p").textContent(),story.prompt);
+        if(story.reply)assert.equal(await p.locator("#follow-up ~ .request").first().locator("p").textContent(),story.reply);
+        assert(await p.locator(".request").evaluateAll(nodes=>nodes.length>0 && nodes.every(el=>
+          el.querySelector("strong")?.textContent.trim() && el.querySelector(".snippet p")?.textContent.trim() &&
+          el.querySelector("button[data-hint]"))),lang+" "+slug+" addressed follow-up");
+        assert(await p.evaluate(()=>document.querySelector(".lead + .scene") &&
+          document.querySelector(".scene").getBoundingClientRect().top<document.querySelector(".snippet").getBoundingClientRect().top&&
+          document.documentElement.scrollWidth<=innerWidth));
+        await p.keyboard.press("f");
+        await p.waitForSelector(".action-hint-dialog[open]");
+        await p.keyboard.press("Escape");
+        await p.keyboard.press("s");
+        await p.waitForSelector(".scroll-outline");
+        await p.keyboard.press("j");
+        assert(await p.evaluate(()=>scrollY>0));
+        await p.keyboard.press("Escape");
+        assert.deepEqual(await load(),required[slug].split(" "));
+        await p.evaluate(()=>scrollTo(0,0));await settle();
+        if(lang==="ko"){
+          await snap("case-"+slug+"-"+device);
+          await snap("full-"+slug+"-"+device,true);
+        }
+        await p.click('.next a[href$="/docs/'+story.doc+'/"]');
+        await p.waitForSelector(".manual h1");
+        assert.equal(p.url(),root+"docs/"+story.doc+"/");
+        await p.goBack();await p.waitForSelector(".scene");await settle();
+        assert.equal(new URL(p.url()).pathname,"/"+lang+"/use-cases/"+slug+"/");
+      }
+      await p.goto(root+"#anywhere");await p.waitForSelector(".devices");await settle();
+      assert.equal(await p.locator("#anywhere .device-pair .sample").count(),0);
+      assert(await p.evaluate(()=>{
+        const [a,b]=Array.from(document.querySelectorAll(".devices img"),i=>i.getBoundingClientRect());
+        const status=document.querySelector(".devices .phone-status").getBoundingClientRect();
+        const phone=document.querySelector(".devices .phone-status").parentElement;
+        const bottom=phone.getBoundingClientRect().bottom-parseFloat(getComputedStyle(phone).borderBottomWidth);
+        return a.width>b.width && b.width>60 && (a.right<=b.left||b.right<=a.left) &&
+          Math.abs(status.bottom-b.top)<1 && Math.abs(bottom-b.bottom)<1;
+      }));
+      if(lang==="ko"){
+        await p.locator(".devices img").evaluateAll(all=>Promise.all(all.map(i=>i.decode())));
+        await snap("devices-"+device);
+      }
+      await p.goto(root+"docs/agents/#cli");await p.waitForSelector(".cli");await settle();
+      assert.equal(await p.locator("table tbody tr").count(),6);
+      if(lang==="ko")await snap("versions-"+device);
+      await p.locator(".pager").scrollIntoViewIfNeeded();
+      for(const [rel,side] of [["prev","left"],["next","right"]]){
+        const arrow=p.locator(".pager a[rel="+rel+"] .arrow-"+side);
+        assert.equal(await arrow.evaluate(e=>getComputedStyle(e).transform!=="none"),lang==="ar");
+      }
+      if(lang==="ko")await snap("pager-"+device);
+      await p.goto(root+"changelog/#board");await p.waitForSelector("h1");
+      if(width<950)await p.click(".section-button");
+      const indent=await p.evaluate(()=>{
+        const bounds=s=>document.querySelector(s).getBoundingClientRect();
+        const parent=bounds(".version"),child=bounds(".subsections a");
+        return document.dir==="rtl"?parent.right-child.right:child.left-parent.left;
+      });
+      assert(indent>=10,lang+" release "+indent);
+      if(lang==="ko")await snap("versions-tree-"+device);
+    }
+    if(save){
+      for(const f of content("ko").features){
+        await p.goto(base+"/ko/features/#"+f.id);await p.waitForSelector("article");
+        assert.deepEqual(await load(),featureShots[f.id]);
+      }
+      for(const doc of manual("ko")){
+        await p.goto(base+"/ko/docs/"+doc.id+"/");await p.waitForSelector(".toc");
+        const ids=await load();
+        assert.equal(ids.length,new Set(ids).size,doc.id);
+        for(const s of doc.sections)if(s.image)assert(ids.includes(s.image));
+      }
+    }
+  }
+  assert.deepEqual(errors,[]);
+  console.log(browser.browserType().name(),"5 case paths × 12 languages × 2 viewport sizes, geometry, lazy images, F/S and related docs OK");
+  await p.close();
+}
+
+export async function fragments(browser,base){
+  const p=await browser.newPage({viewport:browser.browserType().name()==="webkit"?{width:390,height:844}:{width:1440,height:900}});
+  p.setDefaultTimeout(4000);
+  for(const lang of languages){
+    const docs=manual(lang);
+    for(const path of Object.values(destinations)){
+      const [page,section]=path.split("#");
+      const answer=docs.find(d=>d.id===page).sections.find(s=>s.id===section);
+      const url=base+"/"+lang+"/docs/"+page+"/#"+section;
+      await p.goto(url);
+      await p.waitForSelector("#"+section);
+      const result=await p.evaluate(async id=>{
+        await document.fonts.ready;
+        await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+        const node=document.getElementById(id);
+        const rect=node.getBoundingClientRect();
+        const bar=(document.querySelector(".section-button")??document.querySelector("header")).getBoundingClientRect();
+        return [document.querySelector(".toc [aria-current=location]")?.hash,rect.top>=bar.bottom-1 && rect.bottom<=innerHeight,node.nextElementSibling.textContent];
+      },section);
+      assert.deepEqual(result,["#"+section,true,answer.body],url+" "+result.slice(0,2));
+    }
+  }
+  await p.close();
+  console.log(browser.browserType().name(),"all 34 × 12 docs deep links, active section, heading position and answer text OK");
+}
+
+export async function switching(browser,base){
+  if(browser.browserType().name()==="chromium"){
+    const page=await browser.newPage();
+    await page.goto(base+"/ko/");
+    // Check actual pixels too. A renamed light capture can have the correct path and hash.
+    const measurements=await page.evaluate(async ids=>{
+      const canvas=document.createElement("canvas");
+      canvas.width=canvas.height=20;
+      const ctx=canvas.getContext("2d",{willReadFrequently:true});
+      const results=[];
+      for(const id of ids){
+        const image=new Image();
+        image.src="/assets/scenes/"+id+".webp";
+        await image.decode();
+        ctx.drawImage(image,0,0,20,20);
+        const pixels=ctx.getImageData(0,0,20,20).data;
+        let total=0;
+        for(let i=0;i<pixels.length;i+=4)total+=pixels[i]+pixels[i+1]+pixels[i+2];
+        results.push([id,image.naturalWidth,image.naturalHeight,total/1200]);
+      }
+      return results;
+    },Object.keys(frames));
+    for(const [id,w,h,brightness] of measurements){
+      const frame=frames[id];
+      assert.equal(frame.width,w,id);
+      assert.equal(frame.height,h,id);
+      assert.equal(brightness<124,frame.theme==="dark",id+" brightness "+brightness);
+    }
+    await page.close();
+  }
+  for(const width of [390,1440]){
+    const p=await browser.newPage({colorScheme:"dark",viewport:{width,height:844}});
+    p.setDefaultTimeout(5000);
+    const route=base+"/ko/use-cases/pm/";
+    const verify=async(lang,dark)=>{
+      const prefix="/assets/scenes/"+(lang==="en"?"":lang+"/");
+      const suffix=(dark?"-dark":"")+(width<=620?"-compact":"")+".webp";
+      const url=prefix+"pm-choice"+suffix;
+      await p.waitForSelector('[data-scene=pm-choice] img[src="'+url+'"]');
+      await p.locator('[data-scene=pm-choice] img').scrollIntoViewIfNeeded();
+      const state=await p.evaluate(async()=>{
+        const figure=document.querySelector('[data-scene=pm-choice]');
+        const i=figure.querySelector("img");
+        await i.decode();
+        return [document.documentElement.lang,document.documentElement.dataset.theme,new URL(i.currentSrc).pathname];
+      });
+      assert.deepEqual(state,[lang,dark?"dark":"light",url]);
+    };
+    const toggle=async dark=>{
+      if(width>620)return p.click(".theme");
+      await p.click(".preferences");
+      await p.locator(".segments button").nth(dark?2:1).click();
+      await p.keyboard.press("Escape");
+    };
+    await p.goto(route);
+    await verify("ko",true);
+    await p.emulateMedia({colorScheme:"light"});
+    await verify("ko",false);
+    await toggle(true);
+    await verify("ko",true);
+    await p.reload();
+    await verify("ko",true);
+    for(const lang of [...languages.filter(l=>l!=="ar"&&l!=="ko"),"ar","ko"]){
+      await p.click(".preferences");
+      assert.equal(await p.locator(".language-grid a").count(),languages.length);
+      assert(await p.locator("#options").evaluate(d=>d.scrollWidth<=d.clientWidth));
+      await p.click(".segments [lang="+lang+"]");
+      await verify(lang,true);
+    }
+    await p.goBack();
+    await verify("ar",true);
+    await toggle(false);
+    await verify("ar",false);
+    await p.reload();
+    await verify("ar",false);
+    await p.close();
+  }
+  console.log(browser.browserType().name(),"localized image on theme, locale, reload, history and system changes OK");
+}
+
+
+export async function imageViewer(browser,base){
+  for(const width of [1440,390]){
+    const page=await browser.newPage({viewport:{width,height:850},hasTouch:width===390});
+    page.setDefaultTimeout(4500);
+    const dialog=page.locator("#preview");
+    const open=page.locator(".scene-open").first();
+    const image=dialog.locator("img");
+    const press=key=>page.keyboard.press(key);
+    const state=()=>page.evaluate(()=>[scrollY,location.href,history.length]);
+    let popups=0;
+    page.on("popup",()=>popups++);
+    for(const lang of languages){
+      await page.goto(base+"/"+lang+"/features/#workspace");
+      await open.waitFor();
+      await page.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))});
+      const menu=page.locator("aside,.rail").first();
+      assert.deepEqual(await menu.locator("a").allTextContents().then(items=>items.map(s=>s.trim())),content(lang).features.map(f=>f.name));
+      if(lang!=="en")assert.notDeepEqual(content(lang).featureNames,content("en").featureNames);
+      assert.equal(await page.locator(".brand img").evaluate(img=>getComputedStyle(img).transform!=="none"),lang==="ar");
+      assert(await page.evaluate(()=>document.querySelector(".feature h1").getBoundingClientRect().top>=(document.querySelector(".section-button")??document.querySelector("header")).getBoundingClientRect().bottom));
+      await open.evaluate(el=>el.scrollIntoView({block:"center"}));
+      await page.waitForTimeout(80);
+      const before=await state();
+      const src=await open.locator("img").getAttribute("src");
+      if(lang==="ko"){
+        await press("f");
+        const badge=page.locator(".action-hint-badge");
+        const code=await badge.evaluateAll((badges,label)=>badges.find(b=>b.ariaLabel.endsWith(label))?.textContent,await open.getAttribute("aria-label"));
+        assert(code);
+        await page.keyboard.type(code.toLowerCase());
+      } else if(width===390) await open.tap();
+      else await open.click();
+      await image.waitFor();
+      await image.evaluate(i=>i.decode());
+      assert.equal(await image.getAttribute("src"),src);
+      const fitted=await image.boundingBox();
+      assert(fitted.width>(await open.boundingBox()).width);
+      await press("f");
+      await page.waitForSelector(".action-hint-dialog[open]");
+      assert.equal(await page.locator(".action-hint-badge").count(),2);
+      await press("Escape");
+      assert(await dialog.isVisible());
+      await image.click();
+      await page.waitForSelector("#preview[data-zoomed]");
+      assert((await image.boundingBox()).width>fitted.width);
+      await press("s");
+      await page.waitForSelector("#preview .scroll-outline");
+      const pos=()=>dialog.locator(".preview-stage").evaluate(e=>[e.scrollLeft,e.scrollTop]);
+      const [x,y]=await pos();
+      await press("j");await press("l");
+      const [xx,yy]=await pos();
+      assert(xx>x&&yy>y);
+      await press("Escape");
+      await dialog.locator(".tool").first().click();
+      await page.waitForSelector("#preview:not([data-zoomed])");
+      if(lang==="ko")await press("Escape");
+      else if(lang==="ar")await dialog.locator(".tool").last().click();
+      else await page.mouse.click(5,5);
+      await dialog.waitFor({state:"hidden"});
+      assert(await open.evaluate(el=>document.activeElement===el));
+      assert.deepEqual(await state(),before);
+      assert.equal(popups,0);
+      await page.goto(base+"/"+lang+"/docs/bots/");
+      await page.waitForSelector(".snippet");
+      assert(await page.locator(".snippet").first().evaluate(el=>{
+        const p=el.querySelector("p").getBoundingClientRect();
+        const b=el.querySelector("button").getBoundingClientRect();
+        return Math.abs(p.top+p.height/2-b.top-b.height/2)<1 && (b.left>=p.right||b.right<=p.left) && el.scrollWidth<=el.clientWidth;
+      }));
+    }
+    await page.close();
+  }
+  console.log(browser.browserType().name(),"translated feature menus, RTL logo, prompts and in-page image viewer with F/S, Esc, focus and scroll return OK");
+}
