@@ -1,0 +1,118 @@
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'music/**'
+      - 'video/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '26.13.0'
+
+jobs:
+  prepare:
+    name: Build Caffold and prepare fonts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      locales: ${{ steps.matrix.outputs.locales }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Read the website languages
+        id: matrix
+        run: |
+          node --input-type=module >> "$GITHUB_OUTPUT" <<'JS'
+          import { displayLanguages } from "./site/src/locales.ts";
+          console.log("locales=" + JSON.stringify(Object.keys(displayLanguages)));
+          JS
+      - run: node fonts/prepare.mjs
+      - name: Build the pinned server once
+        env:
+          CARGO_PROFILE_DEV_DEBUG: '0'
+        run: node tools/product.mjs --build-only
+      # Keep the executable bit and the paths expected by the capture tools.
+      - run: tar -cf inputs.tar fonts/.cache .cache/caffold/*/target/debug/caffold
+      - uses: actions/upload-artifact@v7
+        with:
+          name: capture-inputs
+          path: inputs.tar
+          if-no-files-found: error
+          retention-days: 1
+
+  capture:
+    name: Capture ${{ matrix.locale }}
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        locale: ${{ fromJSON(needs.prepare.outputs.locales) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: capture-inputs
+      - run: tar -xf inputs.tar
+      - run: node tools/product.mjs --use-prebuilt
+      - name: Capture both themes
+        env:
+          LOCALE: ${{ matrix.locale }}
+        run: node site/tools/capture.mjs --locale="$LOCALE"
+      # The common root is site/. English files live directly in each directory.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: scenes-${{ matrix.locale }}
+          path: |
+            site/public/assets/scenes/**/*.webp
+            site/tools/**/*.json
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+
+  check:
+    name: Build and check the website
+    needs: capture
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: capture-inputs
+      - run: tar -xf inputs.tar fonts/.cache
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: scenes-*
+          merge-multiple: true
+          path: site
+      - run: npm ci
+        working-directory: site
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: site
+      - run: npm run check
+        working-directory: site

@@ -137,6 +137,30 @@ and go back. The heading and active navigation item should still agree.
 Browser checks use simulated viewports and fixture data. Review translations,
 physical devices, assistive technology and OS input methods separately.
 
+### GitHub Actions
+
+The [Website workflow](../.github/workflows/website.yml) runs on pushes to
+`main` and manually from Actions. Pushes confined to `music/` and `video/`
+are skipped. A newer run on the same ref cancels the previous run.
+
+1. **Prepare.** Read the matrix from [the site's languages](src/locales.ts),
+   verify the locked fonts and run `node tools/product.mjs --build-only` once.
+   The job packs the fonts and server together, preserving the executable bit.
+2. **Capture.** Each language job restores the archive and runs
+   `node tools/product.mjs --use-prebuilt` to fetch the pinned product source
+   and install its test dependencies and Chromium. It runs
+   `node site/tools/capture.mjs --locale="$LOCALE"` for both themes. Each
+   artifact keeps the WebP files and JSON records together relative to `site/`.
+3. **Check.** Merge the language artifacts under `site/`, restore the fonts
+   and run `npm run check` with Chromium and WebKit. A successful job leaves
+   the verified static site in `site/dist/` on that runner.
+
+The intermediate artifacts expire after one day. Website checks can run
+with `readyFor` set to `null`. For a product release, fix the website commit
+and check [release readiness](../README.md#product-revision-and-release-readiness)
+first. Run these steps at that commit and keep the verified `site/dist/`
+for the release's separate deployment step.
+
 ## Credits and licenses
 
 The site adapts content and UI code from

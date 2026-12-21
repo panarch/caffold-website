@@ -27,6 +27,13 @@ export function checkBuild(id) {
 }
 
 if (import.meta.main) {
+  const [mode, ...extra] = process.argv.slice(2);
+  if (extra.length || ![undefined, "--build-only", "--use-prebuilt"].includes(mode)) {
+    throw Error("Usage: node tools/product.mjs [--build-only | --use-prebuilt]");
+  }
+  if (mode === "--use-prebuilt" && !existsSync(join(product, "target/debug/caffold"))) {
+    throw Error("Missing prebuilt server for " + commit);
+  }
   mkdirSync(product, { recursive: true });
   if (!existsSync(join(product, ".git"))) git("init", "--quiet");
   if (spawnSync("git", ["rev-parse", "--verify", "--quiet", "HEAD"], {cwd:product}).status === 1) {
@@ -40,10 +47,14 @@ if (import.meta.main) {
   if (!existsSync(join(frontend, "node_modules/.package-lock.json"))) {
     execFileSync("npm", ["ci", "--prefer-offline", "--no-fund", "--no-audit"], { cwd: frontend, stdio: "inherit" });
   }
-  execFileSync(process.execPath, ["node_modules/playwright/cli.js", "install", "chromium"], { cwd: frontend, stdio: "inherit" });
-  execFileSync("cargo", ["build", "--locked", "-p", "caffold", "--bin", "caffold", "--target-dir", "target"], {
-    cwd: product, stdio: "inherit"
-  });
+  if (mode !== "--build-only") {
+    execFileSync(process.execPath, ["node_modules/playwright/cli.js", "install", "chromium"], { cwd: frontend, stdio: "inherit" });
+  }
+  if (mode !== "--use-prebuilt") {
+    execFileSync("cargo", ["build", "--locked", "-p", "caffold", "--bin", "caffold", "--target-dir", "target"], {
+      cwd: product, stdio: "inherit"
+    });
+  }
   checkProduct();
   console.log("Prepared Caffold", commit);
 }
