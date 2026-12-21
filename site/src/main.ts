@@ -8,15 +8,19 @@ import { displayLanguages, isDisplayLocale, preferredDisplayLocale } from "./loc
 import { film } from "./media.js";
 
 const fontSheets: Record<string,string> = JSON.parse(document.getElementById("font-sheets")!.textContent!);
+const typefaces = new Map<string, Promise<void>>();
 function loadTypeface(lang: string) {
   const href = fontSheets[lang];
-  if (!href || document.querySelector(`link[data-font="${lang}"]`)) return;
+  if (!href || typefaces.has(lang)) return;
   const link = document.createElement("link");
   link.rel = "stylesheet";
   // A pending stylesheet can prevent WebKit from focusing the new section.
   // Activate it after download so navigation also works on a slow connection.
   link.media = "print";
-  link.onload = () => { link.media = "all"; };
+  typefaces.set(lang, new Promise<void>(resolve => {
+    link.onload = () => { link.media = "all"; resolve(); };
+    link.onerror = () => resolve();
+  }));
   link.dataset.font = lang;
   link.href = href;
   document.head.append(link);
@@ -159,12 +163,30 @@ class CaffoldSite extends LitElement {
     if (active) active.scrollIntoView({block:"nearest"});
     const target = document.getElementById(location.hash.slice(1)) ?? this.querySelector("main")!;
     if (focus) target.focus({ preventScroll: true });
-    if (top !== undefined || !location.hash || this.path === "features") window.scrollTo(0, top ?? 0);
-    else target.scrollIntoView({ block: "start" });
+    const anchor = top === undefined && location.hash && this.path !== "features";
+    if (anchor) target.scrollIntoView({ block: "start" });
+    else window.scrollTo(0, top ?? 0);
     // Several short sections can share the very same bottom scroll position.
     // Keep the chosen fragment until the reader actually moves.
     this.positionedAt = scrollY;
     this.positioning = false;
+    if (!anchor) return;
+
+    // The regional sheet can arrive after the initial scroll. If the text above
+    // the heading rewraps, correct it only while the reader is still there.
+    const start = scrollY;
+    const url = location.href;
+    await typefaces.get(this.locale);
+    // Let the browser apply the newly enabled sheet and request its fonts.
+    await new Promise(requestAnimationFrame);
+    await document.fonts.ready;
+    if (!target.isConnected || location.href !== url || scrollY !== start || this.querySelector("dialog[open]")) return;
+    const bar = this.querySelector(".section-button") ?? this.querySelector("header")!;
+    const { top: y } = target.getBoundingClientRect();
+    if (y < bar.getBoundingClientRect().bottom - 1 || y >= innerHeight) {
+      target.scrollIntoView({ block: "start" });
+      this.positionedAt = scrollY;
+    }
   }
 
   private track() {

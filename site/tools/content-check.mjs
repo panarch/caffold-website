@@ -284,15 +284,22 @@ export async function fragments(browser,base){
       const url=base+"/"+lang+"/docs/"+page+"/#"+section;
       await p.goto(url);
       await p.waitForSelector("#"+section);
+      // The regional stylesheet is activated asynchronously. An earlier
+      // document.fonts.ready can describe only the fallback layout.
+      await p.waitForFunction(()=>!document.querySelector('link[data-font][media="print"]'));
       const result=await p.evaluate(async id=>{
         await document.fonts.ready;
         await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
         const node=document.getElementById(id);
         const rect=node.getBoundingClientRect();
         const bar=(document.querySelector(".section-button")??document.querySelector("header")).getBoundingClientRect();
-        return [document.querySelector(".toc [aria-current=location]")?.hash,rect.top>=bar.bottom-1 && rect.bottom<=innerHeight,node.nextElementSibling.textContent];
+        return {hash:document.querySelector(".toc [aria-current=location]")?.hash, body:node.nextElementSibling.textContent,
+          top:rect.top, bottom:rect.bottom, bar:bar.bottom, height:innerHeight};
       },section);
-      assert.deepEqual(result,["#"+section,true,answer.body],url+" "+result.slice(0,2));
+      assert.equal(result.hash,"#"+section,url);
+      assert.equal(result.body,answer.body,url);
+      const {top,bottom,bar,height}=result;
+      assert(top>=bar-1 && bottom<=height,`${url} heading [${top}, ${bottom}], visible [${bar}, ${height}]`);
     }
   }
   await p.close();
