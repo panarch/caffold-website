@@ -153,7 +153,16 @@ const message=(text,from,n)=> {
 import {boardData as originalBoard,key,title,option,schedule as rawSchedule,weekly} from './fixtures.mjs'
 import {createHash} from 'node:crypto'
 const {default:sharp}=await frontend('node_modules/sharp/dist/index.cjs')
-const schedule={...rawSchedule,name:tr(rawSchedule.name),prompt:tr(rawSchedule.prompt)}
+const {prompt:weeklyPrompt,...weeklyRow}=rawSchedule
+const schedule={...weeklyRow,name:tr(weeklyRow.name)}
+// Opening a linked schedule or a past run fetches its details separately.
+function weeklyDetail(json,botId,row) {
+  return json(`**/api/bots/${botId}/schedules/${row.scheduleId}`,{
+    ...row,prompt:tr(weeklyPrompt),active:true,previousScheduleId:null,nextScheduleId:null,
+    dtstart:`TZID=${row.timeZone}:${row.startLocal.replace(/[-:]/g,'')}00`,
+    rrule:'FREQ=WEEKLY;BYDAY=MO',
+  })
+}
 function boardData(...args){
   const graph=originalBoard(...args)
   for(const list of [graph.labels,graph.labelSections,graph.lists,graph.boxes])for(const row of list)row.name=tr(row.name)
@@ -214,6 +223,7 @@ async function board(browser,url,phase,small=false) {
   const graph=boardData(botId,cast.map(task=>activeListTask(task)),phase)
   if(small && phase==='weekly-map')graph.issues.forEach((card,i)=>{card.column=i%2;card.row=Math.floor(i/2)})
   const schedules=phase.startsWith('weekly')?[schedule]:[]
+  if(phase==='weekly')await weeklyDetail(json,botId,schedule)
   await json('**/api/bots/*/closed-issues*',{issues:[],nextCursor:null})
   await page.route('**/api/bots/*/issues/*',r=>{
     const issueId=new URL(r.request().url()).pathname.split('/').pop()
@@ -244,8 +254,10 @@ async function board(browser,url,phase,small=false) {
     await expect(page.locator('caffold-bot-board caffold-content-dialog .body')).toBeVisible()
     await still(page,phase==='weekly'?'weekly-issue':'pm-issue',phase==='weekly'?weekly:title)
     if (phase==='weekly'){
-      await page.locator('caffold-bot-board caffold-content-dialog .body').getByRole('button',{name:tr('Monday')}).click()
-      await page.waitForTimeout(350)
+      const body=page.locator('caffold-bot-board caffold-content-dialog .body')
+      await body.getByRole('button',{name:tr('Monday')}).click()
+      await expect(body.locator('dl')).toContainText(schedule.timeZone)
+      await expect(body.getByText(tr(weeklyPrompt),{exact:true})).toBeVisible()
       await still(page,'weekly-time')
     }
   }
@@ -425,7 +437,9 @@ async function zones(browser,url){
 }
 async function actions(browser,url){
   const {page,json}=await openPage(browser,url,{width:1000,height:580})
-  await json('**/api/bots/*/schedule-runs*',{runs:[{runId:id(510),schedule:{...schedule,startLocal:'2026-12-07T09:00'},
+  const running={...schedule,startLocal:'2026-12-07T09:00'}
+  await weeklyDetail(json,pm.botId,running)
+  await json('**/api/bots/*/schedule-runs*',{runs:[{runId:id(510),schedule:running,
     scheduledAt:'2026-12-14T00:00:00Z',attemptedAt:'2026-12-14T00:00:02Z',result:'accepted',reason:null}],nextCursor:null})
   await openTask(page,json,detail(pm,[user('Follow Homepage layout.'),bot('Subscribed. I will review the capture before moving the card.')]))
   await page.waitForFunction(()=>window.__botTaskListSource?.readyState===1)
@@ -435,11 +449,12 @@ async function actions(browser,url){
   await still(page,'subscriptions','Homepage layout')
   await page.keyboard.press('Escape')
   const automation=page.locator('caffold-bot-automation')
-  await page.evaluate(list=>window.__botScheduleListSource.emit('bot-schedule-list-snapshot',list),{botId:pm.botId,schedules:[schedule]})
+  await page.evaluate(list=>window.__botScheduleListSource.emit('bot-schedule-list-snapshot',list),{botId:pm.botId,schedules:[running]})
   await automation.locator('[popovertarget="automation"]').click()
   await still(page,'automation','Monday')
   await automation.locator('.history').click()
   await automation.locator('.run').first().click()
+  await expect(automation.locator('.details dl')).toContainText(running.timeZone)
   await still(page,'history','Monday')
   await page.context().close()
 }
