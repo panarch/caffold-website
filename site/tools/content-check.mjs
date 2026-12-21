@@ -10,6 +10,7 @@ import ts from "typescript";
 import {catalogs} from "../dist/app/translations.js";
 import {displayLanguages} from "../dist/app/locales.js";
 import {frames} from "./manifest.mjs";
+import {waitForFonts} from "./offline-fonts.mjs";
 
 export const required={
   pm:"board-review bot-delegate pm-issue pm-choice subscriptions pm-report board-after",
@@ -284,11 +285,8 @@ export async function fragments(browser,base){
       const url=base+"/"+lang+"/docs/"+page+"/#"+section;
       await p.goto(url);
       await p.waitForSelector("#"+section);
-      // The regional stylesheet is activated asynchronously. An earlier
-      // document.fonts.ready can describe only the fallback layout.
-      await p.waitForFunction(()=>!document.querySelector('link[data-font][media="print"]'));
+      await waitForFonts(p);
       const result=await p.evaluate(async id=>{
-        await document.fonts.ready;
         await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
         const node=document.getElementById(id);
         const rect=node.getBoundingClientRect();

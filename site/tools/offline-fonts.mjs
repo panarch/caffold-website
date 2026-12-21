@@ -3,6 +3,15 @@ import { localFont, locales, url } from "../../fonts/prepare.mjs";
 import lock from "../../fonts/fonts.lock.json" with {type:"json"};
 import {readFile} from "node:fs/promises";
 
+export async function waitForFonts(page) {
+  // A pending regional sheet can leave fonts.ready describing only the fallback layout.
+  await page.waitForFunction(() => !document.querySelector('link[data-font][media="print"]'));
+  await page.evaluate(async () => {
+    await new Promise(requestAnimationFrame);
+    await document.fonts.ready;
+  });
+}
+
 export async function offlineFonts() {
   const assets = new Map();
   let shell = await readFile(new URL("../dist/index.html", import.meta.url), "utf8");

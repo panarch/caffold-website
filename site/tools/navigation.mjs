@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {waitForFonts} from "./offline-fonts.mjs";
 
 export async function navigation(browser, base, shots) {
   const page = await browser.newPage({colorScheme:"light"});
@@ -85,9 +86,14 @@ export async function navigation(browser, base, shots) {
       await page.goto(base+root+"get-started/#evidence");
       await current("evidence");
       await page.reload();
+      // A click retry while the sticky language button changes width can
+      // scroll the page to another chapter before the dialog even opens.
+      await waitForFonts(page);
       await current("evidence");
       await click(".preferences");
+      assert.equal(new URL(page.url()).hash,"#evidence");
       await click(".segments a[lang="+(lang === "ar" ? "ko" : "ar")+"]");
+      await waitForFonts(page);
       await current("evidence");
       await page.goBack();
       await current("evidence");
