@@ -150,6 +150,8 @@ export async function assets(){
   console.log(keys.length,"localized files,",hashes.size,"distinct images, 34 answers in all locales, 11 core steps OK");
 }
 
+if (import.meta.main) await assets();
+
 export async function walkthroughs(browser,base,save) {
   const p=await browser.newPage({colorScheme:"light"});
   const errors=[];

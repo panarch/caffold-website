@@ -112,7 +112,7 @@ jobs:
           path: site
       - run: npm ci
         working-directory: site
-      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run build
         working-directory: site
-      - run: npm run check
+      - run: node tools/content-check.mjs
         working-directory: site

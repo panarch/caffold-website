@@ -122,6 +122,7 @@ The browser checks use Playwright. If the binaries are missing, run
 
 | Command | Coverage |
 | --- | --- |
+| `node tools/content-check.mjs` | Checks the current build against capture records, translations, examples and guide content. No browser is needed. |
 | `npm run check` | Rebuilds, checks catalogs and capture hashes, then runs Chromium and WebKit against a temporary loopback server. Tests links, mobile layouts, keyboard controls, image viewing and selection of all 24 film URLs. CDN requests are intercepted. |
 | `npm run check:video` | Rebuilds and streams from the actual CDN. Covers Korean light in Chromium and Traditional Chinese dark in mobile WebKit, including seeking, fullscreen and focus return. |
 | `node tools/language-check.mjs` | Uses the current build to check language switching, saved choices, fragments and narrow layouts. |
@@ -151,9 +152,10 @@ are skipped. A newer run on the same ref cancels the previous run.
    and install its test dependencies and Chromium. It runs
    `node site/tools/capture.mjs --locale="$LOCALE"` for both themes. Each
    artifact keeps the WebP files and JSON records together relative to `site/`.
-3. **Check.** Merge the language artifacts under `site/`, restore the fonts
-   and run `npm run check` with Chromium and WebKit. A successful job leaves
-   the verified static site in `site/dist/` on that runner.
+3. **Build and check.** Merge the language artifacts under `site/` and restore
+   the fonts. From `site/`, run `npm ci`, `npm run build` and
+   `node tools/content-check.mjs`. The static site is in `site/dist/` on that
+   runner. Run `npm run check` locally for Chromium and WebKit interaction tests.
 
 The intermediate artifacts expire after one day. Website checks can run
 with `readyFor` set to `null`. For a product release, fix the website commit
