@@ -29,6 +29,9 @@ files in `public/assets/scenes/` and their JSON records under `tools/`.
 | A fresh checkout, or only one of those two sets | Follow [First capture](CAPTURES.md#first-capture) to prepare the pinned product build and capture all scenes. |
 | A complete, matching set of images and records | Go straight to the build below. You can leave the product, video and music projects closed. |
 
+Full captures run languages in parallel. See [parallel capture](CAPTURES.md#parallel-capture)
+to limit browser concurrency or rerun one language.
+
 ```sh
 npm run build
 npm run serve

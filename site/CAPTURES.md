@@ -28,6 +28,28 @@ npm run capture
 npm run check
 ```
 
+## Parallel capture
+
+`npm run capture` compiles the site once and runs one process per locale.
+By default, the [runner](tools/capture-all.mjs) uses the parallelism
+available to Node.js, up to the number of locales. Each process has its
+own server, browser and output paths. It captures both themes and all
+requested groups in sequence.
+
+| Goal | Command from `site/` |
+| --- | --- |
+| Limit the run to four concurrent browsers | `npm run capture -- --jobs=4` |
+| Process all locales sequentially | `npm run capture -- --jobs=1` |
+| Capture only Korean | `npm run capture -- --locale=ko` |
+| Refresh two [groups](#change-a-scene) in dark mode | `npm run capture -- --jobs=4 planning actions --dark` |
+
+Locale IDs are case-sensitive, including `zh-Hans` and `zh-Hant`.
+
+Each log line from a worker starts with its locale. If a worker fails,
+the runner stops starting new locales, waits for active workers and exits
+with an error. After fixing the cause, rerun the failed and unstarted
+locales or repeat the original command. Run `npm run check` on the full set.
+
 ## Capture inputs and outputs
 
 The capture tools take the executable, fake Codex, test helpers, Playwright
@@ -35,7 +57,6 @@ and Sharp from `.cache/caffold/<commit>/` under the repository root.
 They check the clean checkout and server build label. [Browser-only font
 rules](../fonts/capture.mjs) add the regional fallback.
 
-[The runner](tools/capture-all.mjs) processes one locale at a time.
 [The capture script](tools/capture.mjs) starts a loopback product server
 with temporary home, data, project and worktree directories. It supplies
 [board data](tools/fixtures.mjs), synthetic conversations and mocked

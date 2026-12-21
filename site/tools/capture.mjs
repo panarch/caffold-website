@@ -578,7 +578,15 @@ const server = spawn(join(release, 'target/debug/caffold'), [
     CAFFOLD_MUSE_BIN: dir('no-muse'), CAFFOLD_LATEST_RELEASE_URL: 'http://127.0.0.1:9/',
   },
 })
-let browser
+// Let the finally block stop this locale's server and remove its temporary data.
+let browser, interrupted = false
+function interrupt() {
+  interrupted = true
+  process.exitCode = 1
+  void browser?.close()
+}
+process.on('SIGINT', interrupt)
+process.on('SIGTERM', interrupt)
 try {
   let health
   await expect.poll(async () => {
@@ -587,13 +595,14 @@ try {
   }, { timeout: 15000 }).toBeTruthy()
   checkBuild(health.buildId)
   console.log('Caffold', health.buildId)
-  browser = await chromium.launch()
+  browser = await chromium.launch({handleSIGINT:false,handleSIGTERM:false})
   const args=process.argv.slice(2)
   const requested=sample?['sample']:args.filter(a=>!a.startsWith('--'))
   const themes=args.includes('--dark')?['dark']:args.includes('--light')||sample?['light']:['light','dark']
   if(sample)groups.sample=(browser,url)=>board(browser,url,'review')
   for(const name of requested)assert(Object.hasOwn(groups,name),name)
   for (const [group,run] of Object.entries(groups)) {
+    if(interrupted)break
     if (requested.length && !requested.includes(group)) continue
     const path=join(manifests,group+'.json')
     const subset=group==='development' && (args.includes('--laptop')?laptop:args.includes('--phone')?phoneScreens:null)
@@ -608,6 +617,7 @@ try {
     try {
       for(theme of themes)await (subset||run)(browser,origin)
     } catch(error) {
+      if(interrupted)break
       console.error('Capture failed',locale,group,theme,error.message.slice(0,500))
       process.exitCode=1
       for(const context of browser.contexts())await context.close()
