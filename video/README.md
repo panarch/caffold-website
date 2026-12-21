@@ -32,11 +32,12 @@ The sentence should stay still while the phone becomes a tablet.
 
 ## What comes with the repository
 
-The source includes the fictional board, product mark, fonts and licenses,
-scripts, translations, shot timing and checks. Git excludes the captured
-screens in `video/.captures/` and all outputs in `video/preview/`, including
-MP4s and their manifest. A fresh checkout needs a separate Caffold build to
-[capture the picture](PRODUCTION.md#capture-the-picture).
+The source includes the fictional board, product mark, [font lock and
+licenses](../fonts/README.md), scripts, translations, shot timing and checks.
+Git excludes the screens in `video/.captures/` and all outputs in
+`video/preview/`, including MP4s and their manifest. On a fresh checkout,
+prepare the [local production inputs](PRODUCTION.md#production-inputs) before
+[capturing the picture](PRODUCTION.md#capture-the-picture).
 
 **The WAV is generated locally.** The checked-in [M4A](../music/flow/flow.m4a)
 is for listening. To render the master and select it for every preview, run
@@ -46,9 +47,8 @@ is for listening. To render the master and select it for every preview, run
   node video/film-locales/music.mjs
 ```
 
-This step prepares audio only. The [production guide](PRODUCTION.md) covers
-the remaining steps and the limits of reproducing the original capture.
-There is no automated pipeline from a clean checkout through publication.
+Once the picture and sound are ready, [review the preview](PRODUCTION.md#review-the-preview)
+before [encoding the MP4s](PRODUCTION.md#encode-and-verify-the-mp4s).
 
 ## Website handoff
 

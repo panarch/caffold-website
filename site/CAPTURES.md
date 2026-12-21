@@ -9,30 +9,31 @@ The film has its own [production process](../video/PRODUCTION.md).
 
 ## First capture
 
-Run `npm ci` in `site/` if you have not installed the site dependencies.
-All commands here run from that directory. Prepare a separate Caffold
-checkout with the following inputs.
-
-- A built frontend, the executable `target/debug/caffold` and the test
-  double `caffold/tests/fixtures/fake-codex`.
-- The product's `frontend/tests/` helpers and its own
-  `frontend/node_modules/` containing Playwright, `@playwright/test` and Sharp.
-  Install Chromium for that Playwright version.
-- A product build compatible with the selectors and test fixtures. The
-  reference captures used build `62b95bd1-dirty.1797525550` and Chromium
-  `149.0.7827.55`. The checkout included local changes, so the
-  [base commit](https://github.com/panarch/caffold/commit/62b95bd1ecfb71bf020ab04853f49e9c48677882)
-  alone cannot guarantee identical pixels.
-
-Set `CAFFOLD_FIXTURE_ROOT` to the product checkout, replacing the path below.
-Its default is `../../codger-worktrees/release-notes-v0.36.0` relative to
-`site/`.
+Complete [local setup](README.md#local-setup) through the dependency
+installation. Run the following commands from `site/`. The first command
+prepares the [pinned product](../caffold.lock.json) if needed.
 
 ```sh
-export CAFFOLD_FIXTURE_ROOT=/path/to/caffold
+node ../tools/product.mjs
+node tools/capture.mjs --sample --locale=ko
+```
+
+Check the board and issue under `review/fonts/ko/` first. The sample
+records the faces Chromium used for the title. A full run replaces the
+site images and their records. Use a separate workspace if you need to
+preserve a set. For a complete capture, run
+
+```sh
 npm run capture
 npm run check
 ```
+
+## Capture inputs and outputs
+
+The capture tools take the executable, fake Codex, test helpers, Playwright
+and Sharp from `.cache/caffold/<commit>/` under the repository root.
+They check the clean checkout and server build label. [Browser-only font
+rules](../fonts/capture.mjs) add the regional fallback.
 
 [The runner](tools/capture-all.mjs) processes one locale at a time.
 [The capture script](tools/capture.mjs) starts a loopback product server
@@ -47,6 +48,12 @@ write matching group records under `tools/`. English uses the top level of
 each directory. Other languages use a locale subdirectory. Keep both sets
 together. Git ignores both. [The manifest reader](tools/manifest.mjs) treats
 every JSON file under `tools/` as a capture record.
+
+Changing the product or font lock leaves existing images in place.
+To check which source produced a screenshot, look up its scene ID in
+the group JSON. Each frame records the product commit and image SHA-256.
+The group records the build ID and Chromium version. If a frame lacks
+a commit and you need to verify its source, recapture its group.
 
 The build reads image dimensions from those records before images load.
 A successful TypeScript compile alone does not verify a complete set.

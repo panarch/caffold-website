@@ -9,9 +9,10 @@ import { checkEntryLanguage } from "./entry-language.mjs";
 import { shortcuts } from "./shortcut-check.mjs";
 import { checkFullscreen, checkFilmSelection } from "./movie-check.mjs";
 
+import { offlineFonts } from "./offline-fonts.mjs";
 import {assets,walkthroughs,fragments,switching,imageViewer} from "./content-check.mjs";
 await assets();
-const server = preview();
+const server = preview(0, await offlineFonts());
 await once(server, "listening");
 const base = "http://127.0.0.1:" + server.address().port;
 const errors = [];

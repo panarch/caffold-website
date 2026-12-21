@@ -7,6 +7,21 @@ import { installHints, resetKeys } from "./hints.js";
 import { displayLanguages, isDisplayLocale, preferredDisplayLocale } from "./locales.js";
 import { film } from "./media.js";
 
+const fontSheets: Record<string,string> = JSON.parse(document.getElementById("font-sheets")!.textContent!);
+function loadTypeface(lang: string) {
+  const href = fontSheets[lang];
+  if (!href || document.querySelector(`link[data-font="${lang}"]`)) return;
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  // A pending stylesheet can prevent WebKit from focusing the new section.
+  // Activate it after download so navigation also works on a slow connection.
+  link.media = "print";
+  link.onload = () => { link.media = "all"; };
+  link.dataset.font = lang;
+  link.href = href;
+  document.head.append(link);
+}
+
 const sizes:Record<string,[number,number]>=JSON.parse(document.getElementById("capture-sizes")!.textContent!);
 const themes = ["system", "light", "dark"] as const;
 type Theme = typeof themes[number];
@@ -108,6 +123,7 @@ class CaffoldSite extends LitElement {
     this.copy = content(this.locale);
     this.docs = manual(this.locale);
     document.documentElement.lang = this.locale;
+    loadTypeface(this.locale);
     document.querySelector(".action-hint-dialog")!.ariaLabel = this.copy.t("동작 힌트","Action Hints","تلميحات الإجراءات");
     document.documentElement.dir = this.locale === "ar" ? "rtl" : "ltr";
     const page = this.path.split("/")[0] as keyof typeof this.copy.nav;

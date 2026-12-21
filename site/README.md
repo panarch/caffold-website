@@ -10,12 +10,15 @@ without connecting to a Caffold server.
 
 ## Local setup
 
-Run the commands below from `site/`. The reference environment uses
-Node.js 26.13.0 and npm. The capture tools import TypeScript directly.
-Use Node.js 24 or newer.
+Use the [repository's Node.js version](../README.md#development) and run
+the commands below from `site/`. The capture tools import TypeScript
+directly. Prepare the [shared fonts](../fonts/README.md) on first use and
+whenever the font lock changes.
 
 ```sh
+node ../fonts/prepare.mjs
 npm ci
+npx playwright install chromium webkit
 ```
 
 **Check for product screens before building.** Git excludes both the WebP
@@ -23,7 +26,7 @@ files in `public/assets/scenes/` and their JSON records under `tools/`.
 
 | What you have | What to do |
 | --- | --- |
-| A fresh checkout, or only one of those two sets | Follow [First capture](CAPTURES.md#first-capture). It requires a separate Caffold build. |
+| A fresh checkout, or only one of those two sets | Follow [First capture](CAPTURES.md#first-capture) to prepare the pinned product build and capture all scenes. |
 | A complete, matching set of images and records | Go straight to the build below. You can leave the product, video and music projects closed. |
 
 ```sh
@@ -38,8 +41,9 @@ again after edits, then refresh. To choose a free port yourself, use
 `npm run serve -- 57958`.
 
 [TypeScript](tsconfig.json) emits modules into `dist/app/`.
-[The preparation script](tools/prepare.mjs) copies static files, Lit modules
-and licenses, then adds the Lucide symbols and capture dimensions to
+[The preparation script](tools/prepare.mjs) copies static files, Lit modules,
+Geist Sans, Geist Mono and licenses, then adds the regional font URLs,
+Lucide symbols and capture dimensions to
 [the HTML shell](public/index.html). The import map resolves browser modules
 locally. The build copies files into `dist/` without clearing old output.
 After removing or renaming assets, check for stale copies.
@@ -81,6 +85,12 @@ link or using the browser default leaves the saved choice intact. Chinese
 uses `zh-Hans` and `zh-Hant`. Arabic uses RTL layout with LTR commands and
 version numbers.
 
+The active language selects a [versioned stylesheet](../fonts/fonts.lock.json)
+for Korean, Japanese, Chinese or Arabic. The public build requests it
+from jsDelivr. The offline checks serve the same font versions from the
+local cache. See [type review](../fonts/README.md#review-a-change) for
+the live CDN check and a desktop and phone comparison.
+
 The `t(ko, en, ar)` calls supply three translations inline. The English text
 is also the exact key in nine catalogs. Update all nine when adding a message
 or changing its English key. Product screenshots have their own
@@ -112,6 +122,7 @@ The browser checks use Playwright. If the binaries are missing, run
 | `npm run check` | Rebuilds, checks catalogs and capture hashes, then runs Chromium and WebKit against a temporary loopback server. Tests links, mobile layouts, keyboard controls, image viewing and selection of all 24 film URLs. CDN requests are intercepted. |
 | `npm run check:video` | Rebuilds and streams from the actual CDN. Covers Korean light in Chromium and Traditional Chinese dark in mobile WebKit, including seeking, fullscreen and focus return. |
 | `node tools/language-check.mjs` | Uses the current build to check language switching, saved choices, fragments and narrow layouts. |
+| `node tools/font-review.mjs` | Checks the actual heading fonts in Chromium and writes `review/fonts/index.html`. Add `--cdn` to use the live regional stylesheets. |
 | `node tools/review.mjs` | Generates a [local gallery](CAPTURES.md#compare-the-results) from the current build and captures. |
 
 For a quick manual pass, open the homepage and press `F` to select the
@@ -125,10 +136,10 @@ physical devices, assistive technology and OS input methods separately.
 
 ## Credits and licenses
 
-The content and UI adaptations use
-[Caffold v0.36.0](https://github.com/panarch/caffold/tree/a37ad90b65c2fce98aee6cc8cf80e547096f3cfd)
-as their reference. The [capture build](CAPTURES.md#first-capture) has its
-own provenance.
+The site adapts content and UI code from
+[Caffold v0.36.0](https://github.com/panarch/caffold/tree/a37ad90b65c2fce98aee6cc8cf80e547096f3cfd).
+For the product revision behind a screenshot, see
+[capture inputs and outputs](CAPTURES.md#capture-inputs-and-outputs).
 
 - [Caffold, Apache 2.0](public/licenses/Caffold.txt) — The site adapts
   `frontend/action-hints/model.ts` and `components/dialog.css` under
@@ -137,9 +148,9 @@ own provenance.
   `frontend/keyboard-navigation.ts`, its control, model and HUD modules,
   and `frontend/scroll-scope.ts`. Site controls operate on page elements.
 - The Caffold mark comes from `website/docs/assets/brand/caffold.png`.
-  [Geist Sans](public/licenses/GeistSans-OFL.txt) and
-  [Geist Mono](public/licenses/GeistMono-OFL.txt) come from
-  `website/docs/assets/fonts/` in the product repository.
+  The [shared font guide](../fonts/README.md) lists the Geist files,
+  Pretendard and the four Noto families. Their
+  [licenses](../fonts/licenses/) ship in `dist/licenses/`.
 - [Dependencies](package.json) include Lit and Lucide. The build copies
   their package license notices into `dist/licenses/` alongside the
   Caffold and font notices.

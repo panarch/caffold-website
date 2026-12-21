@@ -1,6 +1,19 @@
+import fonts from "../../fonts/fonts.lock.json" with {type:"json"};
+import {fontBytes, locales, url} from "../../fonts/prepare.mjs";
 import { cp, readFile, writeFile } from "node:fs/promises";
 
 await cp("public", "dist", { recursive: true });
+for (const key of ["geist","mono"]) {
+  const file = fonts[key].source.split("/").pop();
+  await writeFile("dist/assets/"+file, await fontBytes(key));
+}
+for (const {license} of Object.values(fonts)) {
+  await cp("../fonts/licenses/"+license,"dist/licenses/"+license);
+}
+const sheets = Object.fromEntries(locales.map(code=>[code,url(fonts[code],"web")]));
+const fontConfig = `<script type="application/json" id="font-sheets">${JSON.stringify(sheets)}</script>`;
+const rules = locales.map(code=>`html:lang(${code}) { --regional: "${fonts[code].family}"; }`).join("\n");
+await writeFile("dist/site.css", await readFile("public/site.css","utf8")+"\n"+rules+"\n");
 const modules = {
   lit: ["index.js"],
   "lit-element": ["lit-element.js"],
@@ -38,4 +51,4 @@ import {frames} from "./manifest.mjs";
 // Reserve the exact capture space before lazy downloads or fragment navigation.
 const sizes=Object.fromEntries(Object.entries(frames).map(([id,{width,height}])=>[id,[width,height]]));
 const dimensions=`<script type="application/json" id="capture-sizes">${JSON.stringify(sizes)}</script>`;
-await writeFile("dist/index.html",shell.replace("<body>", "<body>\n"+sprite+dimensions));
+await writeFile("dist/index.html",shell.replace("<body>", "<body>\n"+sprite+dimensions+fontConfig));

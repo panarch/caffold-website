@@ -1,3 +1,4 @@
+declare const artFont: string
 declare const words: Record<string,string>
 declare const darkArt:boolean
 declare const brand: HTMLImageElement
@@ -19,14 +20,14 @@ function homepage(c: CanvasRenderingContext2D, w: number, variant = 'original', 
   c.fillStyle = ink
   c.textBaseline = 'middle'
   c.textAlign = 'left'
-  c.font = 'bold 21px Arial, sans-serif'
+  c.font = 'bold 21px ' + artFont
   c.fillText('Caffold', left + 31, 33)
   c.drawImage(brand,left-4,14,34,34)
   c.fillStyle = ink
   if (compact) {
     for (let i = 0; i < 2; i++) c.fillRect(w - left - 22, 29 + i * 7, 22, 2)
   } else {
-    c.font = '16px Arial, sans-serif'
+    c.font = '16px ' + artFont
     c.textAlign = 'right'
     c.fillText(words.Docs+'        '+words['Release notes']+'        GitHub', w - left, 33)
   }
@@ -34,7 +35,7 @@ function homepage(c: CanvasRenderingContext2D, w: number, variant = 'original', 
   let y = tiny ? 71 : 85
   function paragraph(text: string, size: number, step: number, bold: boolean) {
     c.fillStyle = bold ? ink : darkArt?'#bdbdbd':'#49536f'
-    c.font = (bold ? 'bold ' : '') + size + 'px Arial, sans-serif'
+    c.font = (bold ? 'bold ' : '') + size + 'px ' + artFont
     let line = ''
     const joiner=/^zh|^ja/.test(document.documentElement.lang)?'':' '
     for (const word of text.split(joiner)) {
@@ -121,7 +122,7 @@ function layouts(c: CanvasRenderingContext2D) {
     c.save()
     c.translate(42 + i * 338, 17)
     c.fillStyle = darkArt?'#f1f1f1':'#223469'
-    c.font = 'bold 31px Arial, sans-serif'
+    c.font = 'bold 31px ' + artFont
     c.textAlign = 'left'
     c.fillText(letter,0,34)
     c.translate(44,0)

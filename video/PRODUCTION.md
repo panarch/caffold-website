@@ -7,41 +7,28 @@ directory belongs to one set of picture and music inputs.
 
 ## Production inputs
 
+Use the [macOS development setup](../README.md#development). Prepare
+the shared fonts and the Caffold build for recording.
+
+```sh
+node fonts/prepare.mjs
+node tools/product.mjs
+```
+
+If you already have the packed boards and all captured screens, you can
+rebuild the preview with just the fonts and Node.js. Capture, packing,
+browser review and encoding also use tools from the product checkout.
+These include Playwright and Sharp in `frontend/node_modules/`.
+
 | Input | Location and purpose |
 | --- | --- |
 | Board | [scene.json](fixtures/scene.json) contains 168 fictional issues, 93 Tasks, 17 boxes, eight lists, 203 connections and 56 schedules. [board.mjs](fixtures/board.mjs) selects and arranges the visible group in memory. |
-| Product UI | A separate Caffold checkout at `../codger-worktrees/release-notes-v0.36.0/`, including `target/debug/caffold`, its frontend build, test helpers and `caffold/tests/fixtures/fake-codex`. |
+| Product UI | The [locked Caffold revision](../caffold.lock.json) in `.cache/caffold/<commit>/`, including `target/debug/caffold`, the frontend, test helpers and `caffold/tests/fixtures/fake-codex`. |
 | Artwork | The [Caffold mark](fixtures/caffold.png) comes from the product's `frontend/assets/icons/caffold.png`. [homepage.ts](film-locales/homepage.ts) draws the sample page, poster and layout choices. The capture script creates the design PDF locally. |
-| Typography | [Geist Sans](film-locales/fonts/GeistSans-OFL.txt) for display type and the wordmark. [Pretendard Variable](film-locales/fonts/Pretendard-OFL.txt) for Korean display text. Product text comes from the captured application. |
+| Typography | [Shared typefaces](../fonts/README.md) supply Geist Sans, Pretendard and language-specific Noto Sans. The captured app retains its own UI and code faces with a local regional fallback. |
 | Languages | [Site locale order](../site/src/locales.ts), [dialogue and documents](film-locales/story.txt), [board vocabulary](film-locales/board.txt) and [player and titles](film-locales/player.txt). |
 | Timing | [cues.mjs](film-locales/cues.mjs) defines 15 chapters and 87 detailed cues. [cues.csv](film-locales/cues.csv) and [the score input](../music/flow/source.csv) describe the same edit. |
 | Sound | [Flow](../music/flow/README.md) generates a shared WAV with music, gestures and a single alert. |
-
-The capture baseline is Caffold
-[`62b95bd1`](https://github.com/panarch/caffold/commit/62b95bd1ecfb71bf020ab04853f49e9c48677882).
-The product checkout contained uncommitted changes. That commit identifies
-the source baseline but cannot guarantee identical pixels. The production
-machine used Node.js 26.13.0, Playwright with Chromium 149.0.7827.55,
-Sharp and macOS on Apple silicon. Playwright, its test package and Sharp
-resolve from the product's `frontend/node_modules/`. The MP4 tools also use
-Xcode command line tools and Google Chrome.
-
-The picture can be rebuilt from the prepared captures without a running
-Caffold service. A new capture needs the product environment described
-above. A clean checkout through publication has not been tested end to end.
-
-### Reference checks
-
-Repacking the prepared captures and rebuilding produced the exact player
-HTML and 24 language and theme packs recorded by the MP4 exporter. The
-24 movies total 968,507,337 bytes. The manifest lists the size and
-SHA-256 of each file.
-
-A separate English light capture reproduced the board data exactly. In
-the last comparison, 57 of 59 application images matched pixel for pixel.
-The send control and the definition menu differed by at most two levels
-per RGB channel on a scale of 0–255. Keep the distinction between rebuilding
-from approved captures and taking new screenshots when reviewing a change.
 
 ## Capture the picture
 
@@ -68,8 +55,8 @@ node video/film-locales/build.mjs
 
 Light captures live in `video/.captures/film-locales/{locale}/`. Dark
 captures use `dark/{locale}/` inside the same directory. Each group saves
-PNGs and JSON with viewport measurements, product build and browser
-version. The seven board groups feed [pack.mjs](film-locales/pack.mjs).
+PNGs and a JSON record with the product commit, build ID, browser version
+and viewport measurements. The seven board groups feed [pack.mjs](film-locales/pack.mjs).
 The other six groups feed [build.mjs](film-locales/build.mjs) directly.
 
 | Groups | What they provide |
@@ -96,10 +83,17 @@ system between visits. Spinner centers, text bounds and control targets
 come from capture measurements. The renderer clips highlights to the
 glass and places status and gesture areas outside the app viewport.
 
-For a title or camera edit, rebuild the preview from the existing
-captures. For changes to product text, recapture the affected groups.
-For example, to refresh only the Arabic documents and conversations
-in both themes, run
+For a title or camera edit, run `node video/film-locales/build.mjs` to
+reuse the captures. If a font changes, recapture screens and artwork
+that use it, then check line breaks and control positions.
+
+Before combining new shots with existing ones, compare the `build` field
+in their capture records. All 24 editions must share one product build ID.
+Its timestamp can change even when you rebuild the same commit. If the
+IDs differ, [capture and pack the full set](#capture-the-picture).
+
+With the same build, you can refresh individual groups. For example,
+to update the Arabic documents and conversations in both themes, run
 
 ```sh
 node video/film-locales/batch.mjs ar notes exchange finale
@@ -110,9 +104,8 @@ node video/film-locales/build.mjs
 For board changes, recapture the affected board groups and pack them
 again. The batch command accepts a comma-separated list of locales.
 The pack command accepts separate locale arguments. Both accept `all`.
-The build always checks all 24 combinations. It rejects mixed product
-builds, mismatched viewport sizes, mismatched light and dark layouts,
-an incorrect hint for `hero.pdf` and a change in the sent line's width.
+The build checks viewport sizes, matching light and dark layouts,
+the **E** hint for `hero.pdf` and the sent line's width on both devices.
 
 ### Language and appearance
 
@@ -187,15 +180,17 @@ an automated layout check for wording.
 
 ## Encode and verify the MP4s
 
-Use a dedicated workspace for each new export. Keep the preview and
-master unchanged while encoding. [batch.mjs](film-locales/mp4/batch.mjs)
-records the exact hashes of the HTML, WAV and 24 JSON packs in
-`video/.captures/film-locales/export-mp4/source.json`. It checks existing
-files and encodes missing ones. If those inputs change, use a fresh
-export workspace. Preserve the previous files with their matching records.
-The player digest includes comments and whitespace left by TypeScript
-type removal. The builder preserves that layout and the English light
-pack's key order so the reviewed export can be checked byte for byte.
+Encoding uses macOS and Xcode Command Line Tools. The playback checks
+use Google Chrome. Keep the preview and master unchanged during export.
+
+[batch.mjs](film-locales/mp4/batch.mjs) records SHA-256 hashes for the
+player HTML, WAV and 24 JSON packs in
+`video/.captures/film-locales/export-mp4/source.json`. To resume an
+interrupted export, rerun the batch with the same inputs. It checks
+existing files and encodes missing ones. If it reports `Inputs changed`,
+keep the movies with their records and start a new export in a separate
+workspace. Even changes to player whitespace or embedded font slices
+can change the hashes.
 
 With the preview served locally, run
 

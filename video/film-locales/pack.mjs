@@ -1,9 +1,9 @@
+import {productRequire} from '../../tools/product.mjs'
 // Pack only captured Caffold pixels. All clips refer to the first list's top row.
 // This is an offline step. No running product, storage or API is used by the player.
 import { readFile, writeFile } from 'node:fs/promises'
 import { strict as assert } from 'node:assert'
-import { createRequire } from 'node:module'
-const sharp=createRequire(import.meta.url)('../../../codger-worktrees/release-notes-v0.36.0/frontend/node_modules/sharp')
+const sharp=productRequire('sharp')
 import {locales} from './strings.mjs'
 import {dark,root,theme} from './mode.mjs'
 // Keep the product's native grays on the dark board. Apply the same contrast

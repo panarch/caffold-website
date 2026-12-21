@@ -4,6 +4,8 @@ import {readFile,writeFile,rename,mkdir} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import {stripTypeScriptTypes} from 'node:module'
 import assert from 'node:assert/strict'
+import {fontBytes,embeddedFont,locales as regional} from '../../fonts/prepare.mjs'
+import fonts from '../../fonts/fonts.lock.json' with { type:'json' }
 import {languages,locales,dictionary,botNames} from './strings.mjs'
 import {chapterList,frames,makeCues} from './cues.mjs'
 const file=p=>new URL(p,import.meta.url)
@@ -22,20 +24,13 @@ async function write(name,content){
 }
 assert.equal(await read('cues.csv'),makeCues(),'Cue sheet differs from cues.mjs')
 const js=async name=>stripTypeScriptTypes(await read(name))
-// The export manifest covers every byte of the player, including the first
-// comment and whitespace left by type erasure. Keep that source layout here
-// so a rebuild can reuse the verified MP4s without a second set of UI types.
-const ui=await js('ui.ts')
-const preamble=[ui.split('\n',1)[0],
- ...[62,14,18,98,126,274,91,1,51,24,90,81,108,86,102,1].map(width=>' '.repeat(width))
-].join('\n')
 const local=[
  'const lengthFrames='+frames,
  '    const lastShot=(()=>{',await js('device.ts'),
  'return {canvas,ctx,fps,device,ease,mix,zoom,round,phone,handoff,tabletScene}})()',
  'const board=((scene)=>{',await js('board.ts'),
  'return {drawFrame,loadFrames,state,arrangement,camera,map,changes,events,routeKeys}})(world)',
- preamble,ui,await js('timeline.ts')
+ await js('ui.ts'),await js('timeline.ts')
 ].join('\n')
 const logo=await readFile(file('../fixtures/caffold.png'))
 // The 500px product icon is laid out on a 512-unit plate in the end card.
@@ -64,6 +59,7 @@ async function localized(lang,theme){
  assert.equal(world.build,productBuild)
  assert.equal(world.theme??'light',theme)
  const scene={dpr:3,frames:{brand}}
+ if(lang!=='ko' && regional.includes(lang))scene.font=await embeddedFont(lang)
  for(const [key,names] of Object.entries(group)){
    const state=JSON.parse(await read(folder+key+'.json'))
    assert.equal(state.lang,lang)
@@ -137,14 +133,11 @@ const factory=(name,code)=>`function ${name}(world,scene,lang,labels,theme){
  return {drawFrame,loadFrames}
 }`
 const script=['const index='+JSON.stringify(index),factory('localized',local),await read('player.js')].join('\n')
-const geist=await readFile(file('fonts/GeistSans-Variable.woff2'))
-assert.equal(hash(geist),'a369fcf5628ea2aa4e1b9e2ec6a5b3624e365bda588e1f0f2f12b564f728fbb8')
-await write('geist.woff2',geist)
-await write('GeistSans-OFL.txt',await readFile(file('fonts/GeistSans-OFL.txt')))
-for(const name of ['PretendardVariable.woff2','Pretendard-OFL.txt']){
- const bytes=await readFile(file('fonts/'+name))
- if(name.endsWith('.woff2'))assert.equal(hash(bytes),'9599f12fd42fc0bce1cd50b47a0c022e108d7aa64dd0d1bb0ed44f3282d900b4')
- await write(name,bytes)
+await write('geist.woff2',await fontBytes('geist'))
+await write('PretendardVariable.woff2',await fontBytes('ko'))
+for(const key of ['geist',...regional]){
+ const {license}=fonts[key]
+ await write(license,await readFile(file('../../fonts/licenses/'+license)))
 }
 await write('index.html',picker.replace('/* FILM */',()=>script))
 await writeFile(file(cache+'assets.json'),JSON.stringify(audit.light,null,2))

@@ -7,7 +7,8 @@ type Plate = {
   bitmap:HTMLImageElement|ImageBitmap, file:Box, panel:Box, copy:Box, status:Box, ink:Box, side:Box, other:Box, layout:Box, one:Box, two:Box, working:Box, image:Box, toggle:Box, info:Box, go:Box, result:Box, src:string, width:number, height:number, run:number[], key:string,
   badge:Box, main:Box, dev:Box, mobile:Box, lang:Box, symbol:Box, paper:Box, definition:Box
 }
-declare const scene:{ frames:Record<string,Plate> }
+declare const scene:{ frames:Record<string,Plate>, font?:{family:string,css:string} }
+declare const labels:Record<string,string>
 declare const lastShot:{
   canvas:HTMLCanvasElement,ctx:CanvasRenderingContext2D,fps:number,
   loadFrames:()=>Promise<void>, phone:(n:number)=>void, handoff:(n:number)=>void,
@@ -19,9 +20,22 @@ const {canvas,ctx,fps,device,ease,mix,zoom,round}=lastShot
 
 declare const world:{sheets:Record<string,{image:HTMLImageElement,w:number,h:number}>}
 const p=scene.frames
+const lockScreenDate=new Intl.DateTimeFormat(lang,{
+  weekday:'long',month:'long',day:'numeric',timeZone:'UTC'
+}).format(new Date('2026-12-18T10:24:00Z'))
 async function loadFrames(){
   const fonts=[document.fonts.load('700 148px FilmGeist','Caffold')]
   if(lang==='ko')fonts.push(document.fonts.load('650 108px FilmPretendard','에이전트'))
+  if(scene.font){
+    if(!document.getElementById('font-'+lang)){
+      const style=document.createElement('style')
+      style.id='font-'+lang
+      style.textContent=scene.font.css
+      document.head.append(style)
+    }
+    // The date is formatted at runtime and may need a separate CJK slice.
+    fonts.push(document.fonts.load('650 108px "'+scene.font.family+'"',lockScreenDate+Object.values(labels).join('')))
+  }
   const [,faces]=await Promise.all([board.loadFrames(),Promise.all(fonts)])
   if(faces.some(list=>!list.length))throw Error('Missing film font for '+lang)
   // Keep the PNGs addressable so unused captures can be discarded.
@@ -107,7 +121,7 @@ function motion(n:number,a:number,b:number) {
 }
 // Use the authored line breaks, then fit the entire group inside the free margin.
 function lettering(size:number,weight=670){
-  const family=lang==='ko'?'FilmPretendard':'FilmGeist'
+  const family='FilmGeist'+(lang==='ko'?', FilmPretendard':scene.font?', "'+scene.font.family+'"':'')
   ctx.font=weight+' '+size+'px '+family+', system-ui, sans-serif'
   ctx.letterSpacing=rtl?'0px':(-size*(cjk?.01:.035))+'px'
   ctx.direction=rtl?'rtl':'ltr'
@@ -173,7 +187,7 @@ function type(s:string,x:number,y:number,size:number,color=ink,align:CanvasTextA
   let text=tr(s)
   let limit=1900
   if(s==='Friday, December 18'){
-    text=new Intl.DateTimeFormat(lang,{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'}).format(new Date('2026-12-18T10:24:00Z'))
+    text=lockScreenDate
     limit=344
   }
   if(s==='now'||s==='Homepage layout'||s==='Which layout do you prefer?'||s==='CAFFOLD'){

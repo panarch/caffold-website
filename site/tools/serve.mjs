@@ -10,7 +10,7 @@ const types = {
   ".mp4":"video/mp4", ".webm":"video/webm",
 };
 
-export function preview(port = 0) {
+export function preview(port = 0, overrides = new Map()) {
   const server = createServer(async (req, res) => {
     try {
       const path = new URL(req.url, "http://localhost").pathname;
@@ -18,7 +18,7 @@ export function preview(port = 0) {
       const file = new URL(page ? "index.html" : "." + path, root);
       const type = types[extname(file.pathname)];
       if (!type || !file.href.startsWith(root.href)) throw new Error("Invalid path");
-      const body = await readFile(file);
+      const body = overrides.get(page ? "/index.html" : path) ?? await readFile(file);
       res.writeHead(200, {
         "Content-Type": type,
         "Cache-Control": "no-cache",

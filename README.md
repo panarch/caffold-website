@@ -41,12 +41,27 @@ comes together. You can work on one project without rebuilding all three.
 
 ## Development
 
-Choose the guide for the work you plan to do. Commands in this section run
-from the repository root.
+For local production on Apple silicon, use Node.js 26.13.0, npm, Git,
+tar, rustup and Xcode Command Line Tools. The product checkout specifies
+its Rust toolchain. The first run needs network access and several GB
+of free space for the debug build. Run these commands from the repository
+root to capture a sample.
 
-- **Website** — Start with [local setup](site/README.md#local-setup). A fresh
-  checkout needs a separate Caffold build to capture the product screens.
-  Once the captures are available, site development uses the files in `site/`.
+```sh
+node fonts/prepare.mjs
+node tools/product.mjs
+(cd site && npm ci && npx playwright install chromium webkit)
+node site/tools/capture.mjs --sample --locale=ko
+```
+
+Open `site/review/fonts/ko/board-review.webp` and `pm-issue.webp` in that
+directory. This small check runs the real product with fictional data.
+It leaves all regular captures and film exports in place. See the
+[font guide](fonts/README.md) for language comparisons and cache details.
+
+- **Website** — Follow [local setup](site/README.md#local-setup). A fresh
+  checkout needs a [full capture](site/CAPTURES.md#first-capture). With
+  existing captures, only the fonts and site dependencies are needed.
 - **Video** — Check the [production inputs](video/PRODUCTION.md#production-inputs)
   before recording. Captures, previews, exported movies and their manifest
   stay local.
@@ -63,11 +78,31 @@ cmp video/film-locales/cues.csv music/flow/source.csv
 If they differ, review the changed timings with the composer before updating
 the score's copy. The site build and the film exporter do not publish files.
 
+### Product revision and release readiness
+
+[caffold.lock.json](caffold.lock.json) records two independent decisions.
+
+- `commit` is the full Git SHA used for development and new captures.
+  Choose a released revision or a specific commit ahead of a release.
+  [Product setup](tools/product.mjs) fetches that revision into
+  `.cache/caffold/<commit>/`, installs its locked frontend dependencies
+  and Chromium, then builds the debug server with Cargo. A new SHA gets
+  its own directory. Keep these checkouts clean. Make product changes
+  upstream and update the pin here.
+- `readyFor` is a manual statement about the website. Keep it `null`
+  until review is complete. Set it to the exact target release string
+  (for example, `"v0.37.0"`) when approved. Clear it when reopening that
+  work. The release check only needs to compare this field with the
+  intended version. Setup never sets it or requires a matching Git tag.
+
+The [font lock](fonts/fonts.lock.json) pins typefaces independently of
+the product commit. Updating either lock affects future builds and captures.
+The site selects published films through its [playback mapping](site/src/media.ts).
+
 ## Credits and licenses
 
 See the [site credits](site/README.md#credits-and-licenses) for Caffold
-code, brand assets, fonts and dependencies. The film uses
-[Geist Sans](video/film-locales/fonts/GeistSans-OFL.txt) and
-[Pretendard](video/film-locales/fonts/Pretendard-OFL.txt).
+code, brand assets and dependencies. The site and film share
+[font sources and licenses](fonts/README.md).
 The [film brief](video/CONCEPT.md) and [score brief](music/flow/CONCEPT.md)
 document the creative decisions behind the introduction.

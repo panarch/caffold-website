@@ -1,0 +1,56 @@
+{
+  "geist": {
+    "family": "Geist",
+    "version": "a37ad90b65c2fce98aee6cc8cf80e547096f3cfd",
+    "source": "https://raw.githubusercontent.com/panarch/caffold/{version}/website/docs/assets/fonts/GeistSans-Variable.woff2",
+    "sha256": "a369fcf5628ea2aa4e1b9e2ec6a5b3624e365bda588e1f0f2f12b564f728fbb8",
+    "license": "GeistSans-OFL.txt"
+  },
+  "mono": {
+    "family": "GeistMono",
+    "version": "a37ad90b65c2fce98aee6cc8cf80e547096f3cfd",
+    "source": "https://raw.githubusercontent.com/panarch/caffold/{version}/website/docs/assets/fonts/GeistMono-Regular.woff2",
+    "sha256": "e4507fb4fb5f832fbbb6c06aea4206274ba3083007f23fa8cbc0e87a10acf95b",
+    "license": "GeistMono-OFL.txt"
+  },
+  "ko": {
+    "family": "Pretendard Variable",
+    "version": "1.3.9",
+    "source": "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v{version}/packages/pretendard/dist/web/variable/woff2/PretendardVariable.woff2",
+    "web": "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v{version}/dist/web/variable/pretendardvariable-dynamic-subset.css",
+    "sha256": "9599f12fd42fc0bce1cd50b47a0c022e108d7aa64dd0d1bb0ed44f3282d900b4",
+    "license": "Pretendard-OFL.txt"
+  },
+  "ja": {
+    "family": "Noto Sans JP Variable",
+    "version": "5.3.2",
+    "source": "https://registry.npmjs.org/@fontsource-variable/noto-sans-jp/-/noto-sans-jp-{version}.tgz",
+    "web": "https://cdn.jsdelivr.net/npm/@fontsource-variable/noto-sans-jp@{version}/index.css",
+    "sha256": "6086940bc1064b0359e8ffaa9d5d4dac0391c04597a4dd1a43bb90f935d7046a",
+    "license": "noto-sans-jp.txt"
+  },
+  "zh-Hans": {
+    "family": "Noto Sans SC Variable",
+    "version": "5.3.2",
+    "source": "https://registry.npmjs.org/@fontsource-variable/noto-sans-sc/-/noto-sans-sc-{version}.tgz",
+    "web": "https://cdn.jsdelivr.net/npm/@fontsource-variable/noto-sans-sc@{version}/index.css",
+    "sha256": "e678bc56cf30395c0977ff45269f59d8d1552cdedce7606c5af1362bd38af8d1",
+    "license": "noto-sans-sc.txt"
+  },
+  "zh-Hant": {
+    "family": "Noto Sans TC Variable",
+    "version": "5.3.2",
+    "source": "https://registry.npmjs.org/@fontsource-variable/noto-sans-tc/-/noto-sans-tc-{version}.tgz",
+    "web": "https://cdn.jsdelivr.net/npm/@fontsource-variable/noto-sans-tc@{version}/index.css",
+    "sha256": "bf66ba3d06ea75fb2d06cc5135796a4fdebd8f9923ce1347e6e56deb21e40765",
+    "license": "noto-sans-tc.txt"
+  },
+  "ar": {
+    "family": "Noto Sans Arabic Variable",
+    "version": "5.3.1",
+    "source": "https://registry.npmjs.org/@fontsource-variable/noto-sans-arabic/-/noto-sans-arabic-{version}.tgz",
+    "web": "https://cdn.jsdelivr.net/npm/@fontsource-variable/noto-sans-arabic@{version}/index.css",
+    "sha256": "5ec622ff35bbfeada3ec2e8a82c328b1bcd81d6f4afbd53dae911e885fcd3769",
+    "license": "noto-sans-arabic.txt"
+  }
+}

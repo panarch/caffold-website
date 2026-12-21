@@ -1,4 +1,4 @@
-// Run with Node 26 from the website checkout. The sibling checkouts are read-only.
+// Run with the prepared, locked product checkout.
 import { stripTypeScriptTypes } from 'node:module'
 import { readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
@@ -12,11 +12,14 @@ import { pathToFileURL } from 'node:url'
 import {lang,dict,tr,frameData,lanes,states} from './fixture.mjs'
 import {botNames} from './strings.mjs'
 import {theme,dark,root} from './mode.mjs'
+import { product as release, commit, checkProduct, checkBuild } from '../../tools/product.mjs'
+import { embeddedFont, locales as regional } from '../../fonts/prepare.mjs'
+import { captureFonts } from '../../fonts/capture.mjs'
+checkProduct()
 const dirText=lang==='ar'?'rtl':'ltr'
 const englishLight=lang==='en'&&!dark
 const viewport={width:1280,height:720}
 const here = resolve(import.meta.dirname, '..')
-const release = resolve(here, '../../codger-worktrees/release-notes-v0.36.0')
 const output = resolve(import.meta.dirname,root,lang)
 const frontend = path => import(pathToFileURL(join(release, 'frontend', path)))
 const scope='pages/(task-workspace)/'
@@ -97,6 +100,7 @@ function snapshot(count) {
   }
 }
 
+const applyFonts = await captureFonts(lang)
 async function openPage(browser, baseURL, viewport, mobile = false, scale = mobile?dpr:1.5) {
   const context = await browser.newContext({
     baseURL, viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: scale,
@@ -116,6 +120,7 @@ async function openPage(browser, baseURL, viewport, mobile = false, scale = mobi
     }))
   },theme)
   await installBrowserDefaults(page)
+  await applyFonts(page)
   await page.route('**/*',async route=>{
     const req=route.request()
     if(req.resourceType()!=='document'||new URL(req.url()).origin!==baseURL)return route.fallback()
@@ -511,6 +516,14 @@ async function assets(browser) {
     await brand.decode()
   },brand)
   await art.evaluate(({lang,dict,dark})=>{document.documentElement.lang=lang;window.words=dict;window.darkArt=dark},{lang,dict,dark})
+  const faces=await Promise.all(['geist',...(regional.includes(lang)?[lang]:[])].map(embeddedFont))
+  const css=faces.map(face=>face.css).join('\n')
+  const stack=faces.map(face=>'"'+face.family+'"').join(', ')
+  await art.addStyleTag({content:css})
+  await art.evaluate(async stack=>{
+    window.artFont=stack
+    await document.fonts.load('bold 21px '+stack,Object.values(window.words).join(''))
+  },stack)
   await art.addScriptTag({content:stripTypeScriptTypes(await readFile(new URL('./homepage.ts',import.meta.url),'utf8'))})
   const png = async kind=>Buffer.from(await art.evaluate(kind=>{
     const canvas = document.createElement('canvas')
@@ -525,8 +538,9 @@ async function assets(browser) {
   const pair=await png('pair'), a=await png('A'), b=await png('B'), desktop=await png('desktop')
   const pageCSS=dark?'background:#1b1b1b;color:#ededed;-webkit-print-color-adjust:exact':'color:#162151'
   const brief=englishLight?'Design brief':tr('App design')
-  await art.setContent(`<html lang="${lang}" dir="${dirText}"><style>@page{margin:0}body{margin:0;text-align:center;font:24px Arial;${pageCSS}}img{width:94%}header{padding:28px 64px;border-bottom:2px solid ${dark?'#3c3c3c':'#e6ebf2'};text-align:start}b{float:${dark&&dirText==='rtl'?'left':'right'}}</style><header>${tr('Homepage')} · ${brief} <b dir="ltr">01 / Hero</b></header><img src="data:image/png;base64,${desktop.toString('base64')}"><p>${tr('Keep the video in view.')}</p></html>`)
+  await art.setContent(`<html lang="${lang}" dir="${dirText}"><style>${css}@page{margin:0}body{margin:0;text-align:center;font:24px ${stack};${pageCSS}}img{width:94%}header{padding:28px 64px;border-bottom:2px solid ${dark?'#3c3c3c':'#e6ebf2'};text-align:start}b{float:${dark&&dirText==='rtl'?'left':'right'}}</style><header>${tr('Homepage')} · ${brief} <b dir="ltr">01 / Hero</b></header><img src="data:image/png;base64,${desktop.toString('base64')}"><p>${tr('Keep the video in view.')}</p></html>`)
   await art.locator('img').evaluate(img=>img.decode())
+  await art.evaluate(()=>document.fonts.ready)
   const pdf=await art.pdf({width:'1000px',height:'760px',printBackground:true})
   await art.close()
   return {pair,a,b,pdf}
@@ -1026,6 +1040,7 @@ try {
     health = await fetch(origin + '/api/health').then(r => r.json()).catch(() => null)
     return health?.buildId
   }, { timeout: 15000 }).toBeTruthy()
+  checkBuild(health.buildId)
   console.log('Caffold', health.buildId)
   browser = await chromium.launch()
   let art
@@ -1033,7 +1048,7 @@ try {
     if(active.length&&!active.includes(name))continue
     if(['keyboard','code','finale'].includes(name))art??=await assets(browser)
     await run(browser,origin,art)
-    const data={lang,theme,build:health.buildId,browser:browser.version(),dpr,taskId,lanes,states,frames}
+    const data={lang,theme,commit,build:health.buildId,browser:browser.version(),dpr,taskId,lanes,states,frames}
     if(name==='exchange')data.botTitles=bots.map(b=>b.title)
     await writeFile(join(output,name+'.json'),JSON.stringify(data))
     for(const k of Object.keys(frames))delete frames[k]

@@ -1,5 +1,6 @@
+import {productRequire} from '../../../tools/product.mjs'
 // Verify MP4s as received over the private review server, independent of the live Canvas preview.
-import {chromium} from '../../../../codger-worktrees/release-notes-v0.36.0/frontend/node_modules/playwright/index.mjs'
+const {chromium}=productRequire('playwright')
 import {readFile,writeFile,stat} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import assert from 'node:assert/strict'

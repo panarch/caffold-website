@@ -1,4 +1,5 @@
-import {chromium} from '../../../../codger-worktrees/release-notes-v0.36.0/frontend/node_modules/playwright/index.mjs'
+import {productRequire} from '../../../tools/product.mjs'
+const {chromium}=productRequire('playwright')
 import {readFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'

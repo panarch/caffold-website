@@ -5,8 +5,8 @@ import { chromium, webkit } from "playwright";
 import { languages } from "../dist/app/content.js";
 import { displayLanguages } from "../dist/app/locales.js";
 import { preview } from "./serve.mjs";
-
-const server = preview();
+import { offlineFonts } from "./offline-fonts.mjs";
+const server = preview(0, await offlineFonts());
 await once(server, "listening");
 const base = "http://127.0.0.1:" + server.address().port;
 

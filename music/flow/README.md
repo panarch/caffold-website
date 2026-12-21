@@ -25,10 +25,9 @@ and the pause, or 99 seconds for the pullback and logo.
 
 ## Render the master
 
-The renderer uses Node.js built-ins and two local modules,
-`../lib/studio.mjs` and `../lib/meter.mjs`. The reference render
-used Node.js 26.13.0. Synthesis needs no downloaded samples, package
-installation, video player or network connection.
+Use the [repository's Node.js version](../../README.md#development).
+The renderer runs offline with Node.js built-ins and the local
+[synthesis](../lib/studio.mjs) and [metering](../lib/meter.mjs) modules.
 
 Run from the repository root. The renderer replaces the generated WAVs
 and CSVs in `renders/`. It leaves the listening copy untouched.
@@ -38,11 +37,6 @@ cd music/flow
 node render.mjs
 node verify.mjs
 ```
-
-The reference WAV has SHA-256
-`ecaf65e872143329b9dbb22ecefd62405812a5b92e7318adacf5c6f04a513b4e`.
-Matching this digest confirms that the complete WAV is byte-for-byte
-identical to the master used for the multilingual review.
 
 ### Check the listening copy on macOS
 
@@ -84,10 +78,10 @@ check those positions against the new edit before replacing the cue sheet.
 
 ## Verify the result
 
-`verify.mjs` checks the SHA-256 digests of the listening copy, master,
-notification stem and event list against the reviewed version. It needs
-only this score and the shared library. The optional `--aac` flag also
-measures the decoded file in `.cache/decoded.wav`.
+[verify.mjs](verify.mjs) pins the SHA-256 digests of the listening copy,
+master, notification stem and event list. It checks these files before
+measuring the mix. Use `--aac` to include the decoded listening copy in
+`.cache/decoded.wav`.
 
 The verifier checks the duration, pulse grid, selected cue onsets,
 transition signals, stem sum, silence, peak headroom and mono fold-down.
@@ -102,21 +96,14 @@ A successful run ends with `verified 66 gestures 5616000 frames/channel`.
 | Pullback at 102.87 s | 3086 | Widening transition over the return to the full board |
 | Logo at 113.40 s | 3402 | Final chord decays to silence by frame 3509 |
 
-### Reference measurements
+### Check the mix
 
-| Signal | Integrated loudness | Dual mono | Estimated 4× peak | Clipped frames |
-| --- | ---: | ---: | ---: | ---: |
-| PCM master | −28.95 LUFS | −29.06 LUFS | −11.06 dBFS | 0 |
-| Decoded listening copy | −28.95 LUFS | −29.06 LUFS | −11.06 dBFS | 0 |
+For each measured file, the verifier requires zero clipped frames, an
+estimated 4× peak below −1 dBFS and less than 1.5 LU difference between
+stereo and dual-mono loudness. It also checks 47 action cues in the
+stems. For the first 200 ms of each cue, the action must carry more
+energy than the combined backing.
 
-For each of 47 captions, selections, row entries, key presses and landings,
-the verifier compares the energy of the action stem with the combined
-backing over the first 200 ms. The action stem led in 47 of 47 windows,
-up from 7 of 47 recorded during review of the preceding mix. This measures the balance of the
-stems. Audibility still depends on the listener and playback device.
-
-The original listening review covered the full decoded AAC at 24 kHz
-in stereo, plus 15–27 s and 72–84 s in band-limited mono. When reviewing
-a new render, listen with the picture as well. Check that the work stays
-easy to follow during the opening, that the alert has room to ring, and
-that the closing chord leaves time to read the logo.
+Listen with the picture in stereo and mono. Check that the opening rows
+are easy to follow, the alert has room to ring and the closing chord
+leaves time to read the logo.

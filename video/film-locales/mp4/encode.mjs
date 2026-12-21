@@ -1,14 +1,14 @@
+import {productRequire} from '../../../tools/product.mjs'
 // One worker per language/theme. Reuse the approved preview's exact renderer.
-import {chromium} from '../../../../codger-worktrees/release-notes-v0.36.0/frontend/node_modules/playwright/index.mjs'
+const {chromium}=productRequire('playwright')
 import {readFile,writeFile,stat,mkdir,rename,link,unlink} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
-import {createRequire} from 'node:module'
 import {spawn,execFileSync} from 'node:child_process'
 import {once} from 'node:events'
 import {resolve} from 'node:path'
 import assert from 'node:assert/strict'
 import {locales} from '../strings.mjs'
-const sharp=createRequire(import.meta.url)('../../../../codger-worktrees/release-notes-v0.36.0/frontend/node_modules/sharp')
+const sharp=productRequire('sharp')
 sharp.cache(false)
 // Bound decoder threads per process while multiple independent cuts run.
 sharp.concurrency(2)

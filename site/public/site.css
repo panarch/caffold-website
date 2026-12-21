@@ -31,7 +31,7 @@
   --interface-space-2: .25rem;
   --interface-meta-font-size: .75rem;
   --interface-target-floor: 0px;
-  --font-code: GeistMono,monospace;
+  --font-code: GeistMono,var(--regional, monospace),monospace;
   --gutter: clamp(20px,5vw,72px);
   --bar: 72px;
 }
@@ -55,7 +55,7 @@
 }
 
 body {
-  font: 16px/1.6 Geist,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  font: 16px/1.6 Geist,var(--regional, system-ui),sans-serif;
   color: var(--text);
   background: var(--surface);
   margin: 0;

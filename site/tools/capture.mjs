@@ -8,12 +8,15 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const here = resolve(import.meta.dirname, '..')
-const release = resolve(here, process.env.CAFFOLD_FIXTURE_ROOT || '../../codger-worktrees/release-notes-v0.36.0')
+import { product as release, commit, checkProduct, checkBuild } from '../../tools/product.mjs'
+import { captureFonts, renderedFonts } from '../../fonts/capture.mjs'
 import {locale,tr} from './sample.mjs'
+checkProduct()
+const here = resolve(import.meta.dirname, '..')
+const sample=process.argv.includes("--sample")
 const folder=locale==='en'?'':locale
-const output = join(here,'public/assets/scenes',folder)
-const manifests=join(here,'tools',folder)
+const output = sample ? join(here,'review/fonts',locale) : join(here,'public/assets/scenes',folder)
+const manifests=sample ? output : join(here,'tools',folder)
 await mkdir(manifests,{recursive:true})
 const frontend = path => import(pathToFileURL(join(release, 'frontend', path)))
 const { chromium } = await frontend('node_modules/playwright/index.mjs')
@@ -75,6 +78,7 @@ function snapshot(count) {
 }
 
 let theme='light'
+const applyFonts = await captureFonts(locale)
 async function openPage(browser, baseURL, viewport, mobile = false) {
   const context = await browser.newContext({
     baseURL, viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 2,
@@ -94,6 +98,7 @@ async function openPage(browser, baseURL, viewport, mobile = false) {
     }))
   },theme)
   await installBrowserDefaults(page)
+  await applyFonts(page)
   await installEventSourceMock(page, { autoOpen: true })
   await page.route(AGENT_MODELS_ROUTE,r=>fulfillAgentModels(r,{json:catalog}))
   const json = (pattern, data) => page.route(pattern, route => route.fulfill({ json: data }))
@@ -187,7 +192,12 @@ async function still(page,name,waitText) {
   const raw=await page.screenshot({animations:'disabled',caret:'hide'})
   const file=name+'.webp'
   const {width,height}=await sharp(raw).webp({quality:94}).toFile(join(output,file))
-  frames[name]={file,locale,theme,models,width,height,view:page.viewportSize(),path:new URL(page.url()).pathname,sha256:createHash('sha256').update(await readFile(join(output,file))).digest('hex')}
+  frames[name]={file,locale,theme,commit,models,width,height,view:page.viewportSize(),path:new URL(page.url()).pathname,sha256:createHash('sha256').update(await readFile(join(output,file))).digest('hex')}
+  if(sample){
+    const fonts=await renderedFonts(page,page.getByText(tr(title),{exact:true}).filter({visible:true}).first(),locale)
+    frames[name].fonts=fonts
+    console.log(locale,name,fonts.map(f=>f.familyName))
+  }
   console.log(name,width,height)
   if(compact)await page.setViewportSize({width:1060,height:650})
 }
@@ -560,11 +570,13 @@ try {
     health = await fetch(origin + '/api/health').then(r => r.json()).catch(() => null)
     return health?.buildId
   }, { timeout: 15000 }).toBeTruthy()
+  checkBuild(health.buildId)
   console.log('Caffold', health.buildId)
   browser = await chromium.launch()
   const args=process.argv.slice(2)
-  const requested=args.filter(a=>!a.startsWith('--'))
-  const themes=args.includes('--dark')?['dark']:args.includes('--light')?['light']:['light','dark']
+  const requested=sample?['sample']:args.filter(a=>!a.startsWith('--'))
+  const themes=args.includes('--dark')?['dark']:args.includes('--light')||sample?['light']:['light','dark']
+  if(sample)groups.sample=(browser,url)=>board(browser,url,'review')
   for(const name of requested)assert(Object.hasOwn(groups,name),name)
   for (const [group,run] of Object.entries(groups)) {
     if (requested.length && !requested.includes(group)) continue
