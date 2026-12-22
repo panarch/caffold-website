@@ -1,37 +1,9 @@
 import type { Messages } from "../locales.js";
 
 // panarch/caffold 7aa262aa · docs/releases/next.md
-export const latest = { version: "v0.37.0", date: null as string | null };
+export const latest = { version: "v0.37.0" };
 
 export const copy = {
-  pending: {
-    en: "Release date pending",
-    ko: "출시일 미정",
-    ja: "リリース日未定",
-    es: "Fecha de publicación por confirmar",
-    "zh-Hans": "发布日期待定",
-    "zh-Hant": "發布日期未定",
-    pt: "Data de lançamento a definir",
-    fr: "Date de sortie à confirmer",
-    de: "Veröffentlichungsdatum noch offen",
-    it: "Data di uscita da definire",
-    ru: "Дата выхода не определена",
-    ar: "لم يتحدد موعد الإصدار بعد",
-  },
-  pendingLink: {
-    en: "GitHub release notes pending",
-    ko: "GitHub 영문 원문 공개 예정",
-    ja: "GitHub で英語版を公開予定",
-    es: "Próximamente en GitHub en inglés",
-    "zh-Hans": "英文发布说明将在 GitHub 上公布",
-    "zh-Hant": "英文版本說明將於 GitHub 公開",
-    pt: "Notas em inglês em breve no GitHub",
-    fr: "Notes en anglais à paraître sur GitHub",
-    de: "Englische Versionshinweise folgen auf GitHub",
-    it: "Note in inglese in arrivo su GitHub",
-    ru: "Английский оригинал появится на GitHub",
-    ar: "ستُنشر الملاحظات بالإنجليزية على GitHub",
-  },
   title: {
     en: "Caffold v0.37.0",
     ko: "Caffold v0.37.0",

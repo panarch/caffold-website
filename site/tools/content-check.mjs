@@ -332,6 +332,12 @@ export async function walkthroughs(browser,base,save) {
       }
       if(lang==="ko")await snap("pager-"+device);
       await p.goto(root+"changelog/#board");await p.waitForSelector("h1");
+      const articles=p.locator(".releases article");
+      const versions=["v0.37.0","v0.36.0"];
+      assert.deepEqual(await articles.locator(".eyebrow").allTextContents(),
+        versions.map(()=>content(lang).nav.changelog),lang);
+      assert.deepEqual(await articles.locator(".lead + a").evaluateAll(links=>links.map(a=>a.href)),
+        versions.map(version=>"https://github.com/panarch/caffold/releases/tag/"+version),lang);
       const release=p.locator("article[aria-labelledby=v0-37-0]");
       assert.deepEqual(await release.locator("ul").evaluateAll(lists=>lists.map(list=>list.children.length)),[2,3,5,11,2],lang);
       assert.equal(await release.locator("blockquote").count(),4,lang);

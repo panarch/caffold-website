@@ -980,7 +980,7 @@ class CaffoldSite extends LitElement {
         ],
       },
       {
-        version:"v0.36.0", date:"2026.12.18", title:"v0.36.0", summary:t(localeCopy.releaseSummary),
+        version:"v0.36.0", title:"v0.36.0", summary:t(localeCopy.releaseSummary),
         notice: html`<p class="notice">${t(localeCopy.backupWarning)}</p>${this.docLink("updates")}`,
         sections: [
           {id:"board", label:t(localeCopy.listsAndBoxes), title:t(localeCopy.relationships), body:html`
@@ -1003,12 +1003,11 @@ class CaffoldSite extends LitElement {
     </nav>`;
     return html`<div class="shell layout guide">${this.sidebar(nav.changelog,active.label,links)}
       <div class="releases">${releases.map(r => html`<article class="reading" aria-labelledby=${r.id}>
-        <p class="eyebrow">${nav.changelog}　${r.date ? html`<bdi>${r.date}</bdi>` : t(notes.pending)}</p>
+        <p class="eyebrow">${nav.changelog}</p>
         ${r===releases[0] ? html`<h1 data-section id=${r.id} tabindex="-1">${r.title}</h1>`
           : html`<h2 class="past-version" data-section id=${r.id} tabindex="-1">${r.title}</h2>`}
         <p class="lead">${r.summary}</p>
-        ${r.date ? html`<a data-hint class="inline" href=${repo+"/releases/tag/"+r.version}>${t(localeCopy.releaseLink)} ${icon("arrow-up-right")}</a>`
-          : html`<p class="pending">${t(notes.pendingLink)}</p>`}
+        <a data-hint class="inline" href=${repo+"/releases/tag/"+r.version}>${t(localeCopy.releaseLink)} ${icon("arrow-up-right")}</a>
         ${r.notice}
         ${r.sections.map(s => {
           const title = "title" in s ? s.title : s.label;

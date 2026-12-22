@@ -628,7 +628,6 @@ article.reading {
 
 .releases article + article { border-top: 1px solid var(--border-subtle) }
 .releases .past-version { margin: 0 }
-.releases .pending { color: var(--muted); font-size: 14px }
 .releases blockquote { margin: 16px 0 }
 .releases .notice p { margin: 0 }
 .releases strong { color: var(--text) }
