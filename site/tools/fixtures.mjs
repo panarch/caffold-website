@@ -18,7 +18,7 @@ export function boardData(botId,tasks,phase){
   const base='/bots/'+botId+'/board'
   const labels=[
     tr(localeCopy.needsDecision),tr(localeCopy.waiting),tr(localeCopy.done),tr(localeCopy.scheduled),
-    tr(localeCopy.design),tr(localeCopy.mobile),'CLI',tr(localeCopy.inProgress),
+    tr(localeCopy.design),tr(localeCopy.mobile),phase==='share'?tr(contentCopy.development):'CLI',tr(localeCopy.inProgress),
     tr(localeCopy.inReview),tr(localeCopy.translation),tr(localeCopy.menu),
   ].map((name,i)=>({
     name,labelId:key(20+i),color:['amber','gray','green','sky','violet','blue','indigo','sky','amber','violet','green'][i],
@@ -29,12 +29,36 @@ export function boardData(botId,tasks,phase){
   const add=(n,title,tag,area,fields={})=>issues.push({issueId:key(n),title,taskId:null,
     labelIds:[labels[tag].labelId,labels[area].labelId],boxId:null,listId:null,listPosition:null,
     closedAt:null,path:base+'?issue='+key(n),column:null,row:null,...fields})
-  const link=(a,b)=>edges.push({sourceIssueId:key(a),targetIssueId:key(b),labelId:null})
+  const link=(a,b)=>edges.push({sourceNodeId:key(a),targetNodeId:key(b),labelId:null})
   const done=phase.endsWith('-done')
   const group=(name,color='blue')=>boxes.push({boxId:key(35),name,color})
   const card=(n,name,status,area,column,row,task)=>add(n,name,status,area,
     {column,row,boxId:key(35),taskId:task?.taskId??null})
-  if(phase.startsWith('parallel')){
+  if(phase==='share'){
+    const listId=key(50)
+    lists.push({listId,name:tr(localeCopy.reviewDesigns),color:'amber',row:0,column:0,rowSpan:2,
+      position:0,joinLeft:false,path:base+'?list='+listId})
+    add(1,tr(localeCopy.layoutVote),0,5,{listId,listPosition:0,taskId:tasks[0].taskId})
+    add(5,tr(localeCopy.reviewTablet),7,5,{listId,listPosition:1})
+    add(2,tr(localeCopy.videoPosition),1,4,{listId,listPosition:2})
+    group(tr(localeCopy.prepareDesigns),'green')
+    card(3,tr(localeCopy.writeBrief),2,4,-1,0)
+    card(8,tr(localeCopy.draftLayouts),2,5,-1,1)
+    const build=key(36)
+    boxes.push({boxId:build,name:tr(localeCopy.buildAndTest),color:'blue'})
+    add(6,tr(localeCopy.buildLayout),1,6,{column:1,row:0,boxId:build})
+    add(7,tr(localeCopy.testVideo),1,5,{column:1,row:1,boxId:build})
+    // Neighbors beyond the crop keep the incoming and outgoing wires visible.
+    add(9,tr(localeCopy.homepageLayout),2,4,{column:-2,row:0})
+    add(4,check,1,5,{column:2,row:1})
+    link(9,3)
+    link(9,8)
+    link(3,50)
+    link(8,50)
+    link(50,6)
+    link(6,7)
+    link(7,4)
+  }else if(phase.startsWith('parallel')){
     group(tr(localeCopy.parallelBox))
     card(9,tr(localeCopy.implementLayout),done?8:7,4,0,0,tasks[0])
     card(8,tr(localeCopy.translateInstall),done?8:7,9,1,0,tasks[1])

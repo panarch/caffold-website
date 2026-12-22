@@ -6,4 +6,5 @@ dist/
 review/
 /REVIEW.md
 /public/assets/scenes/
+/public/assets/brand/og*.png
 /tools/**/*.json

@@ -84,6 +84,7 @@ jobs:
           name: scenes-${{ matrix.locale }}
           path: |
             site/public/assets/scenes/**/*.webp
+            site/public/assets/brand/og*.png
             site/tools/**/*.json
           compression-level: 0
           if-no-files-found: error

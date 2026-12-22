@@ -10,11 +10,13 @@ import {scenes} from "../.build/app/scenes.js";
 import ts from "typescript";
 import {copy as contentCopy} from "../src/content.locale.ts";
 import {copy as docsCopy} from "../src/docs.locale.ts";
+import {copy as pageCopy} from "../src/pages.locale.ts";
 import {displayLanguages,translator} from "../.build/app/locales.js";
-import {frames} from "./manifest.mjs";
+import {frames,shares} from "./manifest.mjs";
 import manifest from "../.build/assets.json" with {type:"json"};
 import {assetId,fileHashes} from "./output.mjs";
 import {waitForFonts} from "./offline-fonts.mjs";
+import {checkPages} from "./page-check.mjs";
 
 const root = "assets/"+manifest.assetId+"/";
 
@@ -26,13 +28,7 @@ async function checkOutput(){
   const assets = names.filter(name=>name.startsWith(root));
   assert.equal(assetId(Object.fromEntries(assets.map(name=>[name.slice(root.length),files[name]]))),manifest.assetId);
   assert.deepEqual(names.filter(name=>/\.(?:m?js|css)$/.test(name)),[root+"site.css",root+"site.js"]);
-  const html = await readFile("dist/index.html","utf8");
-  assert(!html.includes("importmap") && !html.includes("__ASSET_ID__"));
-  assert.deepEqual([...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m=>m[1]),["/"+root+"site.js"]);
-  assert(html.includes(`rel="stylesheet" href="/${root}site.css"`));
-  for(const [,url] of html.matchAll(/<link\b[^>]*\bhref="([^"]+)"/g)){
-    assert(url.startsWith("/"+root) && files[url.slice(1)],"Missing shell asset "+url);
-  }
+  await checkPages(files, root);
   const css = await readFile("dist/"+root+"site.css","utf8");
   for(const [,url] of css.matchAll(/url\(([^)]+)\)/g)){
     assert(files[join(root,url)],"Missing stylesheet asset "+url);
@@ -432,6 +428,11 @@ export async function switching(browser,base){
         return [document.documentElement.lang,document.documentElement.dataset.theme,new URL(i.currentSrc).pathname];
       });
       assert.deepEqual(state,[lang,dark?"dark":"light",url]);
+      for (const selector of ['property="og:image"', 'name="twitter:image"']) {
+        assert.equal(await p.locator(`meta[${selector}]`).getAttribute("content"),
+          "https://caffold.dev/assets/brand/"+shares[lang].file);
+      }
+      assert.equal(await p.locator('meta[property="og:image:alt"]').getAttribute("content"),pageCopy.shareImage[lang]);
     };
     const toggle=async dark=>{
       if(width>620)return p.click(".theme");

@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import {waitForFonts} from "./offline-fonts.mjs";
+import {content} from "../.build/app/content.js";
+import {pagePath} from "../.build/app/pages.js";
 
 export async function navigation(browser, base, shots) {
   const page = await browser.newPage({colorScheme:"light"});
@@ -39,8 +41,10 @@ export async function navigation(browser, base, shots) {
     const compact = size === "phone";
     for (const lang of ["ko","en","ar"]) {
       const root = "/"+lang+"/";
-      const pages = ["","get-started/","features/","use-cases/","docs/","changelog/"].map(p=>root+p);
-      const visit = async i=>{
+      const sections = Object.keys(content(lang).nav);
+      const pages = sections.map(path=>pagePath(lang,path));
+      const visit = async section=>{
+        const i = sections.indexOf(section);
         if (compact) await click(".page-button");
         assert.deepEqual(await page.locator(".pages a").evaluateAll(links=>links.map(a=>a.pathname)),pages);
         await click(".pages a:nth-child("+(i+1)+")");
@@ -51,7 +55,7 @@ export async function navigation(browser, base, shots) {
       };
       await page.goto(base+root);
       await wait(".intro");
-      await visit(1);
+      await visit("get-started");
       if (lang==="ko") await capture("guide-"+size);
       if (compact) {
         await click(".page-button");
@@ -80,7 +84,7 @@ export async function navigation(browser, base, shots) {
       await page.evaluate(()=>document.getElementById("connect").scrollIntoView());
       await current("connect");
       assert.equal(await page.evaluate(()=>history.length),historySize);
-      await visit(1);
+      await visit("get-started");
       await click("article a[href$='#first-task']");
       await current("first-task");
       await page.goto(base+root+"get-started/#evidence");
@@ -99,15 +103,15 @@ export async function navigation(browser, base, shots) {
       await current("evidence");
       assert.equal(await el("html").getAttribute("lang"),lang);
       if(lang==="ar") await capture("guide-rtl-"+size);
-      for (const i of [2,3,4,5]) {
-        await visit(i);
-        if (i===5) {
+      for (const section of sections.filter(key=>key && key!=="get-started")) {
+        await visit(section);
+        if (section==="changelog") {
           if (compact) await click(".section-button");
           await click(".chapters a[href$='#across-boards']");
           await current("across-boards");
         } else assert.equal(await page.locator(":is(.rail,aside) [aria-current=page]").count(),1);
       }
-      await visit(0);
+      await visit("");
       await click(".home-index a[href$='#anywhere']");
       await settle();
       assert.equal(await el(".home-index [aria-current=location]").getAttribute("href"),root+"#anywhere");

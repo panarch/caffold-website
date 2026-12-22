@@ -15,6 +15,7 @@ import { copy as fixtureCopy } from './fixtures.locale.ts'
 import { copy as docsCopy } from '../src/docs.locale.ts'
 import { copy as contentCopy } from '../src/content.locale.ts'
 import { copy as localeCopy } from './capture.locale.ts'
+import { captureShare } from './share.mjs'
 
 checkProduct()
 const here = resolve(import.meta.dirname, '..')
@@ -215,7 +216,8 @@ async function chat(browser,url,name,task,lines,wait,view={width:1060,height:700
   await page.context().close()
 }
 async function board(browser,url,phase,small=false) {
-  const {page,json}=await openPage(browser,url,small?{width:652,height:phase==="weekly-map"?786:628}:phase==="weekly"?{width:912,height:650}:{width:1140,height:585})
+  const view=phase==='share'?{width:1680,height:960}:small?{width:652,height:phase==="weekly-map"?786:628}:phase==="weekly"?{width:912,height:650}:{width:1140,height:585}
+  const {page,json}=await openPage(browser,url,view)
   const owner=phase.startsWith('gathering')?planner:pm
   const botId=owner.botId
   const graph=boardData(botId,cast.map(task=>activeListTask(task)),phase)
@@ -239,6 +241,11 @@ async function board(browser,url,phase,small=false) {
   const card=page.locator('caffold-issue-graph [data-issue="'+(phase==='after'?key(5):graph.issues[0].issueId)+'"]').first()
   await expect(card).toBeVisible()
   await page.waitForTimeout(480)
+  if(phase==='share'){
+    const share=await captureShare(page,graph,sharp)
+    await page.context().close()
+    return share
+  }
   if (phase!=='weekly') {
     const b=await card.boundingBox()
     await page.mouse.move(220,300)
@@ -609,7 +616,7 @@ async function helpScreens(browser,url,small) {
 }
 import {manualGroups} from './manual.mjs'
 const extras=await manualGroups({emitTaskDetailBootstrap,frontend,openPage,openTask,still,detail,user,bot,home,project,cast,activeListTask,now,event,expect})
-const groups={...(locale==='en'?{manual:async (...args)=>{for(const run of Object.values(extras))await run(...args)}}:extras),help,results,boards,menus,projectScenes,onboarding,delivery,planning,development,zones,actions,resources,evidence,closed,narrow}
+const groups={...(locale==='en'?{manual:async (...args)=>{for(const run of Object.values(extras))await run(...args)}}:extras),help,results,boards,menus,projectScenes,onboarding,delivery,planning,development,zones,actions,resources,evidence,closed,narrow,share:(browser,url)=>board(browser,url,'share')}
 
 const port = await selectPlaywrightServerPort('PORT', {})
 const origin = 'http://127.0.0.1:' + port
@@ -658,6 +665,13 @@ try {
     if(interrupted)break
     if (requested.length && !requested.includes(group)) continue
     const path=join(manifests,group+'.json')
+    if(group==='share'){
+      if(!themes.includes('light'))continue
+      theme='light'
+      const share=await run(browser,origin)
+      await writeFile(path,JSON.stringify({build:health.buildId,browser:browser.version(),commit,share},null,2)+'\n')
+      continue
+    }
     const subset=group==='development' && (args.includes('--laptop')?laptop:args.includes('--phone')?phoneScreens:null)
     if(subset || themes.length===1){
       const old=JSON.parse(await readFile(path,'utf8').catch(e=>{if(e.code==='ENOENT')return '{"frames":{}}';throw e}))

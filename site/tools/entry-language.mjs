@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { preferredDisplayLocale } from "../.build/app/locales.js";
+import { waitForFonts } from "./offline-fonts.mjs";
 
 for (const [tag, expected] of Object.entries({
   "en-GB":"en", "ko-KR":"ko", "ja-JP":"ja", "es-MX":"es", "pt-BR":"pt",
@@ -29,6 +30,19 @@ export async function checkEntryLanguage(browser, base) {
         await page.waitForURL(base + "/ar/");
         await visit("/ko/docs/board/#create", "ko", "docs/board/#create");
         await visit("/?from=test#anywhere", "ar", "?from=test#anywhere");
+        const suffix = "?from=share&view=reader#subscribe";
+        await visit("/ko/docs/subscriptions/index.html"+suffix, "ko", "docs/subscriptions/index.html"+suffix);
+        await waitForFonts(page);
+        await page.click(".preferences");
+        // Scroll events can arrive behind the modal as the browser settles.
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.click('.language-grid a[lang="ar"]');
+        await page.waitForURL(base+"/ar/docs/subscriptions/"+suffix);
+        await page.reload();
+        await page.locator("#subscribe").waitFor();
+        assert.equal(page.url(), base+"/ar/docs/subscriptions/"+suffix);
+        assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),
+          "https://caffold.dev/ar/docs/subscriptions/");
         await page.evaluate(() => localStorage.setItem("site-language", "invalid"));
         await visit("/", "ja");
       }

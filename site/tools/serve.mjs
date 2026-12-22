@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
+import { readFile, realpath } from "node:fs/promises";
 import { extname } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const root = new URL("../dist/", import.meta.url);
 const types = {
@@ -8,17 +9,29 @@ const types = {
   ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png",
   ".webp": "image/webp", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8",
   ".mp4":"video/mp4", ".webm":"video/webm",
+  ".xml":"application/xml; charset=utf-8",
 };
 
-export function preview(port = 0, overrides = new Map()) {
+export function preview(port = 0, fonts) {
   const server = createServer(async (req, res) => {
     try {
-      const path = new URL(req.url, "http://localhost").pathname;
-      const page = /^\/(?:[a-z]{2}(?:-Han[st])?\/(?:[a-z0-9-]+\/?){0,2})?$/.test(path);
-      const file = new URL(page ? "index.html" : "." + path, root);
-      const type = types[extname(file.pathname)];
+      const {pathname, search} = new URL(req.url, "http://localhost");
+      const directory = !extname(pathname);
+      const path = directory ? pathname.replace(/\/?$/, "/index.html") : pathname;
+      const file = new URL("." + path, root);
+      const type = types[extname(path)];
       if (!type || !file.href.startsWith(root.href)) throw new Error("Invalid path");
-      const body = overrides.get(page ? "/index.html" : path) ?? await readFile(file);
+      let body = fonts?.assets.get(path);
+      if (!body) {
+        // Also enforce URL case on case-insensitive development volumes.
+        if (await realpath(file) !== fileURLToPath(file)) throw new Error("Invalid path");
+        if (directory && !pathname.endsWith("/")) {
+          res.writeHead(308, {Location: pathname + "/" + search}).end();
+          return;
+        }
+        body = await readFile(file);
+        if (fonts && path.endsWith("/index.html")) body = fonts.localize(body);
+      }
       res.writeHead(200, {
         "Content-Type": type,
         "Cache-Control": "no-cache",
@@ -27,7 +40,8 @@ export function preview(port = 0, overrides = new Map()) {
       });
       res.end(body);
     } catch {
-      res.writeHead(404).end("Not found");
+      const body = await readFile(new URL("404.html",root)).catch(() => "Not found");
+      res.writeHead(404, {"Content-Type": types[".html"], "Cache-Control": "no-cache"}).end(body);
     }
   });
   return server.listen(port, "127.0.0.1");

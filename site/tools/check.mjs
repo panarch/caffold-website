@@ -3,7 +3,9 @@ import { once } from "node:events";
 import { chromium, webkit } from "playwright";
 import { preview } from "./serve.mjs";
 import { content, languages } from "../.build/app/content.js";
-import { manual } from "../.build/app/docs.js";
+import { publicPages } from "./pages.mjs";
+import { checkHttp } from "./page-check.mjs";
+import manifest from "../.build/assets.json" with {type:"json"};
 import { navigation } from "./navigation.mjs";
 import { checkEntryLanguage } from "./entry-language.mjs";
 import { shortcuts } from "./shortcut-check.mjs";
@@ -12,6 +14,7 @@ import { checkFullscreen, checkFilmSelection } from "./movie-check.mjs";
 import { offlineFonts } from "./offline-fonts.mjs";
 import {assets,walkthroughs,fragments,switching,imageViewer} from "./content-check.mjs";
 await assets();
+await checkHttp(manifest);
 const server = preview(0, await offlineFonts());
 await once(server, "listening");
 const base = "http://127.0.0.1:" + server.address().port;
@@ -62,6 +65,10 @@ async function verify(browser, phone) {
   const route = async path => {
     assert.equal(page.url(),base+path);
     await el("h1").waitFor();
+    const target = publicPages.find(item=>item.path===new URL(page.url()).pathname);
+    assert.equal(await page.title(),target.title);
+    assert.equal(await el('link[rel="canonical"]').getAttribute("href"),target.canonical);
+    assert.equal(await el('meta[property="og:description"]').getAttribute("content"),target.meta.description);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),path+" overflow");
   };
   await page.goto(base+"/ko/");
@@ -215,20 +222,25 @@ async function inventory(browser) {
   p.on("pageerror",e=>errors.push(e.message));
   p.on("response",r=>{if(!r.ok() && r.status()!==304) errors.push(r.url())});
   for (const lang of languages) {
-    const {features,cases} = content(lang);
-    const paths = ["","features/","docs/","use-cases/","changelog/","get-started/",
-      ...features.map(f=>"features/#"+f.id), ...cases.map(s=>"use-cases/"+s.id+"/"),
-      ...manual(lang).map(d=>"docs/"+d.id+"/")];
+    const home = "/"+lang+"/";
+    const paths = publicPages.filter(page=>page.path.startsWith(home)).map(page=>page.path);
+    paths.push(...content(lang).features.map(f=>home+"features/#"+f.id));
     const seen = new Map(), links = new Set();
     for (const [width,height] of [[360,740],[1024,768],[1280,720]]) {
       await p.setViewportSize({width,height});
       for (const path of paths) {
-        const url = base+"/"+lang+"/"+path;
+        const url = base+path;
         await p.goto(url);
         await p.locator("h1").waitFor();
+        if (width===360 && !path.includes("#")) {
+          await p.reload();
+          await p.locator("h1").waitFor();
+          assert.equal(new URL(p.url()).pathname,path);
+          assert.equal(await p.locator("html").getAttribute("lang"),lang);
+        }
         await p.evaluate(()=>document.fonts.ready);
         assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),url+" width "+width);
-        if (!path) assert(await p.locator(".play-icon").evaluate(e=>e.getBoundingClientRect().bottom < innerHeight));
+        if (path===home) assert(await p.locator(".play-icon").evaluate(e=>e.getBoundingClientRect().bottom < innerHeight));
         const data = await p.evaluate(()=>({
           ids:[...document.querySelectorAll("[id]")].map(e=>e.id),
           links:[...document.querySelectorAll("a")].map(a=>a.href).filter(h=>h.startsWith(location.origin+"/")),

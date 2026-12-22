@@ -1,10 +1,15 @@
 import fonts from "../../fonts/fonts.lock.json" with {type:"json"};
 import {fontBytes, locales, url} from "../../fonts/prepare.mjs";
 import { cp, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { dirname } from "node:path";
 import { build } from "esbuild";
-import { frames } from "./manifest.mjs";
+import { frames, shares } from "./manifest.mjs";
+import { languages } from "../.build/app/content.js";
+import { shareFile } from "../.build/app/locales.js";
+import { copy as hero } from "../src/main.locale.ts";
 import { assetId, fileHashes } from "./output.mjs";
+import { writePages } from "./pages.mjs";
 
 // Assemble a fresh output before replacing the local preview.
 if (process.cwd() !== dirname(import.meta.dirname)) throw Error("Run the build from site/");
@@ -12,6 +17,16 @@ const stage = ".build/dist";
 const assets = stage + "/assets/pending";
 await rm(stage, { recursive:true, force:true });
 await cp("public/assets", assets, { recursive:true });
+// Keep social image paths stable and independent of the application asset ID.
+const cards = existsSync(assets+"/brand") ? fileHashes(assets+"/brand") : {};
+for (const lang of languages) {
+  const share = shares[lang];
+  if (share?.file !== shareFile(lang) || !cards[share.file] || cards[share.file] !== share.sha256 ||
+      share.lines?.[0] !== hero.heroDelegate[lang] || share.lines?.[1] !== hero.heroDecide[lang]) {
+    throw Error(`Missing or stale sharing image for ${lang}. Run npm run capture -- share --locale=${lang}`);
+  }
+}
+await rename(assets + "/brand", stage + "/assets/brand");
 await cp("public/licenses", stage + "/licenses", { recursive:true });
 
 const bundle = await build({
@@ -70,7 +85,7 @@ const dimensions=`<script type="application/json" id="capture-sizes">${JSON.stri
 const id = assetId(fileHashes(assets));
 await rename(assets, stage+"/assets/"+id);
 const html = shell.replaceAll("__ASSET_ID__", id).replace("<body>", "<body>\n"+sprite+dimensions+fontConfig);
-await writeFile(stage+"/index.html", html);
+await writePages(stage, html, id);
 const manifest = {assetId:id, files:fileHashes(stage)};
 await rm("dist", {recursive:true, force:true});
 await rename(stage, "dist");

@@ -21,12 +21,14 @@ npm ci
 npx playwright install chromium webkit
 ```
 
-**Check for product screens before building.** Git excludes both the WebP
-files in `public/assets/scenes/` and their JSON records under `tools/`.
+**Check for product screens before building.** Git excludes the WebP
+screens in `public/assets/scenes/`, the PNGs in `public/assets/brand/`
+and their JSON capture records under `tools/`.
 
 | What you have | What to do |
 | --- | --- |
-| A fresh checkout, or only one of those two sets | Follow [First capture](CAPTURES.md#first-capture) to prepare the pinned product build and capture all scenes. |
+| A fresh checkout or missing scenes | Follow [First capture](CAPTURES.md#first-capture) to prepare the pinned product build and capture all scenes. |
+| All WebP scenes and records, but no sharing images | With the pinned product prepared, run `npm run capture -- share` to [capture the social cards](CAPTURES.md#social-cards). |
 | A complete, matching set of images and records | Go straight to the build below. You can leave the product, video and music projects closed. |
 
 Full captures run languages in parallel. See [parallel capture](CAPTURES.md#parallel-capture)
@@ -54,17 +56,33 @@ one external `site.css`.
 
 Each successful build replaces `dist/` with a fresh output.
 
-- `index.html` keeps the early theme selection, Lucide symbols, regional
-  font URLs and capture dimensions. Localized routes share this shell.
+- Each public path has an `index.html` built from the [same template](public/index.html).
+  Its language, direction, title, description, canonical URL, language
+  alternatives and social cards are available before JavaScript runs.
+  Lit renders the body and updates the metadata during navigation.
+- The [page list](src/pages.ts) comes from the navigation, use cases and
+  manual for each supported language. [HTML and sitemap generation](tools/pages.mjs)
+  and the browser inventory share these paths. A fragment such as
+  `#create` selects a section within a page.
+- The root uses English metadata until the browser selects a language.
+  The `x-default` link points to the root for homepages and to the
+  equivalent English page for deeper links. Public URLs use
+  `https://caffold.dev` even in local previews.
+- `sitemap.xml` includes the root and all localized pages. `robots.txt`
+  points to it. Open Graph and Twitter use the same [board image](tools/share.mjs)
+  for each language. The root and English pages use `/assets/brand/og.png`.
+  Other languages use `/assets/brand/og-<locale>.png`, preserving the case
+  of `zh-Hans` and `zh-Hant`.
 - `assets/<id>/` contains the JS, CSS, Caffold mark, Geist fonts and
   screenshots. The [asset ID](tools/output.mjs) is the SHA-256 of the
   sorted relative paths and their content hashes. Lazy images resolve
   against the running module and local fonts against the stylesheet.
 - `licenses/` holds the third-party notices.
 
-Serve **only `dist/`**. A static host must return the shell for localized
-page paths and serve assets as files. The [local server](tools/serve.mjs)
-handles those paths. It does not serve an installer or publish the site.
+Serve **only `dist/`**. Resolve directory URLs to their own `index.html`
+and serve `404.html` with HTTP 404 for missing pages and assets. The
+[local server](tools/serve.mjs) follows these rules. The installer remains
+the responsibility of the product release.
 
 ## Find the right source
 
@@ -138,8 +156,8 @@ The browser checks use Playwright. If the binaries are missing, run
 
 | Command | Coverage |
 | --- | --- |
-| `node tools/content-check.mjs` | Checks file hashes, bundle imports, local asset references, captures, translations and guides. No browser is needed. |
-| `npm run check` | Rebuilds, checks locale modules and capture hashes, then runs Chromium and WebKit against a temporary loopback server. Tests links, mobile layouts, keyboard controls, image viewing and selection of all 24 film URLs. CDN requests are intercepted. |
+| `node tools/content-check.mjs` | Checks file hashes, page metadata, language alternatives, sitemap, social images, bundle imports, local assets, captures, translations and guides. No browser is needed. |
+| `npm run check` | Rebuilds and checks every public HTTP response against the manifest, including separate checks for missing pages and assets. Chromium and WebKit test navigation, direct entry, reloads, mobile layouts, keyboard controls, image viewing and selection of all 24 film URLs. CDN requests are intercepted. |
 | `npm run check:video` | Rebuilds and streams from the actual CDN. Covers Korean light in Chromium and Traditional Chinese dark in mobile WebKit, including seeking, fullscreen and focus return. |
 | `node tools/language-check.mjs` | Uses the current build to check language switching, saved choices, fragments and narrow layouts. |
 | `node tools/font-review.mjs` | Checks the actual heading fonts in Chromium and writes `review/fonts/index.html`. Add `--cdn` to use the live regional stylesheets. |
@@ -167,7 +185,7 @@ are skipped. A newer run on the same ref cancels the previous run.
    `node tools/product.mjs --use-prebuilt` to fetch the pinned product source
    and install its test dependencies and Chromium. It runs
    `node site/tools/capture.mjs --locale="$LOCALE"` for both themes. Each
-   artifact keeps the WebP files and JSON records together relative to `site/`.
+   artifact keeps the WebP files, one social PNG and JSON records together relative to `site/`.
 3. **Build and check.** Merge the language artifacts under `site/` and restore
    the fonts. From `site/`, run `npm ci`, `npm run build` and
    `node tools/content-check.mjs`. The static site is in `site/dist/` on that

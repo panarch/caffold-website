@@ -19,6 +19,10 @@ export type DisplayLocale = keyof typeof displayLanguages;
 type LocalizedText = Readonly<Record<DisplayLocale, string>>;
 export type Messages = Readonly<Record<string, LocalizedText>>;
 
+export function shareFile(locale: DisplayLocale) {
+  return locale === "en" ? "og.png" : `og-${locale}.png`;
+}
+
 export function translator(locale: DisplayLocale) {
   return (text: LocalizedText): string => text[locale];
 }

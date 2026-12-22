@@ -5,6 +5,7 @@
 The site shows the Caffold application running a fictional project.
 A complete set has 66 scenes and 36 additional narrow versions. Each
 comes in 12 languages and two themes, for a total of 2,448 WebP files.
+The same run captures 12 localized PNGs for link previews.
 The film has its own [production process](../video/PRODUCTION.md).
 
 ## First capture
@@ -81,6 +82,22 @@ A successful TypeScript compile alone does not verify a complete set.
 If a run stops early, rerun the affected groups and check the whole set
 before reviewing the build.
 
+## Social cards
+
+The `share` group captures the [design review board](tools/fixtures.mjs)
+once per language in light mode. [The capture script](tools/share.mjs)
+places the Caffold mark and both lines of the [homepage headline](src/main.locale.ts)
+above the real product list and cards. It keeps the group titles in view
+and crops the bottom of the board to fit 1200 × 630 pixels.
+
+After changing the headline, mark, board fixture or fonts, run
+`npm run capture -- share` from `site/`. For one language, run
+`npm run capture -- share --locale=ko`. A dark-only run skips this group.
+Keep each `public/assets/brand/og*.png` with its corresponding
+`tools/share.json` or `tools/<locale>/share.json`. The build checks the
+file hash and headline before replacing the preview. Keep
+[the image description](src/pages.locale.ts) in sync with the board.
+
 ## Change a scene
 
 1. Find the scene ID in [the page sequences](src/paths.ts) or
@@ -126,7 +143,8 @@ status area. Opening a screenshot shows the original app view.
 ## Compare the results
 
 After a build or `npm run check`, run `node tools/review.mjs`. Open
-`review/screens.html` directly in a browser. Select a scene or language,
+`review/screens.html` directly in a browser. The first section shows
+the social cards together. Select a scene or language,
 compare both themes and expand **Narrow screens** where available. Select
 an image to inspect its original file. The gallery links to local images,
 so keep it inside `site/review/`. The gallery and browser test screenshots

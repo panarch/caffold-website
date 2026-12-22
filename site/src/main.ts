@@ -4,6 +4,7 @@ import {scenes, sceneNotes} from "./scenes.js";
 import { LitElement, html, nothing } from "lit";
 import { agents, content, languages, type Locale } from "./content.js";
 import { manual } from "./docs.js";
+import { origin, pageHead, pageList, pagePath } from "./pages.js";
 import { installHints, resetKeys } from "./hints.js";
 import { displayLanguages, isDisplayLocale, preferredDisplayLocale } from "./locales.js";
 import { film } from "./media.js";
@@ -116,7 +117,7 @@ class CaffoldSite extends LitElement {
     resetKeys();
     this.positioning = true;
     this.section = location.hash.slice(1);
-    const [, lang, ...rest] = location.pathname.split("/");
+    const [, lang, ...rest] = location.pathname.replace(/\/index\.html$/, "/").split("/");
     this.path = rest.filter(Boolean).join("/");
     if (isDisplayLocale(lang)) {
       this.locale = lang;
@@ -133,15 +134,29 @@ class CaffoldSite extends LitElement {
     loadTypeface(this.locale);
     document.querySelector(".action-hint-dialog")!.ariaLabel = this.copy.t(localeCopy.actionHints);
     document.documentElement.dir = this.locale === "ar" ? "rtl" : "ltr";
-    const page = this.path.split("/")[0] as keyof typeof this.copy.nav;
-    const title = this.docs.find(item => this.path === "docs/" + item.id)?.title ?? this.copy.nav[page];
-    document.title = title ? title + " · Caffold" : "Caffold";
+    this.updateHead();
     this.querySelectorAll("dialog[open]").forEach(item => (item as HTMLDialogElement).close());
     this.requestUpdate();
   }
 
   private url(path = "", locale = this.locale) {
-    return "/" + locale + "/" + (path ? path + "/" : "");
+    return pagePath(locale, path);
+  }
+
+  private updateHead() {
+    const canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')!;
+    if (canonical.href === origin + this.url(this.path)) return;
+    const page = pageList(this.copy, this.docs).find(item => item.path === this.path);
+    if (!page) return;
+    const head = pageHead(this.locale, page, this.copy.t);
+    document.title = head.title;
+    canonical.href = head.canonical;
+    for (const [lang, href] of head.alternates) {
+      document.head.querySelector<HTMLLinkElement>(`link[hreflang="${lang}"]`)!.href = href;
+    }
+    for (const [key, value] of Object.entries(head.meta)) {
+      document.head.querySelector<HTMLMetaElement>(`meta[name="${key}"], meta[property="${key}"]`)!.content = value;
+    }
   }
 
   private savePosition() {
@@ -195,6 +210,8 @@ class CaffoldSite extends LitElement {
 
   private track() {
     if (this.positioning || Math.abs(scrollY-this.positionedAt)<1) return;
+    // A layout shift behind the language picker must not change its target.
+    if (this.querySelector("#options[open]")) return;
     this.positionedAt = scrollY;
     const sections = Array.from(this.querySelectorAll<HTMLElement>("[data-section]"));
     if (!sections.length) return;
@@ -344,7 +361,7 @@ class CaffoldSite extends LitElement {
           <h3>${t(localeCopy.language)}</h3>
           <div class="segments language-grid">${languages.map(locale => html`
             <a data-hint lang=${locale} dir=${locale==="ar"?"rtl":"ltr"} aria-current=${this.locale === locale ? "true" : "false"}
-              href=${this.url(this.path, locale) + location.hash}
+              href=${this.url(this.path, locale) + location.search + location.hash}
               @click=${() => remember("language", locale)}>${displayLanguages[locale]}</a>`)}
           </div>
         </section>
