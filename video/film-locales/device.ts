@@ -42,15 +42,15 @@ function round(x: number, y: number, w: number, h: number, radius: number) {
 }
 
 // Keep the display orthogonal. The chamfer, sidewall and sliding reflection carry the depth.
-// The origin is the top left of the app, not the glass. The status bar and
-// gesture inset are outside the app so no title, button or message is occluded.
+// The app starts below the status bar and fills the glass to the bottom.
+// The captured controls already include their own padding.
 function device(w:number,h:number,t:number,glint:number,kind='auto',lit=1){
   const fold=kind==='fold', lock=kind==='lock'
-  const top=fold?34:mix(44,24,t), bottom=fold?22:mix(27,18,t)
+  const top=fold?34:mix(phoneStatusHeight,tabletStatusHeight,t)
   const rim=fold?9:mix(10,21,t), edge=rim+3.3, radius=fold?24:mix(42,17,t)
-  const outerH=h+top+bottom+2*edge
+  const outerH=h+top+2*edge
   const light=glint>1e-5?Math.min(glint,1):0
-  const metal=ctx.createLinearGradient(-edge,-top-edge,w+edge,h+bottom+edge)
+  const metal=ctx.createLinearGradient(-edge,-top-edge,w+edge,h+edge)
   for(const [stop,color] of [
     [0,'#657891'],[.095,'#ffffff'],[.22,'#9aaac4'],[.39,'#dce5f4'],
     [.58,'#697991'],[.87,'#e9f1ff'],[1,'#566582']
@@ -71,16 +71,16 @@ function device(w:number,h:number,t:number,glint:number,kind='auto',lit=1){
     ctx.fillRect(w+rim-1,-top-edge,edge-rim+1,outerH)
     ctx.restore()
   }
-  round(-rim,-top-rim,w+rim*2,h+top+bottom+rim*2,radius+rim)
+  round(-rim,-top-rim,w+rim*2,h+top+rim*2,radius+rim)
   ctx.fillStyle='#090b10';ctx.fill()
-  round(0,-top,w,h+top+bottom,radius)
+  round(0,-top,w,h+top,radius)
   ctx.clip()
   ctx.fillStyle=lock?lockOff:appSurface
-  ctx.fillRect(0,-top,w,h+top+bottom)
+  ctx.fillRect(0,-top,w,h+top)
   if(lock){
     ctx.save();ctx.globalAlpha*=lit
     ctx.fillStyle=lockLit;ctx.fillRect(0,-top,w,top)
-    ctx.fillStyle=lockLit;ctx.fillRect(0,h,w,bottom);ctx.restore()
+    ctx.restore()
   }
   const y=-top/2
   const fg=lock||dark?'#fff':'#151922'
@@ -102,7 +102,6 @@ function device(w:number,h:number,t:number,glint:number,kind='auto',lit=1){
   round(x+43,y-5.2,20,10.4,2.4);ctx.stroke()
   round(x+44.7,y-3.5,15,7,1.1);ctx.fill()
   round(x+64,y-2,1.5,4,.7);ctx.fill()
-  round(w/2-62,h+bottom*.45,124,4.5,2.25);ctx.fill()
   ctx.restore()
   ctx.restore()
   // A single lens follows the top edge onto the tablet bezel.
@@ -114,7 +113,7 @@ function device(w:number,h:number,t:number,glint:number,kind='auto',lit=1){
   ctx.fillStyle='#06070b';ctx.fill()
   ctx.beginPath();ctx.arc(cx+(bar-bh)*.92/2,cy,3.25,0,Math.PI*2)
   ctx.fillStyle='#202c44';ctx.fill()
-  round(0,-top,w,h+top+bottom,radius)
+  round(0,-top,w,h+top,radius)
   ctx.clip()
   ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip()
   if(!lock){ctx.fillStyle=appSurface;ctx.fillRect(0,0,w,h)}
@@ -137,7 +136,7 @@ function phone(n: number) {
   const focus = ease(n, 57, 87)
   const scale = zoom(zoom(1.93, 2.36, approach), 3.58, focus)
   const x = mix(draft.width / 2, centerX(sent), focus)
-  const y = mix(mix(draft.height / 2 - 8.5, draft.height - 220, approach), centerY(sent), focus)
+  const y = mix(mix((draft.height - phoneStatusHeight) / 2, draft.height - 220, approach), centerY(sent), focus)
   ctx.translate(960, 540 + 40 * focus)
   ctx.scale(scale, scale)
   ctx.translate(-x, -y)
@@ -206,7 +205,7 @@ function tabletScene(n: number) {
   // Keep the tablet still as the conversation scrolls and the command starts.
   const scale = zoom(3.58, 1.07, reveal)
   const x = mix(centerX(tablet), tablet.width / 2, reveal)
-  const y = mix(centerY(tablet), tablet.height / 2, reveal)
+  const y = mix(centerY(tablet), (tablet.height - tabletStatusHeight) / 2, reveal)
   ctx.translate(mix(960,1267,reveal), mix(580, 540, reveal))
   ctx.scale(scale, scale)
   ctx.translate(-x, -y)

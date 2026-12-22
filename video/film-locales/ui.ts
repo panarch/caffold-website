@@ -352,6 +352,8 @@ function key(n:number,label:string,x:number,y:number,from:number,press:number,en
 }
 
 
+const phoneStatusHeight=44, tabletStatusHeight=24
+
 function lockScreen(n:number){
   const lit=motion(n,25,46)
   fill(lockOff,0,0,390,782)
@@ -382,7 +384,7 @@ function devices(n:number){
     const s=zoom(1.12,1.93,read)
     ctx.save()
     at(960,540,s)
-    ctx.translate(-195,-382.5)
+    ctx.translate(-195,-(p.options.height-phoneStatusHeight)/2)
     device(390,782,0,0,day<.5?'lock':'auto',motion(n,25,46))
     if(day<1)lockScreen(n)
     layer(day,()=>{
@@ -418,10 +420,10 @@ function navigation(n:number){
       const h=mix(219.3,782,pull)
       ctx.save()
       at(x,540,s)
-      ctx.translate(-195,-h/2+8.5*pull)
+      ctx.translate(-195,-h/2+phoneStatusHeight/2*pull)
       if(pull>0){
         layer(motion(n,349,368),()=>device(390,782,0,Math.sin(Math.PI*pull)))
-        round(0,-44,390,853,42)
+        round(0,-phoneStatusHeight,390,p.definition.height+phoneStatusHeight,42)
         ctx.clip()
       }else clip(0,0,390,h)
       if(def<1){
