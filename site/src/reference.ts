@@ -1,6 +1,10 @@
 import {content,type Locale} from "./content.js";
+import {extendManual} from "./help.js";
 
-type Section = {id:string; title:string; body:string; image?:string; prompt?:string; recipient?:string};
+export type Section = {
+  id:string; title:string; body:string; image?:string; prompt?:string; recipient?:string;
+  details?:string[]; steps?:string[]; commands?:string[]; related?:string[];
+};
 export type Article = {id:string; group:string; title:string; sections:Section[]};
 
 // Preserve published fragments independently of grouping or page names.
@@ -137,13 +141,12 @@ export function reference(locale:Locale,core:Article[]) {
       "أنه العمل والطرفيات ثم اختر عن Caffold ثم Check for Updates. يبدأ Update Caffold مهمة تحديث. على Mac استخدم القائمة أو Homebrew وأعد فتح التطبيق. على Linux أعد تشغيل المثبت."),"about"));
   find("updates").sections.push(
     add("recovery",t("열리지 않거나 작업이 사라졌을 때","Connection or recovery problems","مشكلات الاتصال والاستعادة"),
-      t("먼저 호스트의 127.0.0.1:5178을 확인하세요. Mac은 메뉴에서 Server 상태와 Show Logs, Linux는 systemctl --user status caffold와 journalctl --user -u caffold를 봅니다. 로컬만 된다면 절전과 원격 접속을 확인하세요. 폴더를 옮겼다면 섹션에서 폴더 다시 연결, 원래 위치로 돌렸다면 다시 확인을 누릅니다. Task Recovery는 에이전트 측 보관 여부를 먼저 확인하고 삭제 전 원본을 보존하세요.",
-        "Test 127.0.0.1:5178 on the host first. On Mac check Server and Show Logs. On Linux run systemctl --user status caffold and journalctl --user -u caffold. If only local works check sleep and Remote Access. Use Reconnect folder after moving a Section or Check again after restoring it. In Task Recovery check provider archives and preserve files before deletion.",
-        "اختبر 127.0.0.1:5178 محليا. راجع Server وShow Logs على Mac أو systemctl --user status caffold وjournalctl --user -u caffold على Linux. افحص السكون والوصول البعيد. استخدم إعادة ربط المجلد بعد النقل أو تحقق مرة أخرى بعد الإعادة. افحص أرشيف الوكيل واحفظ الملفات قبل الحذف.")),
+      t("작업이 안 보이면 보관함과 에이전트 쪽 보관 상태를 확인하세요. Task Recovery에서 삭제를 선택하기 전에 원본 파일을 보존하세요. 접속이나 복원에 실패했다면 아래 증상별 안내를 따르세요.", "If a Task disappears, check Archived and the agent’s own archive. Preserve files before deleting anything in Task Recovery. For connection or restore failures, select a symptom below.", "للمهمة المفقودة افحص الأرشيف وأرشيف الوكيل. احفظ الملفات قبل الحذف في استعادة المهام. لمشكلات الاتصال والاستعادة اختر العَرَض أدناه.")),
     add("uninstall",t("재설치를 위한 제거","Uninstall and keep data","إزالة مع حفظ البيانات"),
       t("Mac에서 brew uninstall --cask panarch/tap/caffold는 데이터를 남깁니다. --zap은 노트와 미커밋 관리 트리까지 삭제하므로 백업부터 확인하세요. Linux는 systemctl --user disable --now caffold로 멈추고 ~/.config/systemd/user/caffold.service, ~/.local/bin/caffold, ~/.local/share/caffold만 제거합니다. 재설치하려면 ~/.caffold를 남기세요. 기존 Tailscale과 다른 사용자 서비스의 사용 여부도 확인하세요.",
         "On Mac, brew uninstall --cask panarch/tap/caffold keeps data. Back up before --zap, which deletes Notes and managed changes. On Linux stop with systemctl --user disable --now caffold and remove ~/.config/systemd/user/caffold.service, ~/.local/bin/caffold and ~/.local/share/caffold. Keep ~/.caffold for reinstall. Check other users of Serve and lingering.",
         "يحفظ brew uninstall --cask panarch/tap/caffold البيانات على Mac. احفظ نسخة قبل ‎--zap لأنه يحذف الملاحظات والتعديلات. على Linux أوقف الخدمة عبر systemctl --user disable --now caffold وأزل ملف الخدمة والمثبت من ‎~/.local/bin/caffold و‎~/.local/share/caffold واترك ‎~/.caffold لإعادة التثبيت.")));
+  extendManual(locale,core);
   const groups:[string,string[]][]=[
     [t("봇과 보드","Bots and boards","البوتات واللوحات"),["bots","board","subscriptions"]],
     [t("예약과 알림","Automation","الجدولة والإشعارات"),["schedules"]],
@@ -154,7 +157,7 @@ export function reference(locale:Locale,core:Article[]) {
     [t("작업 분리와 정리","Isolation and cleanup","العزل والتنظيف"),["worktrees"]],
     [t("개발과 검토","Development","التطوير"),["development"]],
     [t("입력과 탐색","Input and navigation","الإدخال والتنقل"),["input"]],
-    [t("운영과 복구","Maintenance","الصيانة"),["updates"]],
+    [t("운영과 복구","Maintenance","الصيانة"),["updates","troubleshooting"]],
   ];
   return groups.flatMap(([group,ids])=>ids.map(id=>({...find(id),group})));
 }

@@ -85,11 +85,15 @@ export async function assets(){
     }
   }
   const master=Object.keys(frames).filter(k=>!k.includes("/"));
+  for(const id of ["folder-recovery","settings-language-servers","settings-decision-model","settings-fonts"]){
+    assert(frames[id] && frames[id+"-compact"],id+" needs a narrow capture");
+  }
   const keys=languages.flatMap(l=>master.map(id=>l==="en"?id:l+"/"+id));
   assert.deepEqual(Object.keys(frames).sort(),keys.sort(),"Every language must have a complete set");
   const expected={bots:["bot-new","bot-delegate","bot-trace"],board:["board-map","pm-issue","board-review","closed"],
     schedules:["automation","history"],notes:["gathering-note","bot-files"],devices:["settings-remote-access","settings-notifications"],
-    worktrees:["parallel","task-details"],agents:["settings-copilot","approval-card"],updates:["about"]};
+    worktrees:["parallel","task-details"],agents:["settings-copilot","approval-card","settings-decision-model"],updates:["about"],
+    host:["settings-fonts"],development:["settings-language-servers"],troubleshooting:["folder-recovery"]};
   for(const doc of manual("ko")){
     for(const scene of expected[doc.id]??[])assert(doc.sections.some(s=>s.image===scene),doc.id+" missing "+scene);
   }
@@ -126,6 +130,10 @@ export async function assets(){
   assert.deepEqual((await readdir("public/assets/scenes",{recursive:true})).filter(n=>n.endsWith(".webp")).sort(),keys.map(k=>k+".webp").sort());
   for(const lang of languages){
     const docs=manual(lang);
+    const targets=new Set(docs.flatMap(d=>[d.id,...d.sections.map(s=>d.id+"#"+s.id)]));
+    for(const id of ["server","remote","pwa","agent","muse","stuck","folder","restore","notifications","voice","report"]){
+      assert(targets.has("troubleshooting#"+id),lang+" missing troubleshooting#"+id);
+    }
     assert.equal(new Set(docs.map(d=>d.group)).size,10);
     for(const path of Object.values(destinations)){
       const [doc,id]=path.split("#");
@@ -137,6 +145,7 @@ export async function assets(){
       for(const section of doc.sections){
         assert(section.body.trim() && section.title.trim());
         if(section.image) assert(frames[section.image],section.image);
+        for(const link of section.related??[])assert(targets.has(link),lang+" broken reference "+link);
       }
     }
     for(const story of content(lang).cases){
@@ -277,11 +286,12 @@ export async function walkthroughs(browser,base,save) {
 }
 
 export async function fragments(browser,base){
+  const paths=[...Object.values(destinations),"troubleshooting#folder","updates#runtime"];
   const p=await browser.newPage({viewport:browser.browserType().name()==="webkit"?{width:390,height:844}:{width:1440,height:900}});
   p.setDefaultTimeout(4000);
   for(const lang of languages){
     const docs=manual(lang);
-    for(const path of Object.values(destinations)){
+    for(const path of paths){
       const [page,section]=path.split("#");
       const answer=docs.find(d=>d.id===page).sections.find(s=>s.id===section);
       const url=base+"/"+lang+"/docs/"+page+"/#"+section;
@@ -303,7 +313,7 @@ export async function fragments(browser,base){
     }
   }
   await p.close();
-  console.log(browser.browserType().name(),"all 34 × 12 docs deep links, active section, heading position and answer text OK");
+  console.log(browser.browserType().name(),paths.length,"×",languages.length,"docs deep links, active section, heading position and answer text OK");
 }
 
 export async function switching(browser,base){

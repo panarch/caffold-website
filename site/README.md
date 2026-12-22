@@ -61,7 +61,7 @@ handles those paths. It does not serve an installer or publish the site.
 | --- | --- |
 | Home, getting started, changelog, navigation or player | [Lit shell and routing](src/main.ts), [site styles](public/site.css) |
 | Feature or use case | [Copy and prompts](src/content.ts), [scene order and follow-ups](src/paths.ts) |
-| Reference article or section link | [Articles](src/docs.ts), [section definitions and 34 question destinations](src/reference.ts) |
+| Reference article or section link | [Articles](src/docs.ts), [section definitions and 34 question destinations](src/reference.ts), [detailed procedures and troubleshooting](src/help.ts) |
 | Screenshot, caption or alternative text | [Capture guide](CAPTURES.md), [scene descriptions](src/scenes.ts) |
 | Language or translation | [Supported locales](src/locales.ts), [translator](src/translations.ts), [catalogs](src/i18n/) |
 | Keyboard interaction | [Action hints](src/hints.ts), [hint geometry](src/hint-model.ts), [scroll mode](src/scroll.ts) |

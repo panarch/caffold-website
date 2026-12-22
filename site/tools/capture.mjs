@@ -554,9 +554,60 @@ async function results(browser,url){
     await page.context().close()
   }
 }
+// Keep recovery captures independent of account and notification setup.
+async function help(browser,url) {
+  await helpScreens(browser,url,false)
+  await helpScreens(browser,url,true)
+}
+async function helpScreens(browser,url,small) {
+  const {installManualSettings}=await frontend('tests/e2e/support/manual-fixture.js')
+  const view=small?{width:410,height:760}:{width:1040,height:694}
+  const {page,json}=await openPage(browser,url,view,small)
+  const capture=name=>still(page,small?name+'-compact':name)
+  await installManualSettings(page)
+  await installManualLanguageServers(page)
+  const memoryBytes=412*1024**2
+  await json('**/api/language-servers/running',{totalMemoryBytes:memoryBytes,servers:[{
+    repositoryBranch:home.worktree.branch,repositoryPath:home.worktree.rootPath,
+    language:'typescript',languageName:'TypeScript/JavaScript',serverName:'typescript-language-server',state:'ready',memoryBytes,
+  }]})
+  await json('**/api/decision-model/settings',{
+    selected:'jev',criteria:'',jev:{keyConfigured:true,lastCheck:{ok:true,message:null}},
+    openai:{keyConfigured:false,lastCheck:null},
+  })
+  for (const section of ['fonts','decision-model','language-servers']) {
+    await page.goto('/settings/'+section)
+    const panel=page.locator('caffold-settings-'+section+'-page')
+    await expect(panel).toBeVisible()
+    await expect(panel).toContainText({'fonts':'Pretendard','decision-model':'Jev','language-servers':'homepage'}[section])
+    await capture('settings-'+section)
+  }
+  const directory={status:'missing',message:null}
+  const section={id:'website',name:'Workspace/website',repository:true,directory,tasks:[activeListTask(home)]}
+  await json(/\/api\/tasks(?:\?|$)/,{sections:[section],unsectioned:[]})
+  await json('**/api/tasks/sections/website/directory',{
+    sectionId:section.id,path:section.name,directory,browsePath:'Workspace',reconnectUnavailableReason:null,
+  })
+  await page.route('**/api/list?*',route=>{
+    const path=new URL(route.request().url()).searchParams.get('path')
+    const entries=path==='Workspace'?[{
+      name:'homepage',path:'Workspace/homepage',kind:'directory',isSymlink:false,supported:true,gitIgnored:false,git:null,
+    }]:[]
+    return route.fulfill({json:{root:'/',path,git:null,entries}})
+  })
+  await page.setViewportSize({width:view.width,height:small?540:510})
+  await page.goto('/?section=website')
+  const picker=page.locator('caffold-section-folder-recovery caffold-task-directory-field')
+  await picker.locator('.task-directory-field-toggle').click()
+  await picker.locator('.file-tree-entry').filter({hasText:'homepage'}).click()
+  await expect(picker.locator('.task-directory-field-path')).toContainText('Workspace/homepage')
+  await picker.locator('.task-directory-field-toggle[aria-expanded=true]').click()
+  await capture('folder-recovery')
+  await page.context().close()
+}
 import {manualGroups} from './manual.mjs'
 const extras=await manualGroups({emitTaskDetailBootstrap,frontend,openPage,openTask,still,detail,user,bot,home,project,cast,activeListTask,now,event,expect})
-const groups={...(locale==='en'?{manual:async (...args)=>{for(const run of Object.values(extras))await run(...args)}}:extras),results,boards,menus,projectScenes,onboarding,delivery,planning,development,zones,actions,resources,evidence,closed,narrow}
+const groups={...(locale==='en'?{manual:async (...args)=>{for(const run of Object.values(extras))await run(...args)}}:extras),help,results,boards,menus,projectScenes,onboarding,delivery,planning,development,zones,actions,resources,evidence,closed,narrow}
 
 const port = await selectPlaywrightServerPort('PORT', {})
 const origin = 'http://127.0.0.1:' + port

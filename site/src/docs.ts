@@ -119,7 +119,9 @@ export function manual(locale: Locale) {
         },
         {
           id: "push", image:"settings-notifications", title: t("폰에서 알림 받기", "Enable notifications", "تفعيل الإشعارات"),
-          body: t("기기마다 설정 → 알림에서 허용하세요. iPhone과 iPad는 먼저 홈 화면에 추가합니다. 예약이나 구독으로 시작한 턴과 [ACK]로 답한 턴은 성공 알림이 생략될 수 있습니다. 필요한 경우 별도 기기 통지를 요청하세요.", "Enable Settings → Notifications in each browser. Add to Home Screen first on iPhone and iPad. Scheduled or subscription turns and successful [ACK] replies can be silent. Ask for a separate device notification when needed.", "فعل الإخطارات في كل متصفح بعد الإضافة إلى الشاشة الرئيسية على iPhone وiPad. قد لا يصلك إشعار نجاح للجولات المجدولة والاشتراكات وردود [ACK]. اطلب إشعارا منفصلا عند الحاجة."),
+          body: t("작업 중에 에이전트가 보낸 메시지나 최종 답변의 앞부분이 잠금 화면에 보일 수 있습니다. 내용을 숨기려면 기기의 알림 설정에서 잠금 화면 미리보기를 끄세요.",
+            "Depending on your device settings, the start of the final answer or a message from the agent while it works can appear on your lock screen. To hide the text, turn off lock screen previews in your device’s notification settings.",
+            "قد تظهر بداية الرد النهائي أو رسالة يرسلها الوكيل أثناء العمل على شاشة القفل بحسب إعدادات جهازك. لإخفاء النص عطّل المعاينات على شاشة القفل في إعدادات إشعارات الجهاز."),
         },
       ],
     },
@@ -128,7 +130,7 @@ export function manual(locale: Locale) {
       sections: [
         {
           id: "isolate", image:"parallel", title: t("작업 분리하기", "Isolate a Task", "عزل المهمة"),
-          body: t("Git 저장소의 Task에 별도 워크트리를 요청하세요. 기존 변경을 가져가려면 명시하세요. 깨끗한 비기본 브랜치는 그대로 이동할 수 있습니다. 수정 전 작업 상세 정보에서 실제 위치를 확인하세요. 기본은 변경을 원본에 남깁니다. 가져오기를 요청해도 Git이 무시한 파일은 옮겨지지 않습니다. 미커밋 변경이 있는 비기본 브랜치는 변경을 포함하거나 먼저 커밋하세요.", "Ask the Task for a separate Git worktree. Explicitly request existing changes if needed. A clean non-default branch can move with it. Check Task details for the actual path before editing.", "اطلب من المهمة شجرة عمل Git مستقلة وحدد إن أردت نقل التعديلات الحالية. قد ينتقل الفرع غير الافتراضي النظيف معها. راجع المسار في تفاصيل المهمة قبل التعديل."),
+          body: t("Git 저장소의 Task에 별도 워크트리를 요청하세요. 기존 변경은 기본적으로 원래 폴더에 남습니다. 작업을 시작하기 전에 작업 상세 정보에서 실제 위치를 확인하세요.", "Ask the Task for a separate Git worktree. Explicitly request existing changes if needed. A clean non-default branch can move with it. Check Task details for the actual path before editing.", "اطلب من المهمة شجرة عمل Git مستقلة وحدد إن أردت نقل التعديلات الحالية. قد ينتقل الفرع غير الافتراضي النظيف معها. راجع المسار في تفاصيل المهمة قبل التعديل."),
         },
         {
           id: "definition", image:"phone-definition", title: t("정의로 이동", "Go to definition", "الانتقال إلى التعريف"),
@@ -136,7 +138,7 @@ export function manual(locale: Locale) {
         },
         {
           id: "archive", image:"branch-homepage", title: t("보관 전 확인", "Before archiving", "قبل الأرشفة"),
-          body: t("작업 상세 정보에서 관리 워크트리를 보관하면 폴더가 제거되고 브랜치는 남습니다. 첨부와 Git이 무시한 파일까지 먼저 복사하세요. 변경 사항을 버리고 보관은 미커밋 변경도 지웁니다.", "Archiving removes the managed worktree folder and keeps its branch. Copy attachments and ignored files first. Discard changes and archive also removes uncommitted changes.", "تزيل الأرشفة مجلد شجرة العمل المدارة وتحتفظ بالفرع. انسخ المرفقات والملفات المتجاهلة أولا. يؤدي خيار تجاهل التغييرات والأرشفة أيضا إلى حذف التعديلات غير المسجلة."),
+          body: t("관리 워크트리를 보관하면 브랜치와 대화가 남고 폴더는 지워집니다. 보관 전 변경을 커밋하고 첨부 파일을 따로 복사하세요.", "Archiving a managed worktree keeps the branch and conversation but removes the folder. Commit changes and copy attachments elsewhere first.", "تحفظ أرشفة شجرة العمل المُدارة الفرع والمحادثة وتحذف المجلد. ثبّت التغييرات وانسخ المرفقات خارجه أولًا."),
         },
       ],
     },
@@ -145,7 +147,7 @@ export function manual(locale: Locale) {
       sections: [
         {
           id: "cli", image:"settings-copilot", title: t("호스트에서 로그인", "Sign in on the host", "تسجيل الدخول على المضيف"),
-          body: t("에이전트 하나를 선택해 호스트에 설치하고 로그인하세요. Codex는 공식 독립 실행 파일을 사용합니다. 설정에서 계정과 경로가 맞는지 확인하세요.", "One CLI is enough. Use official standalone Codex at ~/.local/bin/codex or run copilot login for Copilot. Muse requires both CLI and daemon in the 1.x series. Verify the path and account in Settings.", "تكفي أداة واحدة. استخدم Codex المستقل الرسمي في ~/.local/bin/codex أو نفذ copilot login لخدمة Copilot. يتطلب Muse إصدار 1.x للأداة والخادم. راجع المسار والحساب في الإعدادات."),
+          body: t("공식 CLI를 설치한 뒤 호스트 터미널에서 사용할 명령 하나를 실행해 로그인하세요. Codex는 ~/.local/bin/codex에 독립 실행판을 설치합니다. Muse는 같은 사용자로 인증하고 PATH에서 muse를 실행할 수 있어야 합니다.", "Install the official CLI and run the matching command in the host terminal to sign in. Install standalone Codex at ~/.local/bin/codex. Authenticate Muse as the same user and put muse on PATH.", "ثبّت الأداة الرسمية وشغّل أمرها على المضيف للدخول. ثبّت Codex المستقل في ‎~/.local/bin/codex وصادق على Muse بالمستخدم نفسه وضع muse في PATH."),
         },
         {
           id: "permissions", image:"approval-card", title: t("직접 승인할 때", "When approval is needed", "عندما تلزم الموافقة"),

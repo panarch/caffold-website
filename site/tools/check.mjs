@@ -196,6 +196,15 @@ async function verify(browser, phone) {
   assert(await el("#evidence").evaluate(e=>e.getBoundingClientRect().top>=0 && e.getBoundingClientRect().bottom<innerHeight));
   await click(".next .primary");
   await route("/en/docs/bots/");
+  if (phone) await click(".section-button");
+  await el(".search-field input").fill("--allow-workspace-trust");
+  await click(".files a[href$='/troubleshooting/#muse']");
+  await route("/en/docs/troubleshooting/#muse");
+  await focused("#muse");
+  await click(".toc a[href$='#stuck']");
+  await click("article .links a[href$='/updates/#runtime']");
+  await route("/en/docs/updates/#runtime");
+  await focused("#runtime");
   console.log(name,"play, key handling, main path, docs, history, RTL and theme OK");
   await page.close();
 }

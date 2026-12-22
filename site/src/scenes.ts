@@ -3,6 +3,10 @@ import { content, type Locale } from "./content.js";
 export function scenes(locale:Locale):Record<string,string> {
   const {t}=content(locale);
   return {
+    "folder-recovery":t("이전 위치 Workspace/website와 새로 선택한 Workspace/homepage가 함께 보입니다.", "Reconnect folder shows the move from Workspace/website to Workspace/homepage.", "إعادة ربط المجلد من Workspace/website إلى Workspace/homepage."),
+    "settings-decision-model":t("권한 승인 모델로 Jev가 선택되고 키가 저장된 상태입니다.", "Approval Model with Jev selected and its key saved.", "نموذج الموافقة مع تحديد Jev وحفظ مفتاحه."),
+    "settings-language-servers":t("homepage 브랜치에서 TypeScript 언어 서버가 실행 중입니다.", "TypeScript language server running on the homepage branch.", "خادم لغة TypeScript يعمل على فرع homepage."),
+    "settings-fonts":t("인터페이스와 코드 글꼴 선택기 아래에 호스트의 글꼴 목록이 보입니다.", "Interface and code font selectors above the host’s font list.", "خيارات خط الواجهة والشيفرة فوق خطوط المضيف."),
     "branch-translation-de":t("독일어 번역도 저장소는 같지만 워크트리와 브랜치 끝은 translation-de입니다.","German translation uses the same repository and its own translation-de worktree and branch.","المستودع نفسه، لكن شجرة الترجمة الألمانية وفرعها باسم translation-de."),
     "branch-homepage":t("홈페이지 레이아웃의 저장소 아래에서 워크트리 경로 끝이 homepage인지 확인하세요.","Under Repository, check that the Homepage layout worktree ends in homepage.","تأكد أن مسار شجرة تخطيط الصفحة الرئيسية ينتهي بـ homepage."),
     "weekly-note":t("노트의 Bots → Codex CLI 점검에 기준일과 영향, 다음 확인 시점인 12월 21일 09시가 남습니다.","Bots → Codex CLI check records the dates, impact and next review at 09:00 on 21 December.","يسجل Bots ثم فحص Codex CLI التواريخ والأثر والموعد التالي في 21 ديسمبر الساعة التاسعة."),

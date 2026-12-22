@@ -178,12 +178,13 @@ class CaffoldSite extends LitElement {
     const url = location.href;
     await typefaces.get(this.locale);
     // Let the browser apply the newly enabled sheet and request its fonts.
-    await new Promise(requestAnimationFrame);
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     await document.fonts.ready;
     if (!target.isConnected || location.href !== url || scrollY !== start || this.querySelector("dialog[open]")) return;
     const bar = this.querySelector(".section-button") ?? this.querySelector("header")!;
     const { top: y } = target.getBoundingClientRect();
-    if (y < bar.getBoundingClientRect().bottom - 1 || y >= innerHeight) {
+    const bottom = bar.getBoundingClientRect().bottom;
+    if (y < bottom - 1 || y >= innerHeight || (this.path.startsWith("docs/") && y > bottom + 55)) {
       target.scrollIntoView({ block: "start" });
       this.positionedAt = scrollY;
     }
@@ -612,10 +613,13 @@ class CaffoldSite extends LitElement {
     const {t}=this.copy;
     const versions=["0.155.1","2.1.259","1.0.98","1.5.23",t("별도 하한 없음","No listed minimum","غير محدد"),"1.4.28"];
     const settings=t("설정","Settings","الإعدادات");
-    const checks=["~/.local/bin/codex",...["Claude","Grok","Antigravity"].map(agent=>settings+(this.locale==="ar"?" ← ":" → ")+agent),"copilot login",
+    const checks=["codex","claude","grok","agy","copilot login",
       t("CLI와 데몬 모두 1.x","CLI and daemon on 1.x","الأداة والخادم بإصدار 1.x")];
     return html`<table class="cli"><thead><tr><th>${t("에이전트","Agent","الوكيل")}</th><th>${t("최소 버전","Minimum","الحد الأدنى")}</th><th>${t("호스트에서 확인","On the host","على المضيف")}</th></tr></thead>
-      <tbody>${agents.map((a,i)=>html`<tr><th scope="row"><bdi>${a}</bdi></th><td><bdi>${versions[i]}</bdi></td><td><bdi>${checks[i]}</bdi></td></tr>`)}</tbody></table>`;
+      <tbody>${agents.map((a,i)=>html`<tr>
+        <th scope="row"><bdi>${a}</bdi></th><td><bdi>${versions[i]}</bdi></td>
+        <td><bdi>${checks[i]}</bdi><small>${settings} ${this.locale==="ar"?"←":"→"} <bdi>${a==="Claude Code"?"Claude":a}</bdi></small></td>
+      </tr>`)}</tbody></table>`;
   }
 
   private rail(page: "features" | "use-cases" | "docs") {
@@ -623,9 +627,13 @@ class CaffoldSite extends LitElement {
     const isDocs = page === "docs";
     const selected = this.path.split("/")[1] ?? (isDocs ? "bots" : "pm");
     const term = this.filter.toLowerCase().trim();
-    const filtered = this.docs.filter(doc =>
-      [doc.group, doc.title, ...doc.sections.flatMap(section => [section.title, section.body, section.prompt ?? ""])]
-        .some(text => text.toLowerCase().includes(term)));
+    const matches = (text:string) => text.toLowerCase().includes(term);
+    const filtered = this.docs.flatMap(doc => {
+      if (!term || matches(doc.group) || matches(doc.title)) return [{...doc, hash:""}];
+      const hit = doc.sections.find(s => [s.title, s.body, s.prompt ?? "",
+        ...(s.details ?? []), ...(s.steps ?? []), ...(s.commands ?? [])].some(matches));
+      return hit ? [{...doc, hash:"#"+hit.id}] : [];
+    });
     const current = page === "features" ? (features.find(f=>f.id === this.section) ?? features[0]).name :
       isDocs ? (this.docs.find(doc=>doc.id === selected) ?? this.docs[0]).title :
         (stories.find(story=>story.id === selected) ?? stories[0]).title;
@@ -642,7 +650,7 @@ class CaffoldSite extends LitElement {
         ${!filtered.length ? html`<p role="status">${t("일치하는 문서가 없습니다.", "No matching documents.", "لا توجد نتائج.")}</p>` : nothing}
         <nav class="files">${filtered.map((doc, index) => html`
           ${filtered[index-1]?.group !== doc.group ? html`<h3>${icon("folder-open")} ${doc.group}</h3>` : nothing}
-          <a data-hint href=${this.url("docs/"+doc.id)} aria-current=${doc.id === selected ? "page" : "false"}>
+          <a data-hint href=${this.url("docs/"+doc.id)+doc.hash} aria-current=${doc.id === selected ? "page" : "false"}>
             ${icon("file-text")} ${doc.title}</a>`)}</nav>
       ` : page === "features" ? features.map(item => html`
         <a data-hint href=${this.url(page)+"#"+item.id} aria-current=${(location.hash.slice(1) || "workspace") === item.id ? "page" : "false"}>
@@ -696,7 +704,10 @@ class CaffoldSite extends LitElement {
   }
 
   private docLink(id: string) {
-    return this.anchor("docs/"+id, this.docs.find(doc => doc.id === id)!.title, "inline");
+    const [page,fragment] = id.split("#");
+    const doc = this.docs.find(doc => doc.id === page)!;
+    const label = fragment ? doc.sections.find(s => s.id === fragment)!.title : doc.title;
+    return this.anchor("docs/"+page, label, "inline", fragment ? "#"+fragment : "");
   }
 
   private heading(id: string, text: string) {
@@ -876,22 +887,27 @@ class CaffoldSite extends LitElement {
       <article class="reading">
         <p class="crumb">${nav.docs} ${icon("chevron-right")} ${doc.group}</p>
         <h1>${doc.title}</h1>
-        <nav class="toc">${doc.sections.map(section => html`<a data-hint aria-current=${section.id === this.section ? "location" : "false"} href=${this.url(this.path)+"#"+section.id}>${section.title}</a>`)}</nav>
+        <nav class=${doc.id==="troubleshooting"?"toc symptoms":"toc"}>${doc.sections.map(section => html`<a data-hint aria-current=${section.id === this.section ? "location" : "false"} href=${this.url(this.path)+"#"+section.id}>${section.title}</a>`)}</nav>
         ${doc.sections.map(section => html`
           ${this.heading(section.id, section.title)}
           <p>${section.body}</p>
+          ${section.steps ? html`<ol>${section.steps.map(step=>html`<li>${step}</li>`)}</ol>` : nothing}
+          ${section.details?.map(text=>html`<p>${text}</p>`)}
+          ${section.commands?.map(command=>html`<code class="manual-command" dir="ltr">${command}</code>`)}
           ${doc.id==="host"&&section.id==="install"?this.anchor("get-started",nav["get-started"],"inline","#install"):nothing}
           ${doc.id==="devices"&&section.id==="connect"?this.devices(true):nothing}
           ${section.id === "cli" ? this.versions() : nothing}
           ${section.id === "backup" ? html`<code dir="ltr">macOS · ~/Library/Application Support/Caffold/data<br>Linux · ~/.caffold</code>` : nothing}
           ${section.prompt && section.id!=="close" ? this.ask(section.recipient ?? this.copy.prompts.bot, section.prompt) : nothing}
           ${"image" in section && section.image ? this.scene(section.image) : nothing}
+          ${section.related ? html`<div class="links">${section.related.map(link=>this.docLink(link))}</div>` : nothing}
+          ${doc.id==="troubleshooting" && section.id==="report" ? html`<a data-hint class="inline" href=${repo+"/issues"}>GitHub Issues ${icon("arrow-up-right")}</a>` : nothing}
           ${doc.id==="tasks" && section.id==="start" ? this.anchor("get-started",nav["get-started"],"inline","#first-task") : nothing}
           ${section.id==="follow" ? html`<div class="links">${this.docLink("subscriptions")}${this.docLink("schedules")}</div>` : nothing}
           ${section.prompt && section.id==="close" ? this.ask(this.copy.prompts.bot, section.prompt) : nothing}
           ${doc.id==="bots" && section.id==="role" ? this.docLink("board") : nothing}
         `)}
-        ${["host","updates"].includes(doc.id)?this.anchor("get-started",nav["get-started"],"inline"):this.anchor("use-cases/"+example.id,nav["use-cases"]+" · "+example.title,"inline")}
+        ${doc.id==="troubleshooting"?nothing:["host","updates"].includes(doc.id)?this.anchor("get-started",nav["get-started"],"inline"):this.anchor("use-cases/"+example.id,nav["use-cases"]+" · "+example.title,"inline")}
         <nav class="pager" aria-label=${nav.docs}>
           ${prev?html`<a data-hint rel="prev" href=${this.url("docs/"+prev.id)}>${icon("arrow-left")}<span><small>${t("이전 문서","Previous","السابق")}</small>${prev.title}</span></a>`:nothing}
           ${next?html`<a data-hint rel="next" href=${this.url("docs/"+next.id)}><span><small>${t("다음 문서","Next","التالي")}</small>${next.title}</span>${icon("arrow-right")}</a>`:nothing}

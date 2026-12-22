@@ -3,8 +3,8 @@
 [Website setup](README.md#local-setup) · [Capture script](tools/capture.mjs) · [Scene descriptions](src/scenes.ts)
 
 The site shows the Caffold application running a fictional project.
-A complete set has 62 scenes and 32 additional narrow versions. Each
-comes in 12 languages and two themes, for a total of 2,256 WebP files.
+A complete set has 66 scenes and 36 additional narrow versions. Each
+comes in 12 languages and two themes, for a total of 2,448 WebP files.
 The film has its own [production process](../video/PRODUCTION.md).
 
 ## First capture
@@ -84,7 +84,10 @@ before reviewing the build.
 ## Change a scene
 
 1. Find the scene ID in [the page sequences](src/paths.ts) or
-   [the reference](src/reference.ts). For example, `board-review` is also
+   [the reference](src/reference.ts) or [detailed help](src/help.ts).
+   The `help` group captures folder recovery, fonts, the approval model and
+   language servers independently of notification settings.
+   For example, `board-review` is also
    the homepage poster.
 2. Update the English fixture and its [language samples](tools/samples/).
    The [sample lookup](tools/sample.mjs) also supplies localized selectors.
