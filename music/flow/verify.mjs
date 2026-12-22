@@ -11,10 +11,10 @@ assert(args.length === 0 || (args.length === 1 && args[0] === '--aac'),
   'Usage: node verify.mjs [--aac]')
 const read = file => readFileSync(new URL(file, import.meta.url))
 
-// Pin the reviewed mix and timing without requiring any earlier renders.
+// Pin the master and timing without requiring any earlier renders.
 const reference = {
-  'flow.m4a': 'cadfb4c22a5a89dcde49884ff248777a11c03b0e6aa32ad48c89540abb904473',
-  'renders/flow.wav': 'ecaf65e872143329b9dbb22ecefd62405812a5b92e7318adacf5c6f04a513b4e',
+  'flow.m4a': '68f3d68848d7f569eb76f70e83002f08ff59fb40cb08d404365d60742b36ec9e',
+  'renders/flow.wav': 'e164c63b9dee354859d907a706ae131cd047da5f465ff0e3bd6c3dab4b1f5aaf',
   'renders/events.csv': '0901084e347063b57e660a5817d1abd912ac51721df8a00de6f6cc91cf71eddf',
   'renders/alert.wav': '0403d24e8c4ded4e41fe04df24b8a3883eb254d66e9c07c9d90fb1a2e52919f2',
 }
@@ -51,10 +51,15 @@ for (const {sample} of steps) {
   assert.equal((sample - origin) % 11250, 0)
 }
 for (const f of [552, 1080, 1776, 2319, 2742, 3086]) assert(peak(turn, f - 2, f + 14) > .01)
+// Compare at stem level so the tolerance stays in pre-gain PCM units.
+const masterGain = 10 ** (9 / 20)
+// At most four stems overlap (the alert plays alone). Each stem and
+// the independently rounded master can contribute half a PCM step.
+const roundingError = (4 * .5 + .5 / masterGain) / 32768
 for (const ch of [0, 1]) {
   for (let i = 0; i < count; i++) {
     const sum = bed[ch][i] + fx[ch][i] + alert[ch][i] + line[ch][i] + turn[ch][i]
-    assert(Math.abs(sum - master[ch][i]) <= 2 / 32768)
+    assert(Math.abs(sum - master[ch][i] / masterGain) <= roundingError)
   }
 }
 for (const part of [bed, fx, line, turn]) assert.equal(peak(part, quiet, restart), 0)
@@ -96,6 +101,7 @@ function measure(name, pair) {
   const result = inspect(pair)
   console.log(name, result)
   assert(!result.clips && result.peak4x < -1)
+  assert(Math.abs(result.lufs - (-19.96)) < .1, name + ' loudness changed')
   assert(Math.abs(result.lufs - result.dualMono) < 1.5)
   assert.equal(peak(pair, quiet + 1, phone - 1), 0)
 }

@@ -33,6 +33,8 @@ function save(name,channels) {
 import {transitions} from './transitions.mjs'
 const turn=transitions()
 const bed=music(),line=motion(),fx=actions(marks),alert=notification(phone),mix=pair()
+// Apply +9 dB once to the stereo sum before 16-bit conversion.
+const masterGain=10**(9/20)
 for(let i=0;i<count;i++){
   const f=i/spf
   const exit=ease((3509-f)/48)
@@ -42,7 +44,7 @@ for(let i=0;i<count;i++){
     line[ch][i]*=flow*exit
     fx[ch][i]*=(f>=quiet&&f<restart?0:1)*exit*1.69
     alert[ch][i]*=1.72
-    mix[ch][i]=bed[ch][i]+line[ch][i]+fx[ch][i]+alert[ch][i]+turn[ch][i]
+    mix[ch][i]=(bed[ch][i]+line[ch][i]+fx[ch][i]+alert[ch][i]+turn[ch][i])*masterGain
   }
 }
 save('flow',mix)

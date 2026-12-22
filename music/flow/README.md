@@ -7,6 +7,10 @@ The mix includes the music, interface sounds, transitions and phone alert.
 Use the stereo WAV once, starting at video frame 0 at unity gain and normal
 speed. Adding the individual effects again will double them.
 
+The renderer applies +9 dB to the stereo sum before 16-bit conversion.
+The five stems retain their original levels. Apply the gain once when
+rebuilding the mix from those stems. The WAV and M4A already include it.
+
 ## Listen
 
 Paths below are relative to `music/flow/`. The listening copy ships with
@@ -98,7 +102,8 @@ A successful run ends with `verified 66 gestures 5616000 frames/channel`.
 
 ### Check the mix
 
-For each measured file, the verifier requires zero clipped frames, an
+For each measured file, the verifier requires integrated loudness within
+0.1 LU of −19.96 LUFS, zero clipped frames, an
 estimated 4× peak below −1 dBFS and less than 1.5 LU difference between
 stereo and dual-mono loudness. It also checks 47 action cues in the
 stems. For the first 200 ms of each cue, the action must carry more
