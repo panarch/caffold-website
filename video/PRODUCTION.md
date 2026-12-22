@@ -71,7 +71,20 @@ Desktop views use a 1280 × 720 CSS viewport at 1.5×. The resulting 1920 × 108
 screen fills the frame. The phone uses 390 × 782 and the tablet 1024 × 768,
 both at 3×. Board groups use larger viewports at several scales. The
 packer aligns them to the same first column and measures the native
-connections. Keep the two ends of each connection on independent issues.
+connections. The film uses 115 issues, six lists, 16 boxes and 68 edges.
+Keep the first 14 edges in weekly check order for the opening animation.
+Agent checks contains six CLI cards and Jev in one column. The product
+centers the stack again when Task rows open. Crop the queued cards at
+their measured positions and use the expanded layout for the animation.
+The publication path still runs from issue 1071 to 1072.
+
+Film studio contains the shot list and two child boxes. Localization
+contains the joined translation and QA lists beside Type & direction.
+Keep both joined lists under the same parent. Reserve every row of a
+list when placing independent cards. The download link check belongs in
+Delivery, directly below the signed builds. Caffold routes connections
+between groups and packs the parallel Preflight and Post-production
+rows. Leave the cards in those rows unconnected to one another.
 
 ## Edit a scene
 

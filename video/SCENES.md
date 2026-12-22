@@ -10,20 +10,22 @@ by a 102-frame wide hold. It stays visible under the closing question and
 answer. [Board coordinates](film-locales/board.ts) are CSS pixels relative
 to the top center of the first **In review** card. The [timeline](film-locales/timeline.ts)
 also uses this coordinate system when it points to a card. These are
-the measured poses for the pinned product. The camera follows card
-centers, so the coordinates can change when the product grid changes.
+the measured poses for the pinned product. The close views follow card
+centers. The final wide shot uses one fixed framing for all languages.
 
 | Camera destination | English (x, y) | Arabic (x, y) | Scale | Arrival frame |
 | --- | ---: | ---: | ---: | ---: |
-| Weekly check | −1232, 283 | 1232, 283 | 0.704 | 0 |
-| Homepage | −805, −491 | 805, −491 | 1.20 | 688 |
-| Studio | 250, −491 | −250, −491 | 1.20 | 1189 |
-| Review and release | 550, 206 | −550, 206 | 1.16 | 1897 |
-| Whole project | 242, 332 | −242, 332 | 0.352 | 3165 |
+| Weekly check | −1273, 252 | 1273, 232 | 0.86 | 0 |
+| Homepage | −819, −543 | 819, −543 | 1.20 | 688 |
+| Preview | −715, −495 | 715, −495 | 0.87 | 1080 |
+| Studio | 665, −495 | −665, −495 | 0.87 | 1189 |
+| Review and release | 558, 206 | −558, 206 | 1.16 | 1897 |
+| Whole project | 275, 263 | −275, 263 | 0.39 | 3165 |
 
 ## 01 · Schedule · 00:00.0 · [0, 360)
 
-Hold **Weekly check**, seven checks and **Review findings** together.
+Frame **Weekly check** and **Review findings** on opposite sides of the
+indigo **Agent checks** box. Only the seven checks belong inside it.
 “On schedule.” appears while two nearby jobs finish. The Monday schedule
 fires at frame 78. Follow the actual board connections out to six CLI
 checks and a Jev approval check. The first Task row opens at frame 151,
@@ -67,9 +69,11 @@ contains two independent sets of changes.
 
 ## 06 · Studio · 00:36.0 · [1080, 1200)
 
-The homepage card gains a preview at 1089–1101. Pan horizontally from
-1104 to 1189 at the existing scale. Design, film and translation jobs
-change at different times. The next stop is the brief those teams share.
+Return to the homepage at a wider scale. The card gains a preview at
+1089–1101. Pan horizontally at that scale from 1104 to 1189. Keep the
+mobile proposals beside the studio. The shot list leads into a two-row
+sequence of shots, then four parallel finishing jobs. The next stop is
+the brief those teams share.
 
 ## 07 · Notes · 00:40.0 · [1200, 1464)
 

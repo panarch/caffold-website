@@ -38,7 +38,7 @@ try{
  assert.equal(await page.locator('#locale option').count(),12)
  // Include both sides of the native board entry and both card crossings.
  const marks=[43,230,323,398,478,660,743,755,802,882,951,1045,
-   1235,1440,1500,1633,1658,1897,1945,2036,2118,2176,2220,2276,
+   1104,1189,1235,1440,1500,1633,1658,1821,1897,1945,2036,2118,2176,2220,2276,
    2303,2326,2385,2453,2557,2600,2714,2902,2932,2962,3077,3210,
    3310,3385,3460]
  for(const lang of codes){

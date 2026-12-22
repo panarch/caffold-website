@@ -1009,7 +1009,7 @@ async function west(browser,url){
   await close()
 }
 async function north(browser,url){
-  const {shot,close}=await board(browser,url,3180,1790,2,1940,1530)
+  const {shot,close}=await board(browser,url,3980,1790,2,1940,1530)
   for(let j=0;j<=3;j++)await shot('studio'+j,j)
   await close()
 }

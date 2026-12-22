@@ -42,13 +42,20 @@ const A=cx(lists[0].items), B=cx(lists[1].items), C=cx(lists[2].items)
 // Only the framing offsets change sign. The two visits share the same review pose.
 type Key=[number,number,number,number]
 const direction=rtl?-1:1
-const checks:Pose=[(cx(map[7120])+cx(map[7122]))/2+direction*75,283,.704]
+// Center the compact stack including the 28px title above its cards.
+const checks:Pose=[(cx(map[7120])+cx(map[7122]))/2+direction*60,
+ (cy(map[2149])+cy(map[2155]))/2-14,.86]
 const homepage:Pose=[cx(map[1044]),map[1044].y+98,1.20]
-const studio:Pose=[cx(map[1011])-direction*9,homepage[1],1.20]
+// Return from the Task at a wider framing. Pan at constant scale to show
+// Design, the shot list and both stages of production in the same view.
+const preview:Pose=[homepage[0]+direction*104,homepage[1]+48,.87]
+const studio:Pose=[(cx(map[1034])+cx(map[1024]))/2,preview[1],preview[2]]
 const review:Pose=[Math.round(C)+direction*32,206,1.16]
-const wide:Pose=[(cx(map[7120])+cx(map[7117]))/2-direction*29,332,.352]
+// One wide shot fits every locale. Only the horizontal center mirrors.
+const wide:Pose=[direction*275,263,.39]
 const routeKeys:Key[]=[
- [0,...checks],[587,...checks],[688,...homepage],[1104,...homepage],
+ [0,...checks],[587,...checks],[688,...homepage],[840,...homepage],
+ [1080,...preview],[1104,...preview],
  [1189,...studio],[1821,...studio],[1897,...review],[3086,...review],[3165,...wide]
 ]
 function camera(f:number):Pose{
@@ -70,7 +77,7 @@ const events:Record<number,number[][]>={
   1097:[[1130,1144]],1035:[[1144,1156],[2780,2795]],1037:[[1165,1177]],1017:[[618,635]],
   1018:[[1138,1154]],1022:[[1168,1181]],1026:[[1190,1202]],1027:[[1794,1808]],7130:[[1176,1190]],
   1034:[[1799,1812]],1039:[[1171,1186],[1814,1827]],1047:[[1848,1861]],
-  1031:[[1851,1864]],1020:[[1831,1844]],7139:[[1870,1884]],7135:[[1890,1901]],
+  1030:[[1807,1821]],1031:[[1851,1864]],1020:[[1831,1844]],7139:[[1870,1884]],7135:[[1890,1901]],
   1057:[[1997,2013],[2312,2325],[2791,2805],[2961,2974]],1054:[[1903,1916],[1967,1981]],
   1049:[[1940,1953]],1051:[[1968,1980]],1053:[[2021,2033]],
   1063:[[3050,3062],[3065,3082],[3140,3155]],1064:[[2970,2986],[2989,3005]],1065:[[3011,3023],[3024,3039]],1068:[[1921,1933]],

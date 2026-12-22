@@ -1,8 +1,16 @@
 # Column and box names
+Agent checks|에이전트 점검|エージェントの点検|Revisión de agentes|智能体检查|代理檢查|Verificação de agentes|Contrôle des agents|Agentenprüfung|Verifica agenti|Проверка агентов|فحص الوكلاء
+Film studio|영상 제작|映像制作|Estudio de vídeo|视频制作|影片製作|Estúdio de vídeo|Studio vidéo|Filmstudio|Studio video|Видеостудия|استوديو الفيديو
+Post-production|후반 작업|仕上げ|Posproducción|后期制作|後製|Pós-produção|Postproduction|Nachbearbeitung|Post-produzione|Постобработка|ما بعد الإنتاج
+Preflight|사전 점검|事前確認|Revisión previa|发布前检查|發布前檢查|Verificação prévia|Avant publication|Vorabprüfung|Controlli iniziali|Перед выпуском|فحص أولي
+Delivery|배포 확인|配信確認|Distribución|分发检查|發佈檢查|Distribuição|Distribution|Auslieferung|Distribuzione|Доставка|التوزيع
+Localization|현지화|ローカライズ|Localización|本地化|在地化|Localização|Localisation|Lokalisierung|Localizzazione|Локализация|التوطين
 In review|검토 중|レビュー中|En revisión|审核中|審查中|Em revisão|En révision|In Prüfung|In revisione|На проверке|قيد المراجعة
 Shipped|배포 완료|公開済み|Publicado|已发布|已發布|Publicado|Publié|Veröffentlicht|Pubblicato|Выпущено|تم النشر
 Watching|모니터링|監視中|Seguimiento|监控中|監控中|Monitoramento|Suivi|Überwachung|Monitoraggio|Мониторинг|المراقبة
-Film · Shot list|영상 · 장면 목록|動画・カット一覧|Vídeo · Tomas|视频 · 分镜|影片 · 分鏡|Vídeo · Cenas|Film · Plans|Film · Szenen|Video · Scene|Видео · Кадры|الفيديو · اللقطات
+Shot list|장면 목록|カット一覧|Lista de tomas|分镜表|分鏡表|Lista de cenas|Liste des plans|Szenenliste|Elenco scene|Список кадров|قائمة اللقطات
+Frame the phone|폰 구도 잡기|スマホの構図を決める|Encuadrar el móvil|调整手机构图|調整手機構圖|Enquadrar o celular|Cadrer le téléphone|Handy im Bild platzieren|Inquadra il telefono|Выбрать ракурс телефона|تحديد إطار الهاتف
+Align the cut|편집점 맞추기|カットを合わせる|Ajustar el corte|对齐剪辑点|對齊剪輯點|Alinhar o corte|Ajuster la coupe|Schnitt abstimmen|Allinea il taglio|Подогнать склейку|ضبط توقيت القطع
 Translating|번역 중|翻訳中|En traducción|翻译中|翻譯中|Em tradução|Traduction|Übersetzung|Traduzione|Перевод|قيد الترجمة
 Language QA|언어 검수|言語チェック|Control de idiomas|语言检查|語言檢查|Revisão linguística|Relecture|Sprachprüfung|Verifica lingue|Проверка языков|مراجعة اللغات
 Design|디자인|デザイン|Diseño|设计|設計|Design|Design|Design|Design|Дизайн|تصميم

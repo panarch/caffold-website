@@ -50,6 +50,10 @@ for (const m of Object.values(sources)){
   for(const [id,b] of Object.entries(m.cards)){
     if(b.list)continue
     assert(Math.abs(b.x-x-map[id].x)<.02&&Math.abs(b.y-y-map[id].y)<.02,'geometry changed '+id)
+    for(const list of m.lists){
+      assert(b.x+b.w<=list.x||list.x+list.w<=b.x||b.y+b.h<=list.y||list.y+list.h<=b.y,
+        lang+' card '+id+' overlaps '+list.title)
+    }
   }
 }
 const patches={}
@@ -68,7 +72,8 @@ const leading=b=>reverse?-b.x-b.w:b.x
 const trailing=b=>leading(b)+b.w
 sheet('board','overview',-4050,3470,-1840,4170,.57)
 sheet('tools0','west',leading(map[7120])-60,trailing(map[7122])+20,-530,1620)
-sheet('studio0','north',-1585,1145,-1180,1116)
+const northEnd=1930
+sheet('studio0','north',-1585,northEnd,-1180,1116)
 sheet('core0','columns',-170,Math.ceil(trailing(lists[2].items))+32,-62,942)
 sheet('right0','release',leading(map[1069])-24,2558,-110,650,.55)
 const changes={}
@@ -77,7 +82,7 @@ for(const [id,b] of Object.entries(map)){
   const central=b.list
   const local=n>=1069&&n<1078
   const western=(n>=2149&&n<=2155)||n===7120||n===7122
-  const northern=b.y<-120&&leading(b)>-1500&&leading(b)<950
+  const northern=b.y<-120&&leading(b)>-1500&&trailing(b)<northEnd
   const captures=central?['core0','core1','core2','core3','core4']:western?['tools0','tools1','tools2','tools3']:northern?['studio0','studio1','studio2','studio3']:local?['right0','right1','right2']:['board','busy','done']
   const list=states[id]??[]
   const taskColor=captures.map(s=>sources[s].spinners.find(x=>x.n===n))
@@ -118,7 +123,7 @@ for(const [i,j] of [[0,1],[0,2],[0,3],[1,2],[1,3]]){
   const b=sources['core'+j].lists[i].footer
   patch('core'+j,'footer-'+i+'-'+j,(reverse?b.x+6:b.x+b.w-93),b.y+3,87,37)
 }
-// A gentle print curve keeps the light board legible at the final 35% scale.
+// A gentle print curve keeps the light board legible in the final wide view.
 // Apply once to all board layers, including every chip, so no seam changes tint.
 for(const [n,k,slot] of [[7120,'tools0','schedule'],[1057,'core1','tags']]){
   const card=sources[k].cards[n],area=slot==='schedule'?card.schedule[0]:card.tags,d=sources[k].scale
@@ -189,9 +194,18 @@ const empty=await grade(sharp(await readFile(path('open.png'))).extract({
 nw.src=empty.toString('base64')
 const full=await readFile(path('tools0.png')),idle=await readFile(path('queued.png'))
 const ids=[2149,2150,2151,2152,2153,2154,2155,7122],tiles=[]
+// Caffold centers the seven cards in their shorter box before Tasks open.
+// Crop each state at its own position. The open state anchors the wires.
+for(const shot of [queued,open]){
+ const inside=(box,b)=>b.x>=box.x&&b.y>=box.y&&b.x+b.w<=box.x+box.w&&b.y+b.h<=box.y+box.h
+ const group=shot.boxes.find(box=>inside(box,shot.cards[2149]))
+ assert(group&&ids.slice(0,7).every(n=>inside(group,shot.cards[n])),'Missing Agent checks group')
+ assert(!inside(group,shot.cards[7120])&&!inside(group,shot.cards[7122]))
+}
 for(const [index,n] of ids.entries()){
  const a=queued.cards[n],b=open.cards[n]
- assert.equal(a.x-ox,v.map[n].x);assert.equal(a.y-oy,v.map[n].y)
+ assert.equal(b.x-ox,v.map[n].x);assert.equal(b.y-oy,v.map[n].y)
+ assert.equal(a.x,b.x);assert.equal(a.w,b.w)
  assert.equal(a.h,80);assert.equal(b.h,120)
  assert(!a.task && b.task)
  for(const [src,rect,x] of [[idle,a,0],[full,b,210]]){
