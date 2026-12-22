@@ -117,3 +117,15 @@ jobs:
         working-directory: site
       - run: node tools/content-check.mjs
         working-directory: site
+      - name: Stage the checked website and manifest
+        run: |
+          mkdir "$RUNNER_TEMP/website-dist"
+          cp -R site/dist site/.build/assets.json "$RUNNER_TEMP/website-dist/"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: website-dist
+          path: ${{ runner.temp }}/website-dist/
+          include-hidden-files: true
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
