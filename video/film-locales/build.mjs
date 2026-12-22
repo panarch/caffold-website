@@ -6,7 +6,7 @@ import {stripTypeScriptTypes} from 'node:module'
 import assert from 'node:assert/strict'
 import {fontBytes,embeddedFont,locales as regional} from '../../fonts/prepare.mjs'
 import fonts from '../../fonts/fonts.lock.json' with { type:'json' }
-import {languages,locales,dictionary,botNames} from './strings.mjs'
+import {languages,locales,dictionary,botNames,rtl} from './strings.mjs'
 import {chapterList,frames,makeCues} from './cues.mjs'
 const file=p=>new URL(p,import.meta.url)
 const read=p=>readFile(file(p),'utf8')
@@ -58,6 +58,13 @@ async function localized(lang,theme){
  boardSize??=Object.keys(world.map).length
  assert.equal(world.build,productBuild)
  assert.equal(world.theme??'light',theme)
+ // Catch old LTR Arabic captures even when rebuilding from packed boards.
+ const sign=rtl(lang)?-1:1
+ const [review,shipped,watching]=world.lists.map(l=>l.items.x*sign)
+ assert(review<shipped&&shipped<watching,lang+' requires a new board capture')
+ for(const {source,target} of world.fan.wires){
+   assert((world.map[target].x-world.map[source].x)*sign>0,lang+' check route '+source+' to '+target)
+ }
  const scene={dpr:3,frames:{brand}}
  if(lang!=='ko' && regional.includes(lang))scene.font=await embeddedFont(lang)
  for(const [key,names] of Object.entries(group)){
@@ -117,7 +124,7 @@ for(const lang of locales)for(const theme of ['light','dark']){
  const digest=hash(payload)
  const path=(isDark?'dark/':'')+lang+'.json'
  await write(path,payload)
- index[lang]??={name:languages[lang],paths:{},labels:Object.fromEntries(labels.map(k=>[k,text[k]]))}
+ index[lang]??={name:languages[lang],rtl:rtl(lang),paths:{},labels:Object.fromEntries(labels.map(k=>[k,text[k]]))}
  index[lang].paths[theme]=path+'?v='+digest.slice(0,12)
  for(const [,name] of chapterList)assert(name==='Caffold'||index[lang].labels[name],name)
  audit[theme][lang]={sha256:digest,bytes:Buffer.byteLength(payload),build:pack.world.build,nav:p.folders.modes,
@@ -128,7 +135,7 @@ for(const lang of locales)for(const theme of ['light','dark']){
 const factory=(name,code)=>`function ${name}(world,scene,lang,labels,theme){
  const dark=theme==='dark',appSurface=dark?'#1b1b1b':'#fff'
  const lockOff='#0c0c0c',lockLit=dark?'#2c2c2c':'#444444'
- const rtl=lang==='ar',cjk=/^(zh|ja|ko)/.test(lang),tr=s=>labels[s]??s
+ const rtl=index[lang].rtl,cjk=/^(zh|ja|ko)/.test(lang),tr=s=>labels[s]??s
  ${code}
  return {drawFrame,loadFrames}
 }`

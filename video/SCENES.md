@@ -9,15 +9,17 @@ The board is the main view for 1,389 frames (46.3 seconds), followed later
 by a 102-frame wide hold. It stays visible under the closing question and
 answer. [Board coordinates](film-locales/board.ts) are CSS pixels relative
 to the top center of the first **In review** card. The [timeline](film-locales/timeline.ts)
-also uses this coordinate system when it points to a card.
+also uses this coordinate system when it points to a card. These are
+the measured poses for the pinned product. The camera follows card
+centers, so the coordinates can change when the product grid changes.
 
-| Camera destination | Center (x, y) | Scale | Arrival frame |
-| --- | ---: | ---: | ---: |
-| Weekly check | −1640, 283 | 0.704 | 0 |
-| Homepage | −1043, −523 | 1.20 | 688 |
-| Studio | 292, −523 | 1.20 | 1189 |
-| Review and release | 634, 206 | 1.16 | 1897 |
-| Whole project | 272, 332 | 0.352 | 3165 |
+| Camera destination | English (x, y) | Arabic (x, y) | Scale | Arrival frame |
+| --- | ---: | ---: | ---: | ---: |
+| Weekly check | −1232, 283 | 1232, 283 | 0.704 | 0 |
+| Homepage | −805, −491 | 805, −491 | 1.20 | 688 |
+| Studio | 250, −491 | −250, −491 | 1.20 | 1189 |
+| Review and release | 550, 206 | −550, 206 | 1.16 | 1897 |
+| Whole project | 242, 332 | −242, 332 | 0.352 | 3165 |
 
 ## 01 · Schedule · 00:00.0 · [0, 360)
 
@@ -93,7 +95,9 @@ layouts appear later. Scroll through 28 captured positions at 1728–1755.
 Both proposals become ready. Move from the studio at 1821 and settle on
 **In review**, **Shipped** and **Watching** by 1897. Keep Release in view.
 **Video captions** moves from the second row into Shipped at 1918–1970.
-Watch its neighbors close the gap and open a space.
+Watch its neighbors close the gap and open a space. In Arabic, the
+review column is on the right, Shipped is in the middle and Watching
+is on the left. Both transfers travel left.
 
 **Choose a mobile layout** stays put and gains **Needs decision** at
 1997–2012. The music falls silent at 2040 (68 seconds). Hold that question

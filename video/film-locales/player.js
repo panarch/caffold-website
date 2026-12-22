@@ -21,7 +21,7 @@ lang=choose(query.get('lang'))??choose(navigator.language)??'en'
 const t=key=>index[lang].labels[key]??key
 for(const [k,row] of Object.entries(index)){
   const o=new Option(row.name,k)
-  o.lang=k;o.dir=k==='ar'?'rtl':'ltr'
+  o.lang=k;o.dir=row.rtl?'rtl':'ltr'
   select.add(o)
 }
 // The WAV is the sole transport. No offset, gain node or second timer.
@@ -161,7 +161,7 @@ document.addEventListener('keydown',e=>{
 const chapters=jumps.map(btn=>btn.textContent)
 function applyLanguage(){
   document.documentElement.lang=lang
-  document.documentElement.dir=lang==='ar'?'rtl':'ltr'
+  document.documentElement.dir=index[lang].rtl?'rtl':'ltr'
   canvas.lang=lang
   canvas.ariaLabel='Caffold · '+index[lang].name+' · '+t(theme==='dark'?'Dark':'Light')
   appearance.ariaLabel=t('Theme')

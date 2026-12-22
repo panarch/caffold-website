@@ -7,7 +7,7 @@ type State={h:number,taskH:number,spin?:Spin,tag?:string}
 type Plate=Rect & {src:string,image:HTMLImageElement}
 type Path={path:string,matrix:[number,number,number,number,number,number]}
 type BoardData={
-  map:Record<number,Rect & {task:Rect,tags:Rect,list:boolean,schedule?:Rect[]}>,
+  map:Record<number,Rect & {task:Rect,tags:Rect,list:boolean,schedule?:Rect[],sourceTaskH?:number}>,
   changes:Record<number,State[]>,lists:{items:Rect,tab:Rect,footer:Rect}[],lanes:number[][],
   sheets:Record<string,Plate>,sprites:Record<string,{u:number,v:number,width:number,height:number,w:number,h:number}>,
   fan:{ids:number[],d:number,wires:{source:number,target:number,length:number,color:string,width:number,fill:string,body:Path,arrow:Path}[]},route:[number,number][]
@@ -38,14 +38,15 @@ async function loadFrames(){
   })))
 }
 const A=cx(lists[0].items), B=cx(lists[1].items), C=cx(lists[2].items)
-// Hold the entire fan, then follow the same board from west to north.
-// The identical three-lane view is used on both sides of the human decision.
+// Use native card centers, including any gaps the product reserved for routing.
+// Only the framing offsets change sign. The two visits share the same review pose.
 type Key=[number,number,number,number]
-const checks:Pose=[-1640,283,.704]
-const homepage:Pose=[-1043,-523,1.20]
-const studio:Pose=[292,-523,1.20]
-const review:Pose=[634,206,1.16]
-const wide:Pose=[272,332,.352]
+const direction=rtl?-1:1
+const checks:Pose=[(cx(map[7120])+cx(map[7122]))/2+direction*75,283,.704]
+const homepage:Pose=[cx(map[1044]),map[1044].y+98,1.20]
+const studio:Pose=[cx(map[1011])-direction*9,homepage[1],1.20]
+const review:Pose=[Math.round(C)+direction*32,206,1.16]
+const wide:Pose=[(cx(map[7120])+cx(map[7117]))/2-direction*29,332,.352]
 const routeKeys:Key[]=[
  [0,...checks],[587,...checks],[688,...homepage],[1104,...homepage],
  [1189,...studio],[1821,...studio],[1897,...review],[3086,...review],[3165,...wide]
@@ -178,14 +179,19 @@ function drawRow(f:number,row:ReturnType<typeof arrangement>[number]){
   }
   // Top, task and schedule use the same source throughout. Only the chip and
   // task height interpolate. A one-shot schedule rolls up into its old slot.
-  const strip=(src:number,ht:number,target:number)=>region({x:b.x+8,y:b.y+src,w:w-16,h:ht},8,target)
+  const full=sprites['row-'+n]
+  const strip=(src:number,ht:number,target:number)=>{
+    if(full)ctx.drawImage(sheets.labels.image,full.u+8*4,full.v+src*4,(w-16)*4,ht*4,8,target,w-16,ht)
+    else region({x:b.x+8,y:b.y+src,w:w-16,h:ht},8,target)
+  }
   strip(6,28,6)
   if(!s.a.tag)strip(35,26,35)
-  const shift=(s.taskH-changes[n][0].taskH)/2
+  const sourceH=b.sourceTaskH??changes[n][0].taskH
+  const shift=(s.taskH-sourceH)/2
   strip(62,24,62+shift)
   if(b.schedule){
     const collapse=(n===1063||n===1064||n===1065)?move(f,events[n][1][0],events[n][1][1]):0
-    const top=b.schedule[0].y-b.y
+    const top=b.schedule[0].y-b.y+sourceH-changes[n][0].taskH
     if(collapse<1)alpha(1-move(collapse,0,.52),()=>strip(top-1,20,top-1+shift*2))
     if(b.schedule.length===2)strip(top+23,20,top+23+shift*2-collapse*24)
   }
@@ -206,7 +212,13 @@ function paintLists(f:number){
     alpha(move(f,1965,1977),()=>drawFooter(2))
     alpha(move(f,2956,2968),()=>drawFooter(3))
   }
+  // The bottom of the scrollport clips the rows, including those in motion.
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(sheets.columns.x,-16,sheets.columns.w,lists[0].footer.y+16)
+  ctx.clip()
   for(const row of rows)drawRow(f,row)
+  ctx.restore()
 }
 // The endpoints, routed SVG path, arrow and stroke all come from the actual
 // graph. The projection progressively uncovers the path; it never adds a link.

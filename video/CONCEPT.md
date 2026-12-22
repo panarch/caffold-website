@@ -12,8 +12,9 @@ answers, the viewer should recognize the work that can now continue.
 
 ## Let the eye choose where to go
 
-The first scheduled check has a distinctive shape. One card on the left,
-seven in the middle and a report on the right. Keep all of them in view.
+The first scheduled check has a distinctive shape. One request, seven
+checks in the middle and a report at the far end. Keep all of them in view.
+Start on the left in English and on the right in Arabic.
 The first Task row opens, the others follow, and the results come back
 in a different order. You can see the team at work without reading every
 model name.
@@ -50,8 +51,9 @@ the final line sit through the last chord.
 
 First watch on a narrow screen with the sound off. Which card waited?
 What did the person choose? Where did that card land? Can you find the
-opening group on the final board? Try the same pass in Arabic. Reading
-direction changes while the board keeps its geography.
+opening group on the final board? Try the same pass in Arabic. Follow
+the checks and the two card moves from right to left. Look for the
+opening group on the right of the final board.
 
 Then listen with [Flow](../music/flow/CONCEPT.md). The opening rows,
 the silence before the alert and the last pullback tie the score to the

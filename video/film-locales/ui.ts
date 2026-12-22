@@ -131,7 +131,7 @@ function fitted(text:string,size:number,max:number,weight=670){
   const width=ctx.measureText(text).width
   return Math.min(size,size*max/Math.max(width,1))
 }
-function title(n:number,from:number,until:number,x:number,y:number,size:number,lines:string[]){
+function title(n:number,from:number,until:number,x:number,y:number,size:number,lines:string[],limit:number){
   if(n<from||n>=until)return
   const rise=ease(n,from,from+12), fade=ease(n,until-10,until)
   // Preserve the original English display titles outside the shared captions.
@@ -158,7 +158,6 @@ function title(n:number,from:number,until:number,x:number,y:number,size:number,l
   const group=tr(lines.join('/')).split('/')
   ctx.save()
   ctx.globalAlpha*=rise*(1-fade)
-  const limit=x===116?415:x===79?565:865
   const h=Math.min(...group.map(line=>fitted(line,size,limit,690)))
   lettering(h,690)
   ctx.textAlign=rtl?'right':'left'
@@ -404,7 +403,7 @@ function devices(n:number){
   else if(local<125)lastShot.handoff(local)
   else lastShot.tabletScene(local)
   ctx.restore()
-  title(n,438,502,79,476,132,['Any','device.'])
+  title(n,438,502,79,476,132,['Any','device.'],565)
 }
 // Keep the film crop on the actual filename and the new side.
 // Omit the diff metadata between header and hunk while the handset is outside the frame.
@@ -449,5 +448,5 @@ function navigation(n:number){
       ctx.restore()
     })
   }
-  title(n,386,470,96,462,147,['Even on','your phone.'])
+  title(n,386,470,96,462,147,['Even on','your phone.'],865)
 }

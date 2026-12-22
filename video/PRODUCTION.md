@@ -120,10 +120,18 @@ the **E** hint for `hero.pdf` and the sent line's width on both devices.
   sample site and PDF follow the theme. The English light layout uses
   a larger headline and body in the two proposals and the PDF label
   “Design brief”.
-- Arabic uses RTL application layout and title alignment. The bot names
-  and handoff arrow reverse. Keep the board geography, code, wordmark
-  and playback direction fixed. Check both edges of labels, the E badge
-  and the line shared by the phone and tablet.
+- Author one LTR board in [board.mjs](fixtures/board.mjs). For RTL,
+  [fixture.mjs](film-locales/fixture.mjs) requests a reflected copy at
+  each stage. Independent issues and lists swap columns across the
+  occupied grid. Each list join moves to its new right-hand neighbor.
+  The product fits boxes around their members and routes the original
+  connections. Issue IDs, row order, schedules and timing stay the same.
+- Capture the board groups **and** `exchange` after a layout change.
+  The latter includes the live board under the issue dialog. Check that
+  the highlighted card holds its position at frame 744. Arabic checks
+  flow right to left and the two review cards move left into Shipped.
+  Keep text, code, the wordmark and playback controls upright. The
+  opening title, camera offsets and handoff arrow follow reading direction.
 - The end card uses the visible bounds of the 500 × 500 product icon.
   If the artwork changes, measure the alpha bounds again before editing
   `signature()` in the timeline.

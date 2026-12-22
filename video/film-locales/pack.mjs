@@ -4,17 +4,20 @@ import {productRequire} from '../../tools/product.mjs'
 import { readFile, writeFile } from 'node:fs/promises'
 import { strict as assert } from 'node:assert'
 const sharp=productRequire('sharp')
-import {locales} from './strings.mjs'
+import {locales,rtl} from './strings.mjs'
 import {dark,root,theme} from './mode.mjs'
 // Keep the product's native grays on the dark board. Apply the same contrast
 // curve to the light board sheets and animated chips.
 const cardSurface=dark?'#1b1b1b':'#fff'
 const curve=Uint8Array.from({length:256},(_,v)=>dark?v:Math.round(v<170?v*.868:v<223?147.56+(v-170)*.941:255-(255-v)*1.8))
+// Keep the origin on the pixel grid even when a joined list has fractional edges.
+const origin=({lists:[{items}]})=>[Math.round(items.x+items.w/2),items.y]
 async function pack(lang){
+const reverse=rtl(lang)
 const path=s=>new URL(root+lang+'/'+s,import.meta.url)
 const sheets={},sprites={},sources={}
 let inputs,build,browser
-for (const folder of ['overview','west','north','center','releaseArea']){
+for (const folder of ['overview','west','north','center','releaseArea','follow']){
   const data=JSON.parse(await readFile(path(folder+'.json'),'utf8'))
   assert.equal(data.theme??'light',theme)
   assert.equal(data.lang,lang)
@@ -25,13 +28,15 @@ for (const folder of ['overview','west','north','center','releaseArea']){
 }
 const {board}=sources
 const {lanes,states}=inputs
-const origin=m=>[m.lists[0].items.x+138,m.lists[0].items.y]
 const [ox,oy]=origin(board)
 const norm=b=>({x:b.x-ox,y:b.y-oy,w:b.w,h:b.h})
 const lists=board.lists.slice(0,3).map(({items,tab,footer})=>({items:norm(items),tab:norm(tab),footer:norm(footer)}))
 const route=board.route.map(([x,y])=>[x-ox,y-oy])
 const end=board.cards[1072],start=board.cards[1071]
-assert.ok(Math.abs(route[0][0]-(start.x+start.w-ox))<1&&Math.abs(route.at(-1)[0]-(end.x-ox))<1)
+const exit=start.x+(reverse?0:start.w)-ox,entry=end.x+(reverse?end.w:0)-ox
+assert.ok(Math.abs(route[0][0]-exit)<1&&Math.abs(route.at(-1)[0]-entry)<1)
+assert.ok(reverse?exit>entry:exit<entry,'Wrong publication direction')
+for(let i=1;i<lists.length;i++)assert.equal(lists[i].items.x<lists[i-1].items.x,reverse,'Wrong list order')
 const map={}
 for(const [id,b] of Object.entries(board.cards)){
   if(b.list&&!lanes.slice(0,3).flat().includes(+id))continue
@@ -54,22 +59,44 @@ function patch(name,key,x,y,w,h,ratio=1){
   assert(left>=0&&top>=0&&left+width<=m.width*s&&top+height<=m.height*s,key+' outside '+name)
   ;(patches[name]??=[]).push({key,left,top,width,height,ratio})
 }
-patch('board','overview',60,130,7520,4170,.57)
-patch('tools0','west',110,300,1124,1620)
-patch('studio0','north',355,350,2730,1080)
-patch('core0','columns',215,274,942,942)
-patch('right0','release',965,425,1730,625,.55)
+// These windows follow the measured cards. Never reflect the captured pixels.
+function sheet(name,key,left,right,top,height,ratio=1){
+  const [x,y]=origin(sources[name])
+  patch(name,key,x+(reverse?-right:left),y+top,right-left,height,ratio)
+}
+const leading=b=>reverse?-b.x-b.w:b.x
+const trailing=b=>leading(b)+b.w
+sheet('board','overview',-4050,3470,-1840,4170,.57)
+sheet('tools0','west',leading(map[7120])-60,trailing(map[7122])+20,-530,1620)
+sheet('studio0','north',-1585,1145,-1180,1116)
+sheet('core0','columns',-170,Math.ceil(trailing(lists[2].items))+32,-62,942)
+sheet('right0','release',leading(map[1069])-24,2558,-110,650,.55)
 const changes={}
 for(const [id,b] of Object.entries(map)){
   const n=Number(id)
   const central=b.list
   const local=n>=1069&&n<1078
   const western=(n>=2149&&n<=2155)||n===7120||n===7122
-  const northern=b.y<-120&&b.x>-1500&&b.x<950
+  const northern=b.y<-120&&leading(b)>-1500&&leading(b)<950
   const captures=central?['core0','core1','core2','core3','core4']:western?['tools0','tools1','tools2','tools3']:northern?['studio0','studio1','studio2','studio3']:local?['right0','right1','right2']:['board','busy','done']
   const list=states[id]??[]
   const taskColor=captures.map(s=>sources[s].spinners.find(x=>x.n===n))
   if(!central&&!list.length&&taskColor.every(s=>!s))continue
+  // The last row can begin below the list's clip. Recover its intact text
+  // from a later native state, after cards move or schedules collapse.
+  if(central){
+    const lane=lanes.findIndex(ids=>ids.includes(n))
+    if(b.y+b.h>lists[lane].footer.y){
+      const name=['core3','monitored'].find(key=>{
+        const m=sources[key],row=m.cards[n],items=m.lists[lane].items
+        return Math.abs(row.x-items.x)<1&&row.y+row.h<=items.y+items.h
+      })
+      assert(name,'Missing full row '+id)
+      const row=sources[name].cards[n]
+      b.sourceTaskH=row.task.h
+      patch(name,'row-'+n,row.x,row.y,row.w,row.h)
+    }
+  }
   changes[id]=[]
   const steps=list.length?list.length:(!!taskColor[0]!==!!taskColor[1]?2:1)
   for(let i=0;i<steps;i++){
@@ -89,7 +116,7 @@ for(const [id,b] of Object.entries(map)){
 }
 for(const [i,j] of [[0,1],[0,2],[0,3],[1,2],[1,3]]){
   const b=sources['core'+j].lists[i].footer
-  patch('core'+j,'footer-'+i+'-'+j,(lang==='ar'?b.x+6:b.x+b.w-93),b.y+3,87,37)
+  patch('core'+j,'footer-'+i+'-'+j,(reverse?b.x+6:b.x+b.w-93),b.y+3,87,37)
 }
 // A gentle print curve keeps the light board legible at the final 35% scale.
 // Apply once to all board layers, including every chip, so no seam changes tint.
@@ -150,7 +177,7 @@ for(const layer of [fan,follow]){
 assert.equal(v.build,fan.build)
 assert.equal(v.build,follow.build)
 const {open,queued}=fan.frames
-const ox=open.lists[0].items.x+138,oy=open.lists[0].items.y,d=open.scale
+const [ox,oy]=origin(open),d=open.scale
 const nw=v.sheets.west
 async function grade(crop) {
  const {data,info}=await crop.removeAlpha().raw().toBuffer({resolveWithObject:true})

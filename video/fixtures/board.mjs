@@ -98,7 +98,20 @@ for(const [name,box,group] of [...zones,['',null,free]])for(const [n,x,y] of gro
 const ids=new Set([...placed.keys(),...lanes.flat()])
 const pulses=[7116,7119,1107,1086,1094,1100,1103,1116,1081,1022,1026,1027,1017,1018,1037,7130,7127,1090,1109,1110,1047,7132,1084]
 export const states=Object.fromEntries([...ids].map(n=>[n,roles[n]?.slice(3)??(pulses.includes(n)?n%2?['In progress','Ready']:['Ready','In progress']:[])]))
-export function frameData(step=0){
+// Reflect occupied grid cells, leaving IDs, edges and list contents in story order.
+// Caffold fits boxes to their members. A join belongs to the right-hand list,
+// so each original right neighbor passes its join to the reflected list.
+function mirrorColumns({issues,lists}){
+ const cells=[...issues.filter(i=>i.column!=null),...lists]
+ const columns=cells.map(i=>i.column)
+ const sum=Math.min(...columns)+Math.max(...columns)
+ const joins=lists.filter(i=>i.joinLeft)
+ for(const list of lists){
+   list.joinLeft=joins.some(right=>right.row===list.row&&right.rowSpan===list.rowSpan&&right.column===list.column+1)
+ }
+ for(const cell of cells)cell.column=sum-cell.column
+}
+export function frameData(step=0,rtl=false){
  const g=structuredClone(source)
  const label=(name,color='blue')=>{
    if(!g.labels.some(l=>l.name===name))g.labels.push({...g.labels[0],name,color,labelId:id(600+g.labels.length),position:g.labels.length})
@@ -110,7 +123,7 @@ export function frameData(step=0){
  g.boxes=zones.map(([name,j])=>({...g.boxes[j],name}))
  g.lists=[...g.lists.slice(0,4),...g.lists.slice(5,7)]
  for(const [j,x,y,len] of [[3,9,1,3],[4,7,10,2],[5,8,10,2]])Object.assign(g.lists[j],{column:x,row:y,rowSpan:len,joinLeft:j===5})
- g.edges=chains.flatMap(arr=>arr.slice(1).map((to,j)=>({sourceIssueId:issueId(arr[j]),targetIssueId:issueId(to),labelId:null})))
+ g.edges=chains.flatMap(arr=>arr.slice(1).map((to,j)=>({sourceNodeId:issueId(arr[j]),targetNodeId:issueId(to)})))
  const order=structuredClone(lanes)
  if(step>=2)order[1].unshift(...order[0].splice(1,1))
  if(step>=3)order[1].unshift(order[0].shift())
@@ -143,7 +156,8 @@ export function frameData(step=0){
    t.unseen=false
  }
  const independent=new Set(g.issues.filter(i=>!i.listId).map(i=>i.issueId))
- for(const e of g.edges)assert(independent.has(e.sourceIssueId)&&independent.has(e.targetIssueId))
+ for(const e of g.edges)assert(independent.has(e.sourceNodeId)&&independent.has(e.targetNodeId))
+ if(rtl)mirrorColumns(g)
  g.tasks=g.tasks.filter(t=>g.issues.some(i=>i.taskId===t.taskId))
  const shown=schedules.filter(s=>[1047,7116,7117,7132,7129,1091,1112,1063,1064,1065,1066,1067,1068].includes(+s.issueId.slice(-4))&&ids.has(+s.issueId.slice(-4))&&!(step>=2&&s.name==='Launch check'))
  shown.push({...schedules.find(s=>s.issueId===id(7120)),name:'Every Monday',prompt:'Check all six CLIs and the approval model.'})

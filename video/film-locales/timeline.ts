@@ -12,7 +12,7 @@ function travel(f:number){
  board.drawFrame(f)
  const [x,y,z]=board.camera(f)
  if(f<360){
-   title(f,8,75,116,307,106,['On','schedule.'])
+   title(f,8,75,rtl?1920-116-415:116,307,106,['On','schedule.'],415)
    const a=board.map[7120].ink
    layer(pulse(f,64,124),()=>{
      ctx.strokeStyle=gold;ctx.lineWidth=2.25
@@ -22,7 +22,7 @@ function travel(f:number){
  }else if(f<744){
    caption(f,618,695,'Work in parallel.',924,87)
    const card=board.map[1044]
-   ring(960+z*(card.x+147-x),540+z*(card.y+35-y),motion(f,728,744))
+   ring(960+z*(card.x+(rtl?card.w-147:147)-x),540+z*(card.y+35-y),motion(f,728,744))
  }else if(f>=2022&&f<2070){
    const q=board.map[1057].ink
    layer(pulse(f,2022,2070),()=>{

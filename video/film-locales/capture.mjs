@@ -10,13 +10,13 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import {lang,dict,tr,frameData,lanes,states} from './fixture.mjs'
-import {botNames} from './strings.mjs'
+import {botNames,rtl} from './strings.mjs'
 import {theme,dark,root} from './mode.mjs'
 import { product as release, commit, checkProduct, checkBuild } from '../../tools/product.mjs'
 import { embeddedFont, locales as regional } from '../../fonts/prepare.mjs'
 import { captureFonts } from '../../fonts/capture.mjs'
 checkProduct()
-const dirText=lang==='ar'?'rtl':'ltr'
+const dirText=rtl(lang)?'rtl':'ltr'
 const englishLight=lang==='en'&&!dark
 const viewport={width:1280,height:720}
 const here = resolve(import.meta.dirname, '..')
@@ -451,7 +451,7 @@ async function boardPage(browser,url,width=viewport.width,height=viewport.height
       const b=await card(n).boundingBox()
       const dx=b.x+b.width/2-x,dy=b.y+b.height/2-y
       if(Math.abs(dx)+Math.abs(dy)<1)break
-      await page.mouse.move(lang==='ar'?150:1130,390)
+      await page.mouse.move(rtl(lang)?150:1130,390)
       await page.mouse.wheel(dx,dy)
       await page.waitForTimeout(320)
     }
@@ -752,7 +752,7 @@ async function reviewPage(browser,baseURL,art){
 }
 async function keyboard(browser,baseURL,art){
   const {page,review,file,symbol}=await reviewPage(browser,baseURL,art)
-  await page.mouse.move(lang==='ar'?1170:110,250)
+  await page.mouse.move(rtl(lang)?1170:110,250)
   await page.mouse.wheel(0,-900)
   await page.waitForTimeout(200)
   await page.mouse.move(0,0)
@@ -876,6 +876,8 @@ function special(step){
 }
 async function board(browser,url,width,height,scale,ax,ay,fanOnly=false){
   const fanData=fanOnly?special:frameData
+  // Anchor the same logical review column on the opposite side of the viewport.
+  if(rtl(lang))ax=width-ax
   const {page,json}=await openPage(browser,url,{width,height},false,scale)
   await json('**/api/bots/*/closed-issues*',{issues:[],nextCursor:null})
   const initial=detail(pm,[])
@@ -908,9 +910,9 @@ async function board(browser,url,width,height,scale,ax,ay,fanOnly=false){
   const shot=async(name,step)=>{
     if(step)await change(step)
     const base=fanData(step).graph
-    const independent=new Set(base.issues.filter(i=>!i.listId).map(i=>i.issueId))
-    const wire=base.edges.filter(e=>independent.has(e.sourceIssueId)&&independent.has(e.targetIssueId)).findIndex(e=>e.sourceIssueId===id(1071)&&e.targetIssueId===id(1072))
+    const wire=base.edges.findIndex(e=>e.sourceNodeId===id(1071)&&e.targetNodeId===id(1072))
     assert.ok(wire>=0)
+    await expect(graph.locator('path.wire')).toHaveCount(base.edges.length)
     const meta=await graph.evaluate((host,idx)=>{
       const root=host.shadowRoot
       const box=e=>{

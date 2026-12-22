@@ -1,5 +1,5 @@
 import {frameData as raw,lanes,states} from '../fixtures/board.mjs'
-import {dictionary} from './strings.mjs'
+import {dictionary,rtl} from './strings.mjs'
 export {lanes,states}
 export const lang=process.env.FILM_LANG
 export const dict=dictionary(lang)
@@ -21,7 +21,7 @@ export function tr(s){
 export function frameData(step){
   // Use the board titles directly in English for either theme.
   if(lang==='en')return raw(step)
-  const {graph:g,schedules}=raw(step)
+  const {graph:g,schedules}=raw(step,rtl(lang))
   for(const set of [g.boxes,g.lists,g.labels,schedules]) for(const row of set)row.name=tr(row.name)
   for(const row of [...g.tasks,...g.issues])row.title=tr(row.title)
   return {graph:g,schedules}
