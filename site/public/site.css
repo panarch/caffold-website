@@ -121,7 +121,7 @@ h1,h2,h3 {
   scroll-margin-block-start: calc(var(--bar) + 25px);
 }
 
-h1 {
+h1,.releases .past-version {
   font-size: clamp(32px,4vw,46px);
   font-weight: 690;
   letter-spacing: -.052em;
@@ -625,6 +625,15 @@ article {
 article.reading {
   max-width: 714px;
 }
+
+.releases article + article { border-top: 1px solid var(--border-subtle) }
+.releases .past-version { margin: 0 }
+.releases .pending { color: var(--muted); font-size: 14px }
+.releases blockquote { margin: 16px 0 }
+.releases .notice p { margin: 0 }
+.releases strong { color: var(--text) }
+.releases code { display: inline; overflow-wrap: anywhere; color: var(--text) }
+.chapters .subsections + .version { margin-top: 16px }
 
 /* The manual positions its own deep links after fonts load. A second,
    browser-initiated scroll can select the preceding heading on WebKit. */

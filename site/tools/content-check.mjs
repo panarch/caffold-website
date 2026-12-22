@@ -19,6 +19,7 @@ import {waitForFonts} from "./offline-fonts.mjs";
 import {checkPages} from "./page-check.mjs";
 
 const root = "assets/"+manifest.assetId+"/";
+const lumen = root+"releases/v0.37.0/lumen-demo-workflow/";
 
 async function checkOutput(){
   const files = fileHashes("dist");
@@ -26,6 +27,9 @@ async function checkOutput(){
   assert.equal(names.length,Object.keys(manifest.files).length,"Unexpected file count in dist");
   for(const name of names) assert.equal(files[name],manifest.files[name],name+" changed since build");
   const assets = names.filter(name=>name.startsWith(root));
+  const boards = languages.flatMap(lang=>["light","dark"].map(theme=>lumen+lang+"-"+theme+".webp"));
+  assert.deepEqual(assets.filter(name=>name.startsWith(lumen)).sort(),boards.sort());
+  assert.equal(new Set(boards.map(name=>files[name])).size,boards.length,"Repeated Lumen screenshot");
   assert.equal(assetId(Object.fromEntries(assets.map(name=>[name.slice(root.length),files[name]]))),manifest.assetId);
   assert.deepEqual(names.filter(name=>/\.(?:m?js|css)$/.test(name)),[root+"site.css",root+"site.js"]);
   await checkPages(files, root);
@@ -59,7 +63,7 @@ async function checkMessages(){
   assert.equal(languages.length,12);
   const used=new Map();
   const sources=[];
-  for(const dir of ["src","tools"]){
+  for(const dir of ["src","src/releases","tools"]){
     for(const name of await readdir(dir)){
       const file=dir+"/"+name;
       if(name.endsWith(".locale.ts")) used.set(file,new Set());
@@ -93,6 +97,7 @@ async function checkMessages(){
     visit(tree);
   }
   const slots=text=>text.match(/\{\w+\}/g)?.sort()??[];
+  const literals=text=>text.match(/`[^`]+`/g)?.sort()??[];
   // These short UI terms also occur unchanged in other languages.
   const sharedTerms=new Set(["board","website","review","design","mobile","status","area"]);
   let count=0;
@@ -108,6 +113,10 @@ async function checkMessages(){
         const where=label+" "+lang;
         assert(value.trim() && !/@\d+|undefined/.test(value),where);
         assert.deepEqual(slots(value),slots(message.en),where+" placeholders");
+        if(file.startsWith("src/releases/")){
+          assert.deepEqual(literals(value),literals(message.en),where+" code spans");
+          assert.equal(value.split("**").length,message.en.split("**").length,where+" emphasis");
+        }
         if(lang!=="en" && checkEnglish) assert.notEqual(value,message.en,where+" untranslated text");
       }
       count++;
@@ -323,6 +332,12 @@ export async function walkthroughs(browser,base,save) {
       }
       if(lang==="ko")await snap("pager-"+device);
       await p.goto(root+"changelog/#board");await p.waitForSelector("h1");
+      const release=p.locator("article[aria-labelledby=v0-37-0]");
+      assert.deepEqual(await release.locator("ul").evaluateAll(lists=>lists.map(list=>list.children.length)),[2,3,5,11,2],lang);
+      assert.equal(await release.locator("blockquote").count(),4,lang);
+      const workflow=release.locator("figure img");
+      assert((await workflow.getAttribute("alt"))?.trim(),lang);
+      assert.equal(await workflow.getAttribute("src"),"/"+lumen+lang+"-light.webp",lang);
       if(width<950)await p.click(".section-button");
       const indent=await p.evaluate(()=>{
         const bounds=s=>document.querySelector(s).getBoundingClientRect();

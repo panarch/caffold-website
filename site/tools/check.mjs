@@ -186,7 +186,8 @@ async function verify(browser, phone) {
   assert.equal(await el("html").getAttribute("data-theme"),"light");
   await click(".release");
   await route("/en/changelog/");
-  assert.equal(await el("article .inline").getAttribute("href"),"https://github.com/panarch/caffold/releases/tag/v0.36.0");
+  assert.equal(await el("article h1").textContent(),"Caffold v0.37.0");
+  assert.equal(await el("article[aria-labelledby=v0-36-0] .inline").getAttribute("href"),"https://github.com/panarch/caffold/releases/tag/v0.36.0");
   assert.equal(new Set(films).size,2);
   await click(".brand");
   await click(".intro .secondary");

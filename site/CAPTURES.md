@@ -8,6 +8,16 @@ comes in 12 languages and two themes, for a total of 2,448 WebP files.
 The same run captures 12 localized PNGs for link previews.
 The film has its own [production process](../video/PRODUCTION.md).
 
+## Release snapshots
+
+Starting with the v0.37.0 Lumen board, the release notes author keeps the
+English scene and capture source locally. Use that scene with the pinned
+product and site fonts. Match the names in each translated example and
+check the flow in both themes. Keep the reviewed WebPs in Git under
+`public/assets/releases/<version>/<scene>/<locale>-<theme>.webp`.
+Regular captures leave these files alone. The build copies them as-is,
+so older releases keep the screens they shipped with.
+
 ## First capture
 
 Complete [local setup](README.md#local-setup) through the dependency

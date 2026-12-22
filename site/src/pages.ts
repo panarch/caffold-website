@@ -1,3 +1,4 @@
+import { copy as notes } from "./releases/v0.37.0.locale.js";
 import { languages, type content, type Locale } from "./content.js";
 import type { manual } from "./docs.js";
 import { shareFile } from "./locales.js";
@@ -33,7 +34,7 @@ export function pageList({ nav, cases, features, t }: Copy, docs: Docs) {
       case "features": return topics(features.map(f => f.name));
       case "use-cases": return topics(cases.map(c => c.title));
       case "docs": return topics(docs.map(d => d.title));
-      case "changelog": return t(copy.releaseSummary);
+      case "changelog": return t(notes.summary);
       default: return home;
     }
   }

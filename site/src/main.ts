@@ -1,3 +1,4 @@
+import { copy as notes, latest } from "./releases/v0.37.0.locale.js";
 import { copy as localeCopy } from "./main.locale.js";
 import {context, entry, featureShots, instructions, outcome, sequences} from "./paths.js";
 import {scenes, sceneNotes} from "./scenes.js";
@@ -37,6 +38,17 @@ const system = matchMedia("(prefers-color-scheme: dark)");
 const repo = "https://github.com/panarch/caffold";
 const icon = (name: string) => html`<svg aria-hidden="true" class="icon ${name}"><use href="#icon-${name}"></use></svg>`;
 
+// The release manuscript uses bold text for UI labels and code for MCP field names.
+function inlineNotes(text: string) {
+  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map(part =>
+    part.startsWith("**") ? html`<strong>${part.slice(2,-2)}</strong>` :
+    part.startsWith("`") ? html`<code dir="ltr">${part.slice(1,-1)}</code>` : part);
+}
+
+function noteList(...items: string[]) {
+  return html`<ul>${items.map(item=>html`<li>${inlineNotes(item)}</li>`)}</ul>`;
+}
+
 function preference(key: string) {
   try { return localStorage.getItem("site-" + key); } catch { return null; }
 }
@@ -55,7 +67,7 @@ class CaffoldSite extends LitElement {
   private theme = themes.find(item => item === preference("theme")) ?? "system";
   private hints = preference("hints") !== "off";
   private filter = "";
-  private preview?: {id:string; compact:boolean; description:string};
+  private preview?: {source:()=>string; description:string};
   private zoomed = false;
   private movieExpanded = false;
   private movieFailed = false;
@@ -430,7 +442,7 @@ class CaffoldSite extends LitElement {
     return html`<div class="shell home">
       <div class="home-hero">
         <section class="intro">
-          <a data-hint class="release" href=${this.url("changelog")}><bdi>v0.36.0</bdi>
+          <a data-hint class="release" href=${this.url("changelog")}><bdi>${latest.version}</bdi>
             ${t(localeCopy.releaseBadge)} ${icon("chevron-right")}</a>
           <h1>${t(localeCopy.heroDelegate)} <span>${t(localeCopy.heroDecide)}</span></h1>
           <p><span class="host-intro">${t(localeCopy.heroHost)}</span>
@@ -551,25 +563,29 @@ class CaffoldSite extends LitElement {
   }
 
   private scene(id:string, responsive=true) {
-    const {t}=this.copy;
     const note=sceneNotes(this.locale)[id];
     const full=this.shot(id);
     const useSmall=responsive && this.compact.matches && sizes[full+"-compact"];
     const shot=useSmall?full+"-compact":full;
     const [width,height]=sizes[shot];
-    const src=this.asset(shot);
     const description=scenes(this.locale)[id];
+    return this.illustration(id, description, width, height,
+      () => this.asset(this.shot(id)+(useSmall?"-compact":"")), note);
+  }
+
+  private illustration(id:string, description:string, width:number, height:number, source:()=>string, note?:string) {
+    const {t}=this.copy;
     return html`<figure class="scene" data-scene=${id}>
       <button class="scene-open" data-hint aria-haspopup="dialog" aria-controls="preview"
         aria-label=${t(localeCopy.viewLarger)+" · "+description}
         @click=${(event:Event)=>{
-          this.preview={id,compact:!!useSmall,description};
+          this.preview={source,description};
           this.zoomed=false;
           this.requestUpdate();
           this.open("preview",event);
         }}>
         ${id.startsWith("phone-")?this.phoneStatus():nothing}
-        <img loading="lazy" width=${width} height=${height} style=${"aspect-ratio:"+width+"/"+height} alt=${description} src=${src}>
+        <img loading="lazy" width=${width} height=${height} style=${"aspect-ratio:"+width+"/"+height} alt=${description} src=${source()}>
       </button>
       ${note?html`<figcaption>${note}</figcaption>`:nothing}
     </figure>`;
@@ -613,7 +629,7 @@ class CaffoldSite extends LitElement {
         ${this.closeButton()}
       </div>
       <div class="preview-stage" data-scroll=${name} tabindex="0">
-        ${current?html`<img src=${this.asset(this.shot(current.id)+(current.compact?"-compact":""))}
+        ${current?html`<img src=${current.source()}
           alt=${current.description} @click=${this.toggleZoom}>`:nothing}
       </div>
     </dialog>`;
@@ -693,7 +709,7 @@ class CaffoldSite extends LitElement {
     </aside>`;
   }
 
-  private sectionLinks(page: "get-started" | "changelog" | "home") {
+  private sectionLinks(page: "get-started" | "home") {
     const {nav,t} = this.copy;
     const items = page === "get-started" ? [
       ["install", t(localeCopy.installation)],
@@ -701,10 +717,6 @@ class CaffoldSite extends LitElement {
       ["first-task", t(localeCopy.firstRequest)],
       ["evidence", t(localeCopy.verifySource)],
       ["optional", t(localeCopy.exercise)],
-    ] : page === "changelog" ? [
-      ["v0-36-0","v0.36.0"],
-      ["board",t(localeCopy.listsAndBoxes)],
-      ["across-boards",t(localeCopy.otherBoards)],
     ] : [
       ["workspace",this.copy.featureNames.workspace],["anywhere",this.copy.featureNames.anywhere],["agents",this.copy.featureNames.agents],
       ["next",t(localeCopy.nextSteps)],
@@ -712,10 +724,7 @@ class CaffoldSite extends LitElement {
     const active = items.find(([id])=>id === this.section) ?? items[0];
     const home = page === "home";
     const title = home ? t(localeCopy.explore) : nav[page];
-    const links = page==="changelog" ? html`<nav class="chapters" aria-label=${title}>
-      <a data-hint class="version" href=${this.url(page)+"#"+items[0][0]} aria-current=${active===items[0]?"location":"false"}>v0.36.0</a>
-      <div class="subsections" role="group" aria-label="v0.36.0">${items.slice(1).map(([id,label])=>html`<a data-hint href=${this.url(page)+"#"+id} aria-current=${active[0]===id?"location":"false"}>${label}</a>`)}</div>
-    </nav>` : html`<nav class=${home ? "home-index" : "chapters"} aria-label=${title}>
+    const links = html`<nav class=${home ? "home-index" : "chapters"} aria-label=${title}>
       ${items.map(([id,label],index)=>html`<a data-hint href=${this.url(this.path)+"#"+id}
         aria-current=${id === active[0] ? "location" : "false"}>
         ${page === "get-started" ? html`<bdi>0${index+1}</bdi>` : nothing}${label}</a>`)}
@@ -938,20 +947,77 @@ class CaffoldSite extends LitElement {
 
   private release() {
     const {t, nav} = this.copy;
-    return html`<div class="shell layout guide">${this.sectionLinks("changelog")}<article class="reading">
-      <p class="eyebrow">${nav.changelog}　<bdi>2026.12.18</bdi></p>
-      <h1 data-section id="v0-36-0" tabindex="-1">v0.36.0</h1>
-      <p class="lead">${t(localeCopy.releaseSummary)}</p>
-      <a data-hint class="inline" href=${repo+"/releases/tag/v0.36.0"}>${t(localeCopy.releaseLink)} ${icon("arrow-up-right")}</a>
-      <p class="notice">${t(localeCopy.backupWarning)}</p>
-      ${this.docLink("updates")}
-      ${this.heading("board",t(localeCopy.relationships))}
-      ${this.scene("board-review")}
-      <p>${t(localeCopy.labelSections)}</p>
-      ${this.heading("across-boards",t(localeCopy.acrossBoards))}
-      <p>${t(localeCopy.crossBoardGuide)}</p>
-      <div class="next">${this.anchor("features",this.copy.featureNames.workspace,"inline","#workspace")}${this.docLink("board")}</div>
-    </article></div>`;
+    const releases = [
+      {
+        ...latest, title:t(notes.title), summary:t(notes.summary),
+        notice: html`<blockquote class="notice"><p>${inlineNotes(t(notes.labels))}</p></blockquote>
+          <blockquote class="notice"><p>${inlineNotes(t(notes.backup))}</p></blockquote>`,
+        sections: [
+          {id:"media-preview", label:t(notes.preview), body:html`
+            <p>${inlineNotes(t(notes.playback))}</p>
+            ${noteList(t(notes.audio), t(notes.video))}
+            <p>${inlineNotes(t(notes.download))}</p>`},
+          {id:"board-stages", label:t(notes.stages), body:html`
+            ${noteList(t(notes.nesting), t(notes.arrows), t(notes.spacing))}
+            <p>${t(notes.demo)}</p>
+            <blockquote>${this.snippet(t(notes.boardPrompt))}</blockquote>
+            ${this.illustration("lumen-demo-workflow",t(notes.boardAlt),1864,1104,
+              () => `${assetRoot}releases/${latest.version}/lumen-demo-workflow/${this.locale}-${this.palette}.webp`)}
+            <p>${inlineNotes(t(notes.checks))}</p>
+            <p>${inlineNotes(t(notes.incoming))}</p>`},
+          {id:"new-bot", label:t(notes.bots), body:html`
+            <p>${t(notes.assignment)}</p>
+            <blockquote>${this.snippet(t(notes.botPrompt))}</blockquote>
+            <p>${t(notes.firstMessage)}</p>`},
+          {id:"improvements", label:t(notes.improvements), body:html`
+            ${noteList(t(notes.chromium), t(notes.update), t(notes.claude), t(notes.schedule), t(notes.external))}
+            <h3>${t(notes.fixes)}</h3>
+            ${noteList(t(notes.reopen), t(notes.earlier), t(notes.status), t(notes.avoid), t(notes.minimap),
+              t(notes.escape), t(notes.hints), t(notes.fileHeaders), t(notes.prFiles), t(notes.notifications), t(notes.translations))}`},
+          {id:"mcp", label:t(notes.compatibility), body:html`
+            <p>${t(notes.mcpIntro)}</p>
+            ${noteList(t(notes.connections), t(notes.scheduledPrompts))}`},
+        ],
+      },
+      {
+        version:"v0.36.0", date:"2026.12.18", title:"v0.36.0", summary:t(localeCopy.releaseSummary),
+        notice: html`<p class="notice">${t(localeCopy.backupWarning)}</p>${this.docLink("updates")}`,
+        sections: [
+          {id:"board", label:t(localeCopy.listsAndBoxes), title:t(localeCopy.relationships), body:html`
+            ${this.scene("board-review")}<p>${t(localeCopy.labelSections)}</p>`},
+          {id:"across-boards", label:t(localeCopy.otherBoards), title:t(localeCopy.acrossBoards), body:html`
+            <p>${t(localeCopy.crossBoardGuide)}</p>
+            <div class="next">${this.anchor("features",this.copy.featureNames.workspace,"inline","#workspace")}${this.docLink("board")}</div>`},
+        ],
+      },
+    ].map(release => ({...release, id:release.version.replaceAll(".", "-")}));
+    const items = releases.flatMap(r => [{id:r.id, label:r.version}, ...r.sections]);
+    const active = items.find(item => item.id === this.section) ?? items[0];
+    const link = (id:string, label:string, style = "") => html`<a data-hint class=${style}
+      href=${this.url("changelog")+"#"+id} aria-current=${active.id===id?"location":"false"}>${label}</a>`;
+    const links = html`<nav class="chapters" aria-label=${nav.changelog}>
+      ${releases.map(r => html`${link(r.id,r.version,"version")}
+        <div class="subsections" role="group" aria-label=${r.version}>
+          ${r.sections.map(s=>link(s.id,s.label))}
+        </div>`)}
+    </nav>`;
+    return html`<div class="shell layout guide">${this.sidebar(nav.changelog,active.label,links)}
+      <div class="releases">${releases.map(r => html`<article class="reading" aria-labelledby=${r.id}>
+        <p class="eyebrow">${nav.changelog}　${r.date ? html`<bdi>${r.date}</bdi>` : t(notes.pending)}</p>
+        ${r===releases[0] ? html`<h1 data-section id=${r.id} tabindex="-1">${r.title}</h1>`
+          : html`<h2 class="past-version" data-section id=${r.id} tabindex="-1">${r.title}</h2>`}
+        <p class="lead">${r.summary}</p>
+        ${r.date ? html`<a data-hint class="inline" href=${repo+"/releases/tag/"+r.version}>${t(localeCopy.releaseLink)} ${icon("arrow-up-right")}</a>`
+          : html`<p class="pending">${t(notes.pendingLink)}</p>`}
+        ${r.notice}
+        ${r.sections.map(s => {
+          const title = "title" in s ? s.title : s.label;
+          return html`${r===releases[0] ? this.heading(s.id,title) : html`
+            <h3 data-section tabindex="-1" id=${s.id}><a data-hint href=${this.url(this.path)+"#"+s.id}>${title}</a></h3>`}
+            ${s.body}`;
+        })}
+      </article>`)}</div>
+    </div>`;
   }
 
   protected render() {
