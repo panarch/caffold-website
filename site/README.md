@@ -43,13 +43,24 @@ or try `/en/docs/board/#create` to test a deep link. Run `npm run build`
 again after edits, then refresh. To choose a free port yourself, use
 `npm run serve -- 57958`.
 
-[TypeScript](tsconfig.json) emits modules into `dist/app/`.
-[The preparation script](tools/prepare.mjs) copies static files, Lit modules,
-Geist Sans, Geist Mono and licenses, then adds the regional font URLs,
-Lucide symbols and capture dimensions to
-[the HTML shell](public/index.html). The import map resolves browser modules
-locally. The build copies files into `dist/` without clearing old output.
-After removing or renaming assets, check for stale copies.
+### Build output
+
+[TypeScript](tsconfig.json) checks the source and emits modules into
+`.build/app/` for the capture and verification tools. The
+[build script](tools/prepare.mjs) uses esbuild to bundle the application,
+Lit and all 12 translations into one external `site.js`. It combines the
+site styles, regional font rules and keyboard hints in that order into
+one external `site.css`.
+
+Each successful build replaces `dist/` with a fresh output.
+
+- `index.html` keeps the early theme selection, Lucide symbols, regional
+  font URLs and capture dimensions. Localized routes share this shell.
+- `assets/<id>/` contains the JS, CSS, Caffold mark, Geist fonts and
+  screenshots. The [asset ID](tools/output.mjs) is the SHA-256 of the
+  sorted relative paths and their content hashes. Lazy images resolve
+  against the running module and local fonts against the stylesheet.
+- `licenses/` holds the third-party notices.
 
 Serve **only `dist/`**. A static host must return the shell for localized
 page paths and serve assets as files. The [local server](tools/serve.mjs)
@@ -127,7 +138,7 @@ The browser checks use Playwright. If the binaries are missing, run
 
 | Command | Coverage |
 | --- | --- |
-| `node tools/content-check.mjs` | Checks the current build against capture records, translations, examples and guide content. No browser is needed. |
+| `node tools/content-check.mjs` | Checks file hashes, bundle imports, local asset references, captures, translations and guides. No browser is needed. |
 | `npm run check` | Rebuilds, checks locale modules and capture hashes, then runs Chromium and WebKit against a temporary loopback server. Tests links, mobile layouts, keyboard controls, image viewing and selection of all 24 film URLs. CDN requests are intercepted. |
 | `npm run check:video` | Rebuilds and streams from the actual CDN. Covers Korean light in Chromium and Traditional Chinese dark in mobile WebKit, including seeking, fullscreen and focus return. |
 | `node tools/language-check.mjs` | Uses the current build to check language switching, saved choices, fragments and narrow layouts. |
@@ -165,8 +176,14 @@ are skipped. A newer run on the same ref cancels the previous run.
 The intermediate artifacts expire after one day. Website checks can run
 with `readyFor` set to `null`. For a product release, fix the website commit
 and check [release readiness](../README.md#product-revision-and-release-readiness)
-first. Run these steps at that commit and keep the verified `site/dist/`
-for the release's separate deployment step.
+first. For the separate deployment step, keep the verified `site/dist/` and
+its companion `site/.build/assets.json` together. The manifest records
+`assetId` and the SHA-256 of every file by path relative to `dist/`.
+
+The product release process can serve the checked files at their generated
+paths without rewriting HTML or rebuilding JavaScript. When switching the
+shell, retain previous asset directories so open tabs can fetch images and
+fonts from their original build. The local preview serves one build at a time.
 
 ## Credits and licenses
 

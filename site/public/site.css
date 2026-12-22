@@ -1,13 +1,13 @@
 @font-face {
   font-family: Geist;
-  src: url(/assets/GeistSans-Variable.woff2);
+  src: url(./GeistSans-Variable.woff2);
   font-weight: 100 900;
   font-display: swap;
 }
 
 @font-face {
   font-family: GeistMono;
-  src: url(/assets/GeistMono-Regular.woff2);
+  src: url(./GeistMono-Regular.woff2);
   font-display: swap;
 }
 

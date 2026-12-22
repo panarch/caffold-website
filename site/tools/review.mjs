@@ -1,9 +1,9 @@
 import {mkdir, writeFile} from "node:fs/promises";
 import {frames} from "./manifest.mjs";
 import {required} from "./content-check.mjs";
-import {displayLanguages} from "../dist/app/locales.js";
-import {languages} from "../dist/app/content.js";
-import {scenes, sceneNotes} from "../dist/app/scenes.js";
+import {displayLanguages} from "../.build/app/locales.js";
+import {languages} from "../.build/app/content.js";
+import {scenes, sceneNotes} from "../.build/app/scenes.js";
 
 // Local contact sheet. It is not part of dist or the SPA.
 const escapeHtml=s=>s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");

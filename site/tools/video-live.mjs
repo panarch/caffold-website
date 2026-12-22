@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import {once} from "node:events";
 import {chromium, webkit} from "playwright";
-import {film} from "../dist/app/media.js";
+import {film} from "../.build/app/media.js";
 import {preview} from "./serve.mjs";
 import {checkFullscreen} from "./movie-check.mjs";
 

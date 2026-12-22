@@ -2,6 +2,7 @@ node_modules/
 .npm-cache/
 .browsers/
 dist/
+/.build/
 review/
 /REVIEW.md
 /public/assets/scenes/

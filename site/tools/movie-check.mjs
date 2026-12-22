@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import {languages} from "../dist/app/content.js";
-import {film} from "../dist/app/media.js";
+import {languages} from "../.build/app/content.js";
+import {film} from "../.build/app/media.js";
 
 // The whole poster is clickable, even when its bottom is below the fold.
 async function checkPoster(page, lang) {

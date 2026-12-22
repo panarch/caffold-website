@@ -3,7 +3,7 @@ import { once } from "node:events";
 import { availableParallelism } from "node:os";
 import { createInterface } from "node:readline";
 import { parseArgs } from "node:util";
-import { languages } from "../dist/app/content.js";
+import { languages } from "../.build/app/content.js";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,

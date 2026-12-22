@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { chromium, webkit } from "playwright";
-import { languages } from "../dist/app/content.js";
-import { displayLanguages } from "../dist/app/locales.js";
+import { languages } from "../.build/app/content.js";
+import { displayLanguages } from "../.build/app/locales.js";
 import { preview } from "./serve.mjs";
 import { offlineFonts } from "./offline-fonts.mjs";
 const server = preview(0, await offlineFonts());

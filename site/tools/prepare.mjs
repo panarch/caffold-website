@@ -1,32 +1,49 @@
 import fonts from "../../fonts/fonts.lock.json" with {type:"json"};
 import {fontBytes, locales, url} from "../../fonts/prepare.mjs";
-import { cp, readFile, writeFile } from "node:fs/promises";
+import { cp, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
+import { build } from "esbuild";
+import { frames } from "./manifest.mjs";
+import { assetId, fileHashes } from "./output.mjs";
 
-await cp("public", "dist", { recursive: true });
+// Assemble a fresh output before replacing the local preview.
+if (process.cwd() !== dirname(import.meta.dirname)) throw Error("Run the build from site/");
+const stage = ".build/dist";
+const assets = stage + "/assets/pending";
+await rm(stage, { recursive:true, force:true });
+await cp("public/assets", assets, { recursive:true });
+await cp("public/licenses", stage + "/licenses", { recursive:true });
+
+const bundle = await build({
+  entryPoints: [".build/app/main.js"],
+  outfile: assets + "/site.js",
+  bundle: true,
+  platform: "browser",
+  format: "esm",
+  target: "es2022",
+  charset: "utf8",
+  minify: true,
+  metafile: true,
+});
+const outputs = Object.values(bundle.metafile.outputs);
+if (outputs.length !== 1 || outputs[0].imports.length) {
+  throw Error("Expected one self-contained site module");
+}
+
 for (const key of ["geist","mono"]) {
   const file = fonts[key].source.split("/").pop();
-  await writeFile("dist/assets/"+file, await fontBytes(key));
+  await writeFile(assets+"/"+file, await fontBytes(key));
 }
 for (const {license} of Object.values(fonts)) {
-  await cp("../fonts/licenses/"+license,"dist/licenses/"+license);
+  await cp("../fonts/licenses/"+license,stage+"/licenses/"+license);
 }
 const sheets = Object.fromEntries(locales.map(code=>[code,url(fonts[code],"web")]));
 const fontConfig = `<script type="application/json" id="font-sheets">${JSON.stringify(sheets)}</script>`;
 const rules = locales.map(code=>`html:lang(${code}) { --regional: "${fonts[code].family}"; }`).join("\n");
-await writeFile("dist/site.css", await readFile("public/site.css","utf8")+"\n"+rules+"\n");
-const modules = {
-  lit: ["index.js"],
-  "lit-element": ["lit-element.js"],
-  "lit-html": ["lit-html.js", "is-server.js"],
-  "@lit/reactive-element": ["reactive-element.js", "css-tag.js"],
-  lucide: [],
-};
-
-for (const [name, files] of Object.entries(modules)) {
-  for (const file of files) {
-    await cp(`node_modules/${name}/${file}`, `dist/vendor/${name}/${file}`);
-  }
-  await cp(`node_modules/${name}/LICENSE`, `dist/licenses/${name.replace("/", "-")}.txt`);
+const styles = [await readFile("public/site.css","utf8"), rules, await readFile("public/hints.css","utf8")];
+await writeFile(assets+"/site.css", styles.join("\n"));
+for (const name of ["lit","lit-element","lit-html","@lit/reactive-element","lucide"]) {
+  await cp(`node_modules/${name}/LICENSE`, `${stage}/licenses/${name.replace("/", "-")}.txt`);
 }
 
 // Include just the Lucide paths used in the site. No CDN or runtime registry.
@@ -47,8 +64,14 @@ for (const name of names) {
 }
 const shell = await readFile("public/index.html","utf8");
 const sprite = `<svg aria-hidden="true" style="position:absolute;width:0;height:0">${symbols.join("\n")}</svg>`;
-import {frames} from "./manifest.mjs";
 // Reserve the exact capture space before lazy downloads or fragment navigation.
-const sizes=Object.fromEntries(Object.entries(frames).map(([id,{width,height}])=>[id,[width,height]]));
+const sizes=Object.fromEntries(Object.keys(frames).sort().map(id=>[id,[frames[id].width,frames[id].height]]));
 const dimensions=`<script type="application/json" id="capture-sizes">${JSON.stringify(sizes)}</script>`;
-await writeFile("dist/index.html",shell.replace("<body>", "<body>\n"+sprite+dimensions+fontConfig));
+const id = assetId(fileHashes(assets));
+await rename(assets, stage+"/assets/"+id);
+const html = shell.replaceAll("__ASSET_ID__", id).replace("<body>", "<body>\n"+sprite+dimensions+fontConfig);
+await writeFile(stage+"/index.html", html);
+const manifest = {assetId:id, files:fileHashes(stage)};
+await rm("dist", {recursive:true, force:true});
+await rename(stage, "dist");
+await writeFile(".build/assets.json", JSON.stringify(manifest,null,2)+"\n");

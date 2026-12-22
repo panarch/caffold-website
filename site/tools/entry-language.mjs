@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { preferredDisplayLocale } from "../dist/app/locales.js";
+import { preferredDisplayLocale } from "../.build/app/locales.js";
 
 for (const [tag, expected] of Object.entries({
   "en-GB":"en", "ko-KR":"ko", "ja-JP":"ja", "es-MX":"es", "pt-BR":"pt",

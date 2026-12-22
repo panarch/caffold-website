@@ -8,6 +8,8 @@ import { installHints, resetKeys } from "./hints.js";
 import { displayLanguages, isDisplayLocale, preferredDisplayLocale } from "./locales.js";
 import { film } from "./media.js";
 
+// A tab keeps loading scenes from the same build, even after a new release.
+const assetRoot = new URL(".", import.meta.url).pathname;
 const fontSheets: Record<string,string> = JSON.parse(document.getElementById("font-sheets")!.textContent!);
 const typefaces = new Map<string, Promise<void>>();
 function loadTypeface(lang: string) {
@@ -383,7 +385,7 @@ class CaffoldSite extends LitElement {
   private header() {
     const { t, nav } = this.copy;
     return html`<header><div class="shell bar">
-      <a data-hint class="brand" href=${this.url()}><img src="/assets/caffold.png" alt=""><span lang="en" dir="ltr">Caffold</span></a>
+      <a data-hint class="brand" href=${this.url()}><img src=${assetRoot+"caffold.png"} alt=""><span lang="en" dir="ltr">Caffold</span></a>
       ${this.narrow.matches ? nothing : this.pages()}
       <div class="actions">
         <button data-hint class="preferences" aria-label=${t(localeCopy.preferenceLabel)} @click=${(e: Event) => this.open("options",e)}>
@@ -515,7 +517,7 @@ class CaffoldSite extends LitElement {
     return this.locale==="en" ? key : this.locale+"/"+key;
   }
 
-  private asset(id:string) { return "/assets/scenes/"+id+".webp"; }
+  private asset(id:string) { return assetRoot+"scenes/"+id+".webp"; }
 
   private phoneStatus() {
     return html`<svg class="phone-status" viewBox="0 0 430 59" aria-hidden="true" direction="ltr" fill="currentColor">

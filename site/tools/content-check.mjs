@@ -2,17 +2,51 @@ import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {readFile, readdir} from "node:fs/promises";
 import {dirname,join} from "node:path/posix";
-import {content,languages} from "../dist/app/content.js";
-import {manual} from "../dist/app/docs.js";
-import {destinations} from "../dist/app/reference.js";
-import {sequences,featureShots,entry,outcome} from "../dist/app/paths.js";
-import {scenes} from "../dist/app/scenes.js";
+import {content,languages} from "../.build/app/content.js";
+import {manual} from "../.build/app/docs.js";
+import {destinations} from "../.build/app/reference.js";
+import {sequences,featureShots,entry,outcome} from "../.build/app/paths.js";
+import {scenes} from "../.build/app/scenes.js";
 import ts from "typescript";
 import {copy as contentCopy} from "../src/content.locale.ts";
 import {copy as docsCopy} from "../src/docs.locale.ts";
-import {displayLanguages,translator} from "../dist/app/locales.js";
+import {displayLanguages,translator} from "../.build/app/locales.js";
 import {frames} from "./manifest.mjs";
+import manifest from "../.build/assets.json" with {type:"json"};
+import {assetId,fileHashes} from "./output.mjs";
 import {waitForFonts} from "./offline-fonts.mjs";
+
+const root = "assets/"+manifest.assetId+"/";
+
+async function checkOutput(){
+  const files = fileHashes("dist");
+  const names = Object.keys(files);
+  assert.equal(names.length,Object.keys(manifest.files).length,"Unexpected file count in dist");
+  for(const name of names) assert.equal(files[name],manifest.files[name],name+" changed since build");
+  const assets = names.filter(name=>name.startsWith(root));
+  assert.equal(assetId(Object.fromEntries(assets.map(name=>[name.slice(root.length),files[name]]))),manifest.assetId);
+  assert.deepEqual(names.filter(name=>/\.(?:m?js|css)$/.test(name)),[root+"site.css",root+"site.js"]);
+  const html = await readFile("dist/index.html","utf8");
+  assert(!html.includes("importmap") && !html.includes("__ASSET_ID__"));
+  assert.deepEqual([...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m=>m[1]),["/"+root+"site.js"]);
+  assert(html.includes(`rel="stylesheet" href="/${root}site.css"`));
+  for(const [,url] of html.matchAll(/<link\b[^>]*\bhref="([^"]+)"/g)){
+    assert(url.startsWith("/"+root) && files[url.slice(1)],"Missing shell asset "+url);
+  }
+  const css = await readFile("dist/"+root+"site.css","utf8");
+  for(const [,url] of css.matchAll(/url\(([^)]+)\)/g)){
+    assert(files[join(root,url)],"Missing stylesheet asset "+url);
+  }
+  const js = await readFile("dist/"+root+"site.js","utf8");
+  const tree = ts.createSourceFile("site.js",js,ts.ScriptTarget.Latest);
+  function visit(node){
+    assert(!ts.isImportDeclaration(node) && !(ts.isCallExpression(node) &&
+      node.expression.kind===ts.SyntaxKind.ImportKeyword),"Unexpected import in site.js");
+    ts.forEachChild(node,visit);
+  }
+  visit(tree);
+  console.log("Verified standalone JS, CSS and",names.length,"files in dist");
+}
 
 export const required={
   pm:"board-review bot-delegate pm-issue pm-choice subscriptions pm-report board-after",
@@ -115,6 +149,7 @@ function examples(locale){
 }
 
 export async function assets(){
+  await checkOutput();
   await checkMessages();
   for(const language of languages) examples(language);
   const hashes=new Map();
@@ -136,7 +171,7 @@ export async function assets(){
   const ids=Object.values(required).flatMap(path=>path.split(" "));
   assert.equal(ids.length,new Set(ids).size);
   for(const [id,frame] of Object.entries(frames)){
-    const data=await readFile("dist/assets/scenes/"+id+".webp");
+    const data=await readFile("dist/"+root+"scenes/"+id+".webp");
     const name=id.split("/").at(-1);
     const locale=id.includes("/")?id.split("/")[0]:"en";
     const dark=/-dark(-compact)?$/.test(name);
@@ -355,14 +390,14 @@ export async function switching(browser,base){
     const page=await browser.newPage();
     await page.goto(base+"/ko/");
     // Check actual pixels too. A renamed light capture can have the correct path and hash.
-    const measurements=await page.evaluate(async ids=>{
+    const measurements=await page.evaluate(async ({ids,root})=>{
       const canvas=document.createElement("canvas");
       canvas.width=canvas.height=20;
       const ctx=canvas.getContext("2d",{willReadFrequently:true});
       const results=[];
       for(const id of ids){
         const image=new Image();
-        image.src="/assets/scenes/"+id+".webp";
+        image.src="/"+root+"scenes/"+id+".webp";
         await image.decode();
         ctx.drawImage(image,0,0,20,20);
         const pixels=ctx.getImageData(0,0,20,20).data;
@@ -371,7 +406,7 @@ export async function switching(browser,base){
         results.push([id,image.naturalWidth,image.naturalHeight,total/1200]);
       }
       return results;
-    },Object.keys(frames));
+    },{ids:Object.keys(frames),root});
     for(const [id,w,h,brightness] of measurements){
       const frame=frames[id];
       assert.equal(frame.width,w,id);
@@ -385,7 +420,7 @@ export async function switching(browser,base){
     p.setDefaultTimeout(5000);
     const route=base+"/ko/use-cases/pm/";
     const verify=async(lang,dark)=>{
-      const prefix="/assets/scenes/"+(lang==="en"?"":lang+"/");
+      const prefix="/"+root+"scenes/"+(lang==="en"?"":lang+"/");
       const suffix=(dark?"-dark":"")+(width<=620?"-compact":"")+".webp";
       const url=prefix+"pm-choice"+suffix;
       await p.waitForSelector('[data-scene=pm-choice] img[src="'+url+'"]');

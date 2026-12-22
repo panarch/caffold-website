@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {languages} from "../dist/app/content.js";
+import {languages} from "../.build/app/content.js";
 
 export async function shortcuts(browser, base) {
   const page=await browser.newPage({viewport:{width:1345,height:900}});
