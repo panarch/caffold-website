@@ -1,5 +1,8 @@
 // Real product views using the product e2e fixtures with isolated, translated sample data.
 import {tr} from './sample.mjs'
+import { copy as fixtureCopy } from './fixtures.locale.ts'
+import { copy as localeCopy } from './manual.locale.ts'
+
 export async function manualGroups({emitTaskDetailBootstrap,frontend,openPage,openTask,still,detail,user,bot,home,project,cast,activeListTask,now,event,expect}){
  const {installManualSettings,installManualNotifications,attachManualUploadFiles,installManualRepository}=await frontend('tests/e2e/support/manual-fixture.js')
  const {copilotSettings}=await frontend('tests/e2e/support/copilot-settings.js')
@@ -13,10 +16,10 @@ export async function manualGroups({emitTaskDetailBootstrap,frontend,openPage,op
      value:Promise.resolve(Object.create(ServiceWorkerRegistration.prototype))
    }))
    await page.route('**/api/push/installations*',route=>route.request().method()!=='GET'?route.fallback():route.fulfill({json:{currentState:"subscribed",installations:[
-     {clientId:"3f1a9c2e-6b4d-4c8e-8f7a-1d2e3f4a5b6c",installationLabel:"Android · "+tr("Phone"),createdAtMs:now,updatedAtMs:now}
+     {clientId:"3f1a9c2e-6b4d-4c8e-8f7a-1d2e3f4a5b6c",installationLabel:"Android · "+tr(localeCopy.phone),createdAtMs:now,updatedAtMs:now}
    ]}}))
    await json('**/api/browser-use',{readiness:{state:"ready",channel:"chrome",version:"0.1.26"},
-      profiles:[{id:"work",name:tr("Work"),purpose:tr("Ordering portal")}],extraRules:tr("Use a 1280 × 800 viewport.")})
+      profiles:[{id:"work",name:tr(localeCopy.workProfile),purpose:tr(localeCopy.orderingPortal)}],extraRules:tr(localeCopy.viewportRule)})
    await json('**/api/copilot/status',{...copilotSettings,login:"avery",models:[
      {model:"auto",displayName:"Auto"},{model:"claude-sonnet-5",displayName:"Claude Sonnet 5"},
      {model:"gpt-5.3-codex",displayName:"GPT-5.3-Codex"},{model:"mai-code-2-flash",displayName:"MAI Code 2 Flash"}]})
@@ -31,7 +34,12 @@ export async function manualGroups({emitTaskDetailBootstrap,frontend,openPage,op
    }
    await page.context().close()
  }
- const conversation=()=>({workspaceAccess:{mode:'readWrite',ownerTaskId:home.taskId},...detail({...home,conversationAvailable:true},[user('Which change is ready?'),bot('Homepage.tsx puts ProductVideo first on the homepage branch. Ready for review.')])})
+ const conversation=()=>({
+   workspaceAccess:{mode:'readWrite',ownerTaskId:home.taskId},
+   ...detail({...home,conversationAvailable:true},[
+     user(tr(fixtureCopy.reviewQuestion)),bot(tr(fixtureCopy.reviewAnswer))
+   ])
+ })
  async function workspace(browser,url){
    const {page,json}=await openPage(browser,url,view)
    await json(/\/api\/tasks(?:\?|$)/,{sections:[{id:'website',name:project,repository:true,tasks:cast.map(activeListTask)}],unsectioned:[]})
@@ -40,7 +48,7 @@ export async function manualGroups({emitTaskDetailBootstrap,frontend,openPage,op
    await still(page,'section-detail')
    await page.goto('/tasks/new?cwd='+project)
    const form=page.locator('.task-new-form')
-   await form.locator('textarea[name=prompt]').fill(tr('Review the screenshot and the upload log.'))
+   await form.locator('textarea[name=prompt]').fill(tr(localeCopy.reviewUpload))
    await attachManualUploadFiles(form)
    await expect(form.locator('.task-composer-file')).toContainText('upload.log')
    await still(page,'composer-attachments')
@@ -53,7 +61,7 @@ export async function manualGroups({emitTaskDetailBootstrap,frontend,openPage,op
    await page.locator('.task-follow-up-form .task-model-button').click()
    const picker=page.locator('.task-follow-up-form .task-model-popover')
    await picker.getByRole('button',{name:'Claude',exact:true}).click()
-   await picker.getByRole('button',{name:tr('Continue with Claude'),exact:true}).click()
+   await picker.getByRole('button',{name:tr(localeCopy.continueClaude),exact:true}).click()
    await expect(page.locator('dialog:modal').last()).toBeVisible()
    await still(page,'task-handoff')
    await page.keyboard.press('Escape')
@@ -63,7 +71,7 @@ export async function manualGroups({emitTaskDetailBootstrap,frontend,openPage,op
        name,path:path+'/'+name,kind:'directory',isSymlink:false,supported:true,gitIgnored:false,git:null
      }))}})
    })
-   await page.getByRole('button',{name:tr('Task details')}).click()
+   await page.getByRole('button',{name:tr(fixtureCopy.taskDetails)}).click()
    await page.locator('.task-detail-popover button[data-task-info-action=fork]').click()
    await expect(page.locator('dialog:modal').last()).toBeVisible()
    await still(page,'task-fork')
@@ -71,25 +79,30 @@ export async function manualGroups({emitTaskDetailBootstrap,frontend,openPage,op
  }
  async function taskDocs(browser,url){
    const {page,json}=await openPage(browser,url,view)
-   const data=detail(home,[user('Check the mobile layout before release.')])
+   const data=detail(home,[user(tr(localeCopy.reviewLayout))])
    data.events.pop()
    data.events.push(event('approval_requested:playback','approval_requested',-2500,{
-      turnId:'turn1',itemId:'playback',approvalId:'playback',title:tr('Run the playback test'),
-      reason:tr('Check playback in the test browser'),command:'npx playwright test tests/playback.spec.ts',
+      turnId:'turn1',itemId:'playback',approvalId:'playback',title:tr(localeCopy.playbackTest),
+      reason:tr(localeCopy.playbackReason),command:'npx playwright test tests/playback.spec.ts',
       cwd:project,decisions:['allow','allowForSession','deny','denyAndStop']
    }))
    await openTask(page,json,data)
    await expect(page.locator('.task-approval-card')).toBeVisible()
    await still(page,'approval-card')
    const watchPath=project+'/.caffold/plans/current'
-   const content=['# '+tr('Homepage layout'),'', '- [x] '+tr('Move the video above the intro'),'- [x] '+tr('Check playback at 390 px'),'- [ ] '+tr('Send the screenshot')].join('\n')
+   const content=[
+     '# '+tr(fixtureCopy.homepageLayout),'',
+     '- [x] '+tr(localeCopy.moveVideo),
+     '- [x] '+tr(fixtureCopy.checkPlayback),
+     '- [ ] '+tr(localeCopy.sendScreenshot),
+   ].join('\n')
    const doc=name=>({path:watchPath+'/'+name,name,size:content.length,modifiedMs:now})
-   await json('**/api/current-plan?*',{status:'ready',watchPath,plan:{title:tr('Homepage layout'),completed:2,total:3,
+   await json('**/api/current-plan?*',{status:'ready',watchPath,plan:{title:tr(fixtureCopy.homepageLayout),completed:2,total:3,
      planDocument:doc('PLAN.md'),checklistDocument:doc('CHECKLIST.md')},problems:[]})
    await json(/\/api\/file\?/,{...doc('CHECKLIST.md'),content,language:'Markdown'})
    await openTask(page,json,conversation())
    await page.locator('.task-current-plan-checklist-action').click()
-   await expect(page.locator('caffold-current-plan-document-dialog caffold-markdown-preview')).toContainText(tr('Send the screenshot'))
+   await expect(page.locator('caffold-current-plan-document-dialog caffold-markdown-preview')).toContainText(tr(localeCopy.sendScreenshot))
    await still(page,'current-plan-checklist')
    await page.context().close()
  }

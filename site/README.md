@@ -63,7 +63,7 @@ handles those paths. It does not serve an installer or publish the site.
 | Feature or use case | [Copy and prompts](src/content.ts), [scene order and follow-ups](src/paths.ts) |
 | Reference article or section link | [Articles](src/docs.ts), [section definitions and 34 question destinations](src/reference.ts), [detailed procedures and troubleshooting](src/help.ts) |
 | Screenshot, caption or alternative text | [Capture guide](CAPTURES.md), [scene descriptions](src/scenes.ts) |
-| Language or translation | [Supported locales](src/locales.ts), [translator](src/translations.ts), [catalogs](src/i18n/) |
+| Language or translation | [Supported languages and translator](src/locales.ts), the feature's matching `*.locale.ts` file, [capture text](CAPTURES.md#change-a-scene) |
 | Keyboard interaction | [Action hints](src/hints.ts), [hint geometry](src/hint-model.ts), [scroll mode](src/scroll.ts) |
 | Intro film | [Playback mapping](src/media.ts), [video handoff](../video/README.md#website-handoff) |
 
@@ -76,9 +76,10 @@ destination table as well as the visible navigation.
 
 Describe the visitor's goal, who receives the request, and what the visitor
 can inspect afterward. Keep the recipient outside the copyable text.
-When a request changes, update the matching [fixture dialogue](tools/samples/)
-and recapture the affected screens. Keep the example outcome specific to
-the fictional project.
+The capture scripts reuse the guide's example requests. When a request
+changes, review the [fixture replies](tools/capture.locale.ts) and
+recapture the affected screens. Keep the example outcome specific to the
+fictional project.
 
 ### Languages and themes
 
@@ -94,12 +95,16 @@ from jsDelivr. The offline checks serve the same font versions from the
 local cache. See [type review](../fonts/README.md#review-a-change) for
 the live CDN check and a desktop and phone comparison.
 
-The `t(ko, en, ar)` calls supply three translations inline. The English text
-is also the exact key in nine catalogs. Update all nine when adding a message
-or changing its English key. Product screenshots have their own
-[translation inputs](CAPTURES.md#change-a-scene). The video tools also import
-the site's language list. Coordinate locale changes across all three sets
-of content.
+Each feature keeps its text next to the code that uses it. For example,
+[content.ts](src/content.ts) calls `t(localeCopy.pmPrompt)`. Edit the
+`pmPrompt` entry in [content.locale.ts](src/content.locale.ts) to change
+the request in the guide and the corresponding screenshot fixture.
+Choose a stable key for each new message and supply all 12 translations
+under that key. Keep placeholders such as `{os}` in every translation.
+
+Run `npm run build` and `node tools/content-check.mjs` to check message
+coverage, placeholders and the [capture inputs](CAPTURES.md#change-a-scene).
+The video tools share the language list and maintain their own script.
 
 ### Updating the film
 
@@ -123,7 +128,7 @@ The browser checks use Playwright. If the binaries are missing, run
 | Command | Coverage |
 | --- | --- |
 | `node tools/content-check.mjs` | Checks the current build against capture records, translations, examples and guide content. No browser is needed. |
-| `npm run check` | Rebuilds, checks catalogs and capture hashes, then runs Chromium and WebKit against a temporary loopback server. Tests links, mobile layouts, keyboard controls, image viewing and selection of all 24 film URLs. CDN requests are intercepted. |
+| `npm run check` | Rebuilds, checks locale modules and capture hashes, then runs Chromium and WebKit against a temporary loopback server. Tests links, mobile layouts, keyboard controls, image viewing and selection of all 24 film URLs. CDN requests are intercepted. |
 | `npm run check:video` | Rebuilds and streams from the actual CDN. Covers Korean light in Chromium and Traditional Chinese dark in mobile WebKit, including seeking, fullscreen and focus return. |
 | `node tools/language-check.mjs` | Uses the current build to check language switching, saved choices, fragments and narrow layouts. |
 | `node tools/font-review.mjs` | Checks the actual heading fonts in Chromium and writes `review/fonts/index.html`. Add `--cdn` to use the live regional stylesheets. |

@@ -1,14 +1,16 @@
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {readFile, readdir} from "node:fs/promises";
+import {dirname,join} from "node:path/posix";
 import {content,languages} from "../dist/app/content.js";
 import {manual} from "../dist/app/docs.js";
 import {destinations} from "../dist/app/reference.js";
 import {sequences,featureShots,entry,outcome} from "../dist/app/paths.js";
 import {scenes} from "../dist/app/scenes.js";
 import ts from "typescript";
-import {catalogs} from "../dist/app/translations.js";
-import {displayLanguages} from "../dist/app/locales.js";
+import {copy as contentCopy} from "../src/content.locale.ts";
+import {copy as docsCopy} from "../src/docs.locale.ts";
+import {displayLanguages,translator} from "../dist/app/locales.js";
 import {frames} from "./manifest.mjs";
 import {waitForFonts} from "./offline-fonts.mjs";
 
@@ -20,33 +22,68 @@ export const required={
   gathering:"board-gathering gathering-note shopping board-gathering-done"
 };
 const strip=id=>id.replace(/-compact$/,"").replace(/-dark$/,"");
-// Derive required messages from the actual Lit templates and guide data.
-// Include accessibility labels and dialog-only strings that a crawl can miss.
-async function checkCatalogs(){
-  const keys=new Set();
-  for (const file of (await readdir("src")).filter(f=>f.endsWith(".ts"))){
-    const tree=ts.createSourceFile(file,await readFile("src/"+file,"utf8"),ts.ScriptTarget.Latest,true);
+// Include labels and dialog-only text even if a browser run never opens them.
+// Capture scripts can share guide prompts or labels from another fixture.
+async function checkMessages(){
+  assert.deepEqual(languages,Object.keys(displayLanguages));
+  assert.equal(languages.length,12);
+  const used=new Map();
+  const sources=[];
+  for(const dir of ["src","tools"]){
+    for(const name of await readdir(dir)){
+      const file=dir+"/"+name;
+      if(name.endsWith(".locale.ts")) used.set(file,new Set());
+      else if(/\.(ts|mjs)$/.test(name) && name!=="content-check.mjs") sources.push(file);
+    }
+  }
+  for(const file of sources){
+    const tree=ts.createSourceFile(file,await readFile(file,"utf8"),ts.ScriptTarget.Latest,true);
+    const imports=new Map();
+    for(const node of tree.statements){
+      if(!ts.isImportDeclaration(node)) continue;
+      const path=node.moduleSpecifier.text;
+      if(!/\.locale\.(js|ts)$/.test(path)) continue;
+      const target=join(dirname(file),path.replace(/\.js$/,".ts"));
+      assert(used.has(target),file+" missing "+target);
+      for(const item of node.importClause.namedBindings.elements){
+        if((item.propertyName??item.name).text==="copy") imports.set(item.name.text,used.get(target));
+      }
+    }
     function visit(node){
-      if(ts.isCallExpression(node) && /(^|\.)t$/.test(node.expression.getText(tree))){
-        const en=node.arguments[1];
-        assert(en && ts.isStringLiteral(en),file+" requires a literal English key");
-        keys.add(en.text);
+      if(ts.isCallExpression(node) && /(^|\.)(t|tr)$/.test(node.expression.getText(tree))){
+        const [arg]=node.arguments;
+        assert(node.arguments.length===1 && ts.isPropertyAccessExpression(arg) &&
+          imports.has(arg.expression.getText(tree)),file+" expected a locale message at "+node.getText(tree));
+      }
+      if(ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression)){
+        imports.get(node.expression.text)?.add(node.name.text);
       }
       ts.forEachChild(node,visit);
     }
     visit(tree);
   }
-  assert.deepEqual(languages,Object.keys(displayLanguages));
-  assert.equal(languages.length,12);
-  for(const [lang,catalog] of Object.entries(catalogs)){
-    assert.deepEqual(new Set(Object.keys(catalog)),keys,lang+" message coverage");
-    for(const [key,value] of Object.entries(catalog)){
-      assert(value.trim() && !/@\d+|undefined/.test(value),lang+" "+key);
-      assert.deepEqual(value.match(/\{os\}/g),key.match(/\{os\}/g),lang+" "+key);
-      if(key.length>28) assert.notEqual(value,key,lang+" untranslated text");
+  const slots=text=>text.match(/\{\w+\}/g)?.sort()??[];
+  // These short UI terms also occur unchanged in other languages.
+  const sharedTerms=new Set(["board","website","review","design","mobile","status","area"]);
+  let count=0;
+  for(const [file,keys] of used){
+    const {copy}=await import("../"+file);
+    assert(keys.size,file+" has no consumers");
+    assert.deepEqual(new Set(Object.keys(copy)),keys,file+" missing or unused messages");
+    for(const [key,message] of Object.entries(copy)){
+      const label=file+" "+key;
+      assert.deepEqual(new Set(Object.keys(message)),new Set(languages),label);
+      const checkEnglish=file.startsWith("tools/") ? !sharedTerms.has(key) : message.en.length>28;
+      for(const [lang,value] of Object.entries(message)){
+        const where=label+" "+lang;
+        assert(value.trim() && !/@\d+|undefined/.test(value),where);
+        assert.deepEqual(slots(value),slots(message.en),where+" placeholders");
+        if(lang!=="en" && checkEnglish) assert.notEqual(value,message.en,where+" untranslated text");
+      }
+      count++;
     }
   }
-  console.log(keys.size,"messages per catalog verified against source");
+  console.log(count,"messages in",used.size,"locale modules verified for",languages.length,"languages");
 }
 // Compare the copyable messages to the vocabulary used in the isolated product.
 function examples(locale){
@@ -65,25 +102,22 @@ function examples(locale){
   assert.equal(message("notes","memory"),story("gathering").prompt);
   assert.equal(message("schedules","create"),story("weekly").prompt);
   assert.notEqual(message("schedules","cancel"),story("weekly").prompt);
-  return [prompts.role,prompts.first,prompts.trees,prompts.sample,message("bots","messages"),story("pm").prompt,story("pm").reply,story("mobile").prompt,
-    story("gathering").reply,message("subscriptions","report"),message("development","review")];
+  const t=translator(locale);
+  assert.deepEqual(
+    [prompts.role,prompts.first,prompts.trees,prompts.sample,message("bots","messages"),
+      story("pm").prompt,story("pm").reply,story("mobile").prompt,story("gathering").reply,
+      message("subscriptions","report"),message("development","review")],
+    [contentCopy.rolePrompt,contentCopy.firstPrompt,contentCopy.worktreesPrompt,contentCopy.samplePrompt,
+      docsCopy.followUpPrompt,contentCopy.pmPrompt,contentCopy.pmReply,contentCopy.mobilePrompt,
+      contentCopy.shoppingPrompt,docsCopy.followPrompt,contentCopy.branchPrompt].map(t),
+    locale+" fixture dialogue"
+  );
 }
 
 export async function assets(){
-  await checkCatalogs();
+  await checkMessages();
+  for(const language of languages) examples(language);
   const hashes=new Map();
-  let sourceKeys;
-  for(const language of languages.filter(l=>l!=="en")){
-    const pack=(await import("./samples/"+language+".mjs")).default;
-    assert.deepEqual(examples(language),examples("en").map(key=>pack[key]),language+" fixture dialogue");
-    const slots=text=>text.match(/\{(?:\d+|file|branch)\}/g)?.sort()??[];
-    sourceKeys??=Object.keys(pack).sort();
-    assert.deepEqual(Object.keys(pack).sort(),sourceKeys,language+" sample vocabulary");
-    for(const [key,value] of Object.entries(pack)){
-      assert(value.trim() && (value!==key || /^(Terminal|Design|Notifications|Section|Notes|Mobile|Board|Repository|Review|Website|Status|Area)$/.test(key)),language+" missing text for "+key);
-      assert.deepEqual(slots(value),slots(key),language+" links or names in "+key);
-    }
-  }
   const master=Object.keys(frames).filter(k=>!k.includes("/"));
   for(const id of ["folder-recovery","settings-language-servers","settings-decision-model","settings-fonts"]){
     assert(frames[id] && frames[id+"-compact"],id+" needs a narrow capture");

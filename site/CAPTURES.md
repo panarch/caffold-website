@@ -89,10 +89,16 @@ before reviewing the build.
    language servers independently of notification settings.
    For example, `board-review` is also
    the homepage poster.
-2. Update the English fixture and its [language samples](tools/samples/).
-   The [sample lookup](tools/sample.mjs) also supplies localized selectors.
-   Keep numbered link placeholders such as `{0}` intact.
-3. Update [alternative text and captions](src/scenes.ts). Describe what
+2. Edit all 12 translations together under the same key in the matching
+   locale module. Use [fixtures](tools/fixtures.locale.ts) for board data
+   and shared labels, [capture](tools/capture.locale.ts) for conversations
+   and selectors, and [manual](tools/manual.locale.ts) for manual examples.
+   Reuse the [guide](src/content.locale.ts) or [docs](src/docs.locale.ts)
+   key for a prompt visitors can copy. The [capture language](tools/sample.mjs)
+   selects the text before it enters the product. Keep placeholders such
+   as `{task}`, `{issue}`, `{note}`, `{file}` and `{branch}` intact.
+3. Update [alternative text and captions](src/scenes.locale.ts) and check
+   their [scene IDs](src/scenes.ts). Describe what
    the screenshot shows in `scenes`. Use `sceneNotes` for a visible caption
    when it helps the reader interpret the result.
 4. Recapture the affected groups. Rebuild and check the result.

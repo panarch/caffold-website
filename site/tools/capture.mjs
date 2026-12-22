@@ -11,6 +11,11 @@ import { pathToFileURL } from 'node:url'
 import { product as release, commit, checkProduct, checkBuild } from '../../tools/product.mjs'
 import { captureFonts, renderedFonts } from '../../fonts/capture.mjs'
 import {locale,tr} from './sample.mjs'
+import { copy as fixtureCopy } from './fixtures.locale.ts'
+import { copy as docsCopy } from '../src/docs.locale.ts'
+import { copy as contentCopy } from '../src/content.locale.ts'
+import { copy as localeCopy } from './capture.locale.ts'
+
 checkProduct()
 const here = resolve(import.meta.dirname, '..')
 const sample=process.argv.includes("--sample")
@@ -62,7 +67,7 @@ const history=[]
 const updates=[]
 function snapshot(count) {
   const task = {
-    ...baseAgent, taskId, title: tr('Homepage layout'), cwd: project, cwdPath: project, relativeCwd: '',
+    ...baseAgent, taskId, title: tr(fixtureCopy.homepageLayout), cwd: project, cwdPath: project, relativeCwd: '',
     createdMs: now - 120000, updatedMs: now, recencyMs: now, lastCompletedMs: now - 59000,
     worktree: tree, unseen: false,
     ...count ? canonicalTaskState('active', {
@@ -112,8 +117,8 @@ async function openPage(browser, baseURL, viewport, mobile = false) {
 
 
 const id = n => '019b0c2e-7d41-7a3e-9f20-' + (100000000000 + n)
-const bots = ['Caffold PM', 'Build watch', 'Gathering planner', 'Shopping assistant'].map((title, i) => ({
-  ...snapshot(0).task, worktree:null, taskId: id(100 + i), botId: id(i), title:i?tr(title):title, updatedMs: now - i * 840000, recencyMs: now - i * 840000,
+const bots = ['Caffold PM', tr(localeCopy.buildWatch), tr(localeCopy.planner), tr(localeCopy.shopper)].map((title, i) => ({
+  ...snapshot(0).task, worktree:null, taskId: id(100 + i), botId: id(i), title, updatedMs: now - i * 840000, recencyMs: now - i * 840000,
   lastCompletedMs: now - i * 840000,
 }))
 const [pm, watch, planner, shopper] = bots
@@ -130,13 +135,13 @@ function detail(task,lines) {
       if(seq) add('turn_completed',{status:'completed'})
       seq++
     }
-    add(type,{text:typeof text==='string'?tr(text):text.localized,phase:'final',...extra})
+    add(type,{text,phase:'final',...extra})
   }
   add('turn_completed',{status:'completed'})
   return {...snapshot(0),task,taskId:task.taskId,events}
 }
 async function openTask(page,json,data) {
-  if (data.task.title===tr('Run the project')) {
+  if (data.task.title===tr(localeCopy.runProject)) {
     await json(/\/api\/tasks(?:\?|$)/,activeTaskProjection([data.task]))
   }
   await json('**/api/tasks/'+data.taskId,data)
@@ -150,27 +155,20 @@ const message=(text,from,n)=> {
   return ['user_message',text,{sentByAgent:{...meta,header}}]
 }
 
-import {boardData as originalBoard,key,title,option,schedule as rawSchedule,weekly} from './fixtures.mjs'
+import {boardData,key,title,option,schedule as rawSchedule,weekly} from './fixtures.mjs'
 import {createHash} from 'node:crypto'
 const {default:sharp}=await frontend('node_modules/sharp/dist/index.cjs')
-const {prompt:weeklyPrompt,...weeklyRow}=rawSchedule
-const schedule={...weeklyRow,name:tr(weeklyRow.name)}
+const {prompt:weeklyPrompt,...schedule}=rawSchedule
 // Opening a linked schedule or a past run fetches its details separately.
 function weeklyDetail(json,botId,row) {
   return json(`**/api/bots/${botId}/schedules/${row.scheduleId}`,{
-    ...row,prompt:tr(weeklyPrompt),active:true,previousScheduleId:null,nextScheduleId:null,
+    ...row,prompt:weeklyPrompt,active:true,previousScheduleId:null,nextScheduleId:null,
     dtstart:`TZID=${row.timeZone}:${row.startLocal.replace(/[-:]/g,'')}00`,
     rrule:'FREQ=WEEKLY;BYDAY=MO',
   })
 }
-function boardData(...args){
-  const graph=originalBoard(...args)
-  for(const list of [graph.labels,graph.labelSections,graph.lists,graph.boxes])for(const row of list)row.name=tr(row.name)
-  for(const row of graph.issues)row.title=tr(row.title)
-  return graph
-}
 const home=snapshot(0).task
-const translate={...home,taskId:id(2058),title:tr('German translation'),worktree:{...tree,branch:'translation-de',rootPath:'Workspace/worktrees/translation-de'}}
+const translate={...home,taskId:id(2058),title:tr(localeCopy.germanTranslation),worktree:{...tree,branch:'translation-de',rootPath:'Workspace/worktrees/translation-de'}}
 const cast=[home,translate]
 const frames={}
 const user=text=>['user_message',text], bot=text=>['assistant_message',text]
@@ -188,7 +186,7 @@ async function still(page,name,waitText) {
     await page.setViewportSize({width:view[0],height:view[1]})
     await page.waitForTimeout(450)
   }
-  if(waitText) await expect(page.getByText(tr(waitText),{exact:false}).filter({visible:true}).first()).toBeVisible({timeout:3800})
+  if(waitText) await expect(page.getByText(waitText,{exact:false}).filter({visible:true}).first()).toBeVisible({timeout:3800})
   await page.mouse.move(0,0)
   await page.evaluate(()=>document.fonts.ready)
   await page.waitForTimeout(255)
@@ -203,7 +201,7 @@ async function still(page,name,waitText) {
   const {width,height}=await sharp(raw).webp({quality:94}).toFile(join(output,file))
   frames[name]={file,locale,theme,commit,models,width,height,view:page.viewportSize(),path:new URL(page.url()).pathname,sha256:createHash('sha256').update(await readFile(join(output,file))).digest('hex')}
   if(sample){
-    const fonts=await renderedFonts(page,page.getByText(tr(title),{exact:true}).filter({visible:true}).first(),locale)
+    const fonts=await renderedFonts(page,page.getByText(title,{exact:true}).filter({visible:true}).first(),locale)
     frames[name].fonts=fonts
     console.log(locale,name,fonts.map(f=>f.familyName))
   }
@@ -228,11 +226,11 @@ async function board(browser,url,phase,small=false) {
   await page.route('**/api/bots/*/issues/*',r=>{
     const issueId=new URL(r.request().url()).pathname.split('/').pop()
     const i=graph.issues.find(i=>i.issueId===issueId)
-    const description=phase==='weekly'?'Compare with the last Monday note. Report only integration changes.':'A keeps the intro first. B moves the video above it. Open Homepage layout and choose before the phone check.'
-    return r.fulfill({json:{...graph,issues:[{...i,description:tr(description)}],neighbors:graph.issues.filter(x=>x!==i)}})
+    const description=phase==='weekly'?tr(localeCopy.weeklyDescription):tr(localeCopy.layoutDescription)
+    return r.fulfill({json:{...graph,issues:[{...i,description}],neighbors:graph.issues.filter(x=>x!==i)}})
   })
   await openTask(page,json,{...detail(owner,[]),events:[]})
-  await page.getByRole('button',{name:tr('Board'),exact:true}).click()
+  await page.getByRole('button',{name:tr(localeCopy.board),exact:true}).click()
   await page.waitForFunction(()=>window.__botBoardSource?.readyState===1 && window.__botScheduleListSource?.readyState===1,null,{timeout:5000})
   await page.evaluate(({botId,graph,schedules})=>{
     window.__botScheduleListSource.emit('bot-schedule-list-snapshot',{botId,schedules})
@@ -255,9 +253,9 @@ async function board(browser,url,phase,small=false) {
     await still(page,phase==='weekly'?'weekly-issue':'pm-issue',phase==='weekly'?weekly:title)
     if (phase==='weekly'){
       const body=page.locator('caffold-bot-board caffold-content-dialog .body')
-      await body.getByRole('button',{name:tr('Monday')}).click()
+      await body.getByRole('button',{name:tr(localeCopy.monday)}).click()
       await expect(body.locator('dl')).toContainText(schedule.timeZone)
-      await expect(body.getByText(tr(weeklyPrompt),{exact:true})).toBeVisible()
+      await expect(body.getByText(weeklyPrompt,{exact:true})).toBeVisible()
       await still(page,'weekly-time')
     }
   }
@@ -266,22 +264,24 @@ async function board(browser,url,phase,small=false) {
 async function projectScenes(browser,url){
   for (const phase of ['map','review','after']) await board(browser,url,phase)
   await chat(browser,url,'pm-choice',home,[
-    user('Show me two mobile layouts for the homepage.'),
-    bot('**A · Intro first** — Shorten the introduction and keep it above the video.\n\n**B · Video first** — Move the full intro below the player. The play button stays in view.'),
-    user(option),bot('I’ll apply layout B in Homepage.tsx and check the phone view.')
-  ],'I’ll apply')
+    user(tr(localeCopy.layoutRequest)),
+    bot(tr(localeCopy.layoutOptions)),
+    user(option),bot(tr(localeCopy.layoutResponse))
+  ],tr(localeCopy.layoutResponseMarker))
   await chat(browser,url,'pm-report',pm,[
-    user('Follow Homepage layout.'),bot('Subscribed. I’ll check the screenshot before moving the card.'),
-    message('Layout B is ready. The 390 × 844 capture shows the full play button.',{fromTaskId:taskId},233),
-    bot('**Mobile review · B passed**\n\nI checked the 390 × 844 screenshot from [Homepage layout](/tasks/'+taskId+'). Playback is visible before scrolling. I moved **Choose a mobile layout** to Shipped.\n\nNext card → [Review tablet layout](/bots/'+pm.botId+'/board?issue='+key(5)+')')
-  ],'B passed')
+    user(tr(docsCopy.followPrompt)),bot(tr(localeCopy.subscribedReview)),
+    message(tr(localeCopy.layoutReady),{fromTaskId:taskId},233),
+    bot(tr(localeCopy.mobileReport)
+      .replace('{task}', '/tasks/'+taskId)
+      .replace('{issue}', '/bots/'+pm.botId+'/board?issue='+key(5)))
+  ],tr(localeCopy.mobileReportMarker))
 }
 async function delivery(browser,url){
   for (compact of [false,true]) {
     await chat(browser,url,'bot-trace',pm,[
-      user('I haven’t heard back. Check that my layout request arrived and show me the conversation.'),
-      bot('It arrived. [Homepage layout](/tasks/'+taskId+') is preparing both options. I’ll let you know when they reply.')
-    ],'Homepage layout',{width:980,height:570})
+      user(tr(docsCopy.followUpPrompt)),
+      bot(tr(localeCopy.deliveryResult).replace('{task}', '/tasks/'+taskId))
+    ],tr(fixtureCopy.homepageLayout),{width:980,height:570})
   }
   compact=false
 }
@@ -296,41 +296,43 @@ async function captureIntro(browser,url){
   const {page,json}=await openPage(browser,url,{width:1010,height:560})
   await json(/\/api\/bots(?:\?|$)/,[])
   await page.goto('/bots')
-  const add=page.locator("caffold-bot-navigator").getByRole("button",{name:tr("New bot")})
+  const add=page.locator("caffold-bot-navigator").getByRole("button",{name:tr(localeCopy.newBot)})
   await add.click()
-  await page.locator("caffold-bot-new:visible textarea[name=prompt]").fill(tr("Your name is Caffold PM. Coordinate reviews for our website."))
+  await page.locator("caffold-bot-new:visible textarea[name=prompt]").fill(tr(contentCopy.rolePrompt))
   await still(page,'bot-new')
   await json(/\/api\/tasks(?:\?|$)/,activeTaskProjection([]))
   await page.goto('/tasks/new?cwd='+project)
   const form=page.locator('.task-new-form')
-  await form.locator('textarea[name="prompt"]').fill(tr("What command starts this project locally? Show me the file and line where it’s defined."))
+  await form.locator('textarea[name="prompt"]').fill(tr(contentCopy.firstPrompt))
   await still(page,'task-new')
   await form.locator('.task-model-button').click()
   await expect(form.locator('.task-model-popover').getByRole('button',{name:'Claude',exact:true})).toBeVisible()
   await still(page,'agents')
   await page.context().close()
   await chat(browser,url,'bot-delegate',pm,[
-    user('I want the video visible as soon as I open caffold-website on my phone. Show me two layouts.'),
-    bot('I put [Choose a mobile layout](/bots/'+pm.botId+'/board?issue='+key(1)+') and “Check playback at 390 px” on the board. I asked [Homepage layout](/tasks/'+taskId+') for both options. Once you pick one, I’ll review the playback screenshot.')
-  ],'Homepage layout')
-  await chat(browser,url,'first-result',{...home,worktree:null,title:tr('Run the project')},[
-    user('What command starts this project locally? Show me the file and line where it’s defined.'),
-    bot('Run **npm run dev** in the project folder. Line 5 of `package.json` defines the `dev` script as `vite`.')
+    user(tr(contentCopy.pmPrompt)),
+    bot(tr(localeCopy.delegatedLayout)
+      .replace('{issue}', '/bots/'+pm.botId+'/board?issue='+key(1))
+      .replace('{task}', '/tasks/'+taskId))
+  ],tr(fixtureCopy.homepageLayout))
+  await chat(browser,url,'first-result',{...home,worktree:null,title:tr(localeCopy.runProject)},[
+    user(tr(contentCopy.firstPrompt)),
+    bot(tr(localeCopy.runCommand))
   ],'vite')
 }
 
 async function planning(browser,url){
   await board(browser,url,'weekly')
   await chat(browser,url,'weekly-report',pm,[
-    user('Show a sample report using the last two Monday notes before we schedule the next run.'),
-    bot('**Example · 14 Dec 2026**\n\nBaseline 7 Dec: sample A → sample B. [Codex CLI releases](https://github.com/openai/codex/releases) · simulated change.\n\nThe example adds a required option. Our launch command lacks it. **Decision:** test the option in a sandbox before upgrading. I saved the comparison in Notes. No code changed.')
-  ],'Baseline')
-  const note=await showNote(browser,url,planner,904,'Gathering plan','gathering-note','12 guests',
-    '# Saturday lunch\n\nGathering planner · Confirmed headcount\n\n- **12 guests**\n- **2 vegetarian** meals included in the total\n- One sandwich per guest\n')
+    user(tr(contentCopy.samplePrompt)),
+    bot(tr(localeCopy.sampleReport))
+  ],tr(localeCopy.baselineMarker))
+  const note=await showNote(browser,url,planner,904,tr(localeCopy.gatheringPlan),'gathering-note',tr(localeCopy.guestsMarker),
+    tr(localeCopy.lunchNote))
   await chat(browser,url,'shopping',shopper,[
-    user('Read Bots / Gathering plan. Make a sandwich list for everyone.'),
-    bot('From [Gathering plan](/notes/'+note.id+') · 12 guests, including two vegetarians.\n\n**Shopping list**\n\n- 10 regular sandwiches\n- 2 vegetarian sandwiches\n\nTotal: 12. One per person.')
-  ],'10 regular')
+    user(tr(contentCopy.shoppingPrompt)),
+    bot(tr(localeCopy.shoppingList).replace('{note}', '/notes/'+note.id))
+  ],tr(localeCopy.sandwichesMarker))
 }
 
 
@@ -340,7 +342,7 @@ const target=[
   'export function ProductVideo() {',
   '  return (',
   '    <Player',
-  '      title="'+tr('Meet Caffold')+'"',
+  '      title="'+tr(localeCopy.meetCaffold)+'"',
   '      poster="/hero.png"',
   '      src="/intro.webm"',
   '      controls',
@@ -358,7 +360,7 @@ const files={
     'export function Homepage() {','  return (','    <main>','      <Intro />','      <ProductVideo />','    </main>','  )','}'
   ],3,'      <Intro />','      <ProductVideo />'],
   'translation':['locales/de.json',['{','  "install": "Installieren"','}'],1,'  "install": "Installieren"','  "install": "Jetzt installieren"'],
-  'readme':['README.md',['# '+tr('Website'),'','## '+tr('Local development'),''],3,'',tr('Run `npm run dev` to start the development server.')]
+  'readme':['README.md',['# '+tr(localeCopy.website),'','## '+tr(localeCopy.localDevelopment),''],3,'',tr(localeCopy.startServer)]
 }
 const laptopView={width:1024,height:640}
 // Only the status bar sits outside the app in the 430 × 932 phone display.
@@ -368,7 +370,7 @@ async function review(browser,url,name,phone=false){
   const desktop=name==='homepage'&&!compact?laptopView:{width:1050,height:540}
   const {page,json}=await openPage(browser,url,phone?phoneView:desktop,phone)
   await installManualLanguageServers(page)
-  const item=name==='translation'?translate:name==='readme'?{...home,title:tr('Run the project'),worktree:{...tree,branch:'main',rootPath:project,linked:false}}:home
+  const item=name==='translation'?translate:name==='readme'?{...home,title:tr(localeCopy.runProject),worktree:{...tree,branch:'main',rootPath:project,linked:false}}:home
   const task={...item,cwd:item.worktree?.rootPath??project,cwdPath:item.worktree?.rootPath??project}
   const repository={rootPath:task.cwd,branch:item.worktree?.branch??'main',dirty:true}
   const changes= name==='homepage'?2:1
@@ -389,9 +391,9 @@ async function review(browser,url,name,phone=false){
   await json('**/api/language-servers/definition',{places:[{
     path:repository.rootPath+'/src/ProductVideo.tsx',name:'ProductVideo.tsx',line:3,character:16,length:12,text:target[2],
   }]})
-  const linesInChat=[user('Show me the change before commit.'),bot({localized:tr('Changed {file} on `{branch}`. No commit.').replace('{file}',path).replace('{branch}',repository.branch)})]
+  const linesInChat=[user(tr(localeCopy.showChanges)),bot(tr(localeCopy.changedFile).replace('{file}',path).replace('{branch}',repository.branch))]
   await openTask(page,json,detail(task,linesInChat))
-  await page.getByRole('button',{name:tr('Working Tree'),exact:true}).click()
+  await page.getByRole('button',{name:tr(localeCopy.workingTree),exact:true}).click()
   const review=page.locator('caffold-task-review')
   await review.locator('button[data-file-tree-relative-path="'+path+'"]').click()
   await expect(review.locator('caffold-diff-viewer .diff-row').first()).toBeVisible()
@@ -399,29 +401,29 @@ async function review(browser,url,name,phone=false){
   if(phone){
     const symbol=review.locator('caffold-diff-viewer .diff-row[data-new-line="4"] .code-name').filter({hasText:/^ProductVideo$/}).first()
     await symbol.tap()
-    await still(page,'phone-menu','Go to definition')
-    await review.locator('caffold-code-name-menu').getByRole('button',{name:tr('Go to definition')}).tap()
+    await still(page,'phone-menu',tr(localeCopy.definition))
+    await review.locator('caffold-code-name-menu').getByRole('button',{name:tr(localeCopy.definition)}).tap()
     await expect(page).toHaveURL(/view=source.*ProductVideo\.tsx.*line=3/)
     await expect(review.locator('caffold-code-viewer .code-name').filter({hasText:/^ProductVideo$/}).first()).toBeVisible()
     await still(page,'phone-definition')
   }
   await page.context().close()
 }
-const exchange=[user('Move the intro below the video.'),bot('I moved ProductVideo above Intro in Homepage.tsx. No commit.'),
-  user('Check at 390 px. Is the play button visible without scrolling? Send the screenshot and result.')]
+const exchange=[user(tr(localeCopy.moveIntro)),bot(tr(localeCopy.movedIntro)),
+  user(tr(contentCopy.mobilePrompt))]
 async function laptop(browser,url){
   await review(browser,url,'homepage')
-  await chat(browser,url,'desktop-request',home,exchange,'Check at 390',laptopView)
+  await chat(browser,url,'desktop-request',home,exchange,tr(localeCopy.mobilePromptMarker),laptopView)
 }
 async function phoneScreens(browser,url){
   await review(browser,url,'homepage',true)
-  await chat(browser,url,'phone-request',home,exchange,'Check at 390',phoneView,true)
+  await chat(browser,url,'phone-request',home,exchange,tr(localeCopy.mobilePromptMarker),phoneView,true)
 }
 async function development(browser,url){
   await chat(browser,url,'parallel',home,[
-    user('Show the separate worktrees for homepage and translation before review.'),
-    bot('**Homepage layout** → `homepage`\n\n**German translation** → `translation-de`\n\nEach has its own working directory. Open Working Tree in each Task before merging.')
-  ],'Each has')
+    user(tr(contentCopy.worktreesPrompt)),
+    bot(tr(localeCopy.separateWorktrees))
+  ],tr(localeCopy.worktreeMarker))
   await laptop(browser,url)
   for(const name of Object.keys(files))if(name!=='homepage')await review(browser,url,name)
   await phoneScreens(browser,url)
@@ -430,10 +432,10 @@ async function development(browser,url){
 async function zones(browser,url){
   for(const name of ['parallel','parallel-done','mobile','mobile-done','weekly-map','gathering','gathering-done'])await board(browser,url,name)
   await chat(browser,url,'desktop-result',home,[
-    user('Move the intro below the video.'),bot('I moved ProductVideo above Intro in Homepage.tsx. No commit.'),
-    user('Check at 390 px. Is the play button visible without scrolling? Send the screenshot and result.'),
-    bot('**390 × 844 · Passed** — The full play button is visible above the fold. Sent the capture to Caffold PM for [playback review](/bots/'+pm.botId+'/board?issue='+key(2)+'). No commit.')
-  ],'Passed')
+    user(tr(localeCopy.moveIntro)),bot(tr(localeCopy.movedIntro)),
+    user(tr(contentCopy.mobilePrompt)),
+    bot(tr(localeCopy.playbackResult).replace('{issue}', '/bots/'+pm.botId+'/board?issue='+key(2)))
+  ],tr(localeCopy.passedMarker))
 }
 async function actions(browser,url){
   const {page,json}=await openPage(browser,url,{width:1000,height:580})
@@ -441,39 +443,39 @@ async function actions(browser,url){
   await weeklyDetail(json,pm.botId,running)
   await json('**/api/bots/*/schedule-runs*',{runs:[{runId:id(510),schedule:running,
     scheduledAt:'2026-12-14T00:00:00Z',attemptedAt:'2026-12-14T00:00:02Z',result:'accepted',reason:null}],nextCursor:null})
-  await openTask(page,json,detail(pm,[user('Follow Homepage layout.'),bot('Subscribed. I will review the capture before moving the card.')]))
+  await openTask(page,json,detail(pm,[user(tr(docsCopy.followPrompt)),bot(tr(localeCopy.subscribedCapture))]))
   await page.waitForFunction(()=>window.__botTaskListSource?.readyState===1)
   await page.evaluate(list=>window.__botTaskListSource.emit('bot-task-list-snapshot',list),
     {botId:pm.botId,sections:[{id:'website',name:'caffold-website',tasks:[activeListTask(home)]}],unsectioned:[]})
-  await page.locator('caffold-bot-subscribed-tasks').getByRole('button',{name:tr('Subscribed Tasks')}).click()
-  await still(page,'subscriptions','Homepage layout')
+  await page.locator('caffold-bot-subscribed-tasks').getByRole('button',{name:tr(localeCopy.subscriptions)}).click()
+  await still(page,'subscriptions',tr(fixtureCopy.homepageLayout))
   await page.keyboard.press('Escape')
   const automation=page.locator('caffold-bot-automation')
   await page.evaluate(list=>window.__botScheduleListSource.emit('bot-schedule-list-snapshot',list),{botId:pm.botId,schedules:[running]})
   await automation.locator('[popovertarget="automation"]').click()
-  await still(page,'automation','Monday')
+  await still(page,'automation',tr(localeCopy.monday))
   await automation.locator('.history').click()
   await automation.locator('.run').first().click()
   await expect(automation.locator('.details dl')).toContainText(running.timeZone)
-  await still(page,'history','Monday')
+  await still(page,'history',tr(localeCopy.monday))
   await page.context().close()
 }
 async function resources(browser,url){
   const {page,json}=await openPage(browser,url,{width:1000,height:575})
   await mkdir(dir('work/'+project+'/materials'),{recursive:true})
-  await writeFile(dir('work/'+project+'/materials/Brief.md'),tr('# Homepage review\n\n- **B** · Video before introduction\n- Check playback at 390 px\n- Next: review tablet layout'))
+  await writeFile(dir('work/'+project+'/materials/Brief.md'),tr(localeCopy.brief))
   await json('**/api/bots/*/files-root',{path:project+'/materials'})
-  await openTask(page,json,detail(pm,[user('Keep the review brief.'),bot('I saved Brief.md in Files.')]))
-  await page.locator('caffold-bot-header').getByRole('button',{name:tr('Files'),exact:true}).click()
+  await openTask(page,json,detail(pm,[user(tr(localeCopy.keepBrief)),bot(tr(localeCopy.savedBrief))]))
+  await page.locator('caffold-bot-header').getByRole('button',{name:tr(localeCopy.files),exact:true}).click()
   await page.locator('caffold-bot-files').getByText('Brief.md',{exact:true}).first().click()
-  await still(page,'bot-files','Homepage review')
+  await still(page,'bot-files',tr(localeCopy.briefTitle))
   await page.context().close()
 }
 async function evidence(browser,url){
   const {page,json}=await openPage(browser,url,{width:1030,height:550})
   await writeFile(dir('work/'+project+'/package.json'),JSON.stringify({name:'caffold-website',private:true,scripts:{dev:'vite'}},null,2))
-  await openTask(page,json,detail({...home,title:tr('Run the project'),worktree:null},[user('How do I run the project?'),bot('Check package.json line 5 for npm run dev.')]))
-  await page.getByRole('button',{name:new RegExp('^('+tr('Working Tree')+'|'+tr('Review')+')$')}).first().click()
+  await openTask(page,json,detail({...home,title:tr(localeCopy.runProject),worktree:null},[user(tr(localeCopy.runQuestion)),bot(tr(localeCopy.runAnswer))]))
+  await page.getByRole('button',{name:new RegExp('^('+tr(localeCopy.workingTree)+'|'+tr(localeCopy.review)+')$')}).first().click()
   await page.getByText('package.json',{exact:true}).first().click()
   await still(page,'source-package','vite')
   await page.context().close()
@@ -484,7 +486,7 @@ async function closed(browser,url){
   const card=graph.issues.shift()
   await json('**/api/bots/*/closed-issues*',{issues:[{...card,labels:graph.labels.filter(l=>card.labelIds.includes(l.labelId)),listId:null,listPosition:null,closedAt:new Date(now-50000).toISOString()}],nextCursor:null})
   await openTask(page,json,{...detail(pm,[]),events:[]})
-  await page.getByRole('button',{name:tr('Board'),exact:true}).click()
+  await page.getByRole('button',{name:tr(localeCopy.board),exact:true}).click()
   await page.waitForFunction(()=>window.__botBoardSource?.readyState===1)
   await page.waitForFunction(()=>window.__botScheduleListSource?.readyState===1)
   await page.evaluate(g=>{
@@ -499,12 +501,12 @@ async function closed(browser,url){
 }
 async function menus(browser,url){
   const {page,json}=await openPage(browser,url,{width:1060,height:630})
-  await openTask(page,json,detail(home,[user('Which change is ready?'),bot('Homepage.tsx puts ProductVideo first on the homepage branch. Ready for review.')]))
-  await page.getByRole('button',{name:tr('Task list actions')}).click()
-  await still(page,'task-menu','New Task')
+  await openTask(page,json,detail(home,[user(tr(fixtureCopy.reviewQuestion)),bot(tr(fixtureCopy.reviewAnswer))]))
+  await page.getByRole('button',{name:tr(localeCopy.taskListActions)}).click()
+  await still(page,'task-menu',tr(localeCopy.newTask))
   await page.keyboard.press('Escape')
-  await page.getByRole('button',{name:tr('Task details')}).click()
-  await still(page,'task-details','Archive task')
+  await page.getByRole('button',{name:tr(fixtureCopy.taskDetails)}).click()
+  await still(page,'task-details',tr(localeCopy.archiveTask))
   await page.keyboard.press('Escape')
   await page.keyboard.press('f')
   await still(page,'action-hints')
@@ -527,12 +529,12 @@ async function boards(browser,url){
 async function showNote(browser,url,owner,number,name,scene,text,content){
   const {page,json}=await openPage(browser,url,{width:965,height:575})
   const dir={id:id(903),name:'Bots',parentId:null,updatedAtMs:now}
-  const note={id:id(number),directoryId:dir.id,name:tr(name),updatedAtMs:now}
+  const note={id:id(number),directoryId:dir.id,name,updatedAtMs:now}
   const author={taskId:owner.taskId,displayName:owner.title,state:'active'}
   await page.route(/\/api\/notes(?:\?|$)/,route=>route.fulfill({json:new URL(route.request().url()).searchParams.get('directoryId')===dir.id
     ? {directories:[],notes:[note]} : {directories:[{...dir,directoryCount:0,noteCount:1}],notes:[]}}))
   await json('**/api/notes/'+note.id,{...note,createdAtMs:now,updatedBy:author,createdBy:author,version:1,location:[dir],
-    content:tr(content)})
+    content})
   await page.goto('/notes/'+note.id)
   await still(page,scene,text)
   await page.context().close()
@@ -540,17 +542,17 @@ async function showNote(browser,url,owner,number,name,scene,text,content){
 }
 
 async function results(browser,url){
-  await showNote(browser,url,pm,905,'Codex CLI check','weekly-note','21 Dec',
-    '# Weekly check · Sample\n\n[Codex CLI releases](https://github.com/openai/codex/releases) · fictional versions\n\n| Monday | Baseline | Impact |\n| --- | --- | --- |\n| 7 Dec | A | None |\n| 14 Dec | B | New required option |\n\n**Next · 21 Dec at 09:00 Asia/Seoul**\n\nTest the launch command before upgrading.')
+  await showNote(browser,url,pm,905,tr(fixtureCopy.codexCheck),'weekly-note',tr(localeCopy.nextRunMarker),
+    tr(localeCopy.weeklyNote))
   for(const task of cast){
     const {page,json}=await openPage(browser,url,{width:486,height:570})
     await openTask(page,json,detail({...task,cwd:task.worktree.rootPath,cwdPath:task.worktree.rootPath},[
-      user('Show your branch and changed file.'),
-      bot({localized:tr('**{branch}** · {file} only. No commit.').replace('{branch}',task.worktree.branch).replace('{file}',task===home?'src/Homepage.tsx':'locales/de.json')})
+      user(tr(contentCopy.branchPrompt)),
+      bot(tr(localeCopy.branchSummary).replace('{branch}',task.worktree.branch).replace('{file}',task===home?'src/Homepage.tsx':'locales/de.json'))
     ]))
-    await page.getByRole('button',{name:tr('Task details')}).click()
+    await page.getByRole('button',{name:tr(fixtureCopy.taskDetails)}).click()
     await page.locator('[data-task-info-field="location"]').first().click()
-    await still(page,'branch-'+task.worktree.branch,'Archive task')
+    await still(page,'branch-'+task.worktree.branch,tr(localeCopy.archiveTask))
     await page.context().close()
   }
 }

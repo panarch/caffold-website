@@ -1,8 +1,8 @@
 // Apache-2.0 · Caffold frontend/keyboard-navigation/{model,components/hud}.ts,
 // keyboard-navigation.ts and scroll-scope.ts. Adapted for a document scrollport
 // and explicit site-owned regions. This site has at most one code per letter.
-import { translator } from "./translations.js";
-import type { DisplayLocale } from "./locales.js";
+import { copy as localeCopy } from "./scroll.locale.js";
+import { translator, type DisplayLocale } from "./locales.js";
 import { intersectRects, sortByVisualOrder, TASK_HINT_ALPHABET, type Rect } from "./hint-model.js";
 
 interface Surface {
@@ -69,7 +69,7 @@ function capture(): Surface[] {
 
 function label() {
   const t = translator(document.documentElement.lang as DisplayLocale);
-  return t("스크롤","Scroll","تمرير");
+  return t(localeCopy.scroll);
 }
 
 function closeSelector() {

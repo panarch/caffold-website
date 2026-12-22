@@ -16,6 +16,12 @@ export const displayLanguages = {
   ar: "العربية",
 } as const;
 export type DisplayLocale = keyof typeof displayLanguages;
+type LocalizedText = Readonly<Record<DisplayLocale, string>>;
+export type Messages = Readonly<Record<string, LocalizedText>>;
+
+export function translator(locale: DisplayLocale) {
+  return (text: LocalizedText): string => text[locale];
+}
 
 export function isDisplayLocale(value: unknown): value is DisplayLocale {
   return typeof value === "string" && Object.hasOwn(displayLanguages, value);

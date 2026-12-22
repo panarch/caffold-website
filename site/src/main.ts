@@ -1,3 +1,4 @@
+import { copy as localeCopy } from "./main.locale.js";
 import {context, entry, featureShots, instructions, outcome, sequences} from "./paths.js";
 import {scenes, sceneNotes} from "./scenes.js";
 import { LitElement, html, nothing } from "lit";
@@ -128,7 +129,7 @@ class CaffoldSite extends LitElement {
     this.docs = manual(this.locale);
     document.documentElement.lang = this.locale;
     loadTypeface(this.locale);
-    document.querySelector(".action-hint-dialog")!.ariaLabel = this.copy.t("동작 힌트","Action Hints","تلميحات الإجراءات");
+    document.querySelector(".action-hint-dialog")!.ariaLabel = this.copy.t(localeCopy.actionHints);
     document.documentElement.dir = this.locale === "ar" ? "rtl" : "ltr";
     const page = this.path.split("/")[0] as keyof typeof this.copy.nav;
     const title = this.docs.find(item => this.path === "docs/" + item.id)?.title ?? this.copy.nav[page];
@@ -279,7 +280,7 @@ class CaffoldSite extends LitElement {
 
   private pages() {
     const {nav,t} = this.copy;
-    return html`<nav class="pages" aria-label=${t("페이지","Pages","الصفحات")}>
+    return html`<nav class="pages" aria-label=${t(localeCopy.pages)}>
       ${Object.entries(nav).map(([key,label]) => html`
         <a data-hint href=${this.url(key)} aria-current=${this.path.split("/")[0] === key ? "page" : "false"}>${label}</a>`)}
     </nav>`;
@@ -311,22 +312,22 @@ class CaffoldSite extends LitElement {
         <dt dir="ltr">${keys.split(" ").map(key => html`<kbd>${key}</kbd>`)}</dt>
         <dd>${label}</dd>
       </div>`;
-    return this.panel("shortcuts", t("키보드 단축키", "Keyboard shortcuts", "اختصارات لوحة المفاتيح"), html`
-      <small>${this.hints ? t("입력란 밖에서 사용할 수 있습니다.", "Available outside text fields.", "تعمل خارج حقول الكتابة.") : t("단축키가 꺼져 있습니다. 사이트 설정에서 켜세요.", "Shortcuts are off. Enable them in Preferences.", "الاختصارات معطلة. فعّلها من التفضيلات.")}</small>
+    return this.panel("shortcuts", t(localeCopy.shortcuts), html`
+      <small>${this.hints ? t(localeCopy.shortcutScope) : t(localeCopy.shortcutsDisabled)}</small>
       <dl>
-        ${row("F", t("동작 코드를 표시합니다. 코드를 입력하면 실행됩니다.", "Show action hints. Type a code to activate it.", "اعرض الإجراءات واكتب الرمز لتنفيذ الإجراء."))}
-        ${row("Backspace", t("입력한 코드에서 마지막 글자 지우기", "Remove the last letter of a hint code", "حذف آخر حرف من الرمز"))}
-        ${row("S", t("스크롤할 영역 선택 또는 다시 선택", "Select or reselect a scroll area", "اختيار منطقة التمرير أو تغييرها"))}
-        ${row("?", t("이 도움말 열기·닫기", "Show or hide this help", "فتح هذه المساعدة أو إغلاقها"))}
-        ${row("Esc", t("모드 종료 또는 창 닫기", "Exit the mode or close the dialog", "الخروج من الوضع أو إغلاق النافذة"))}
+        ${row("F", t(localeCopy.showHints))}
+        ${row("Backspace", t(localeCopy.removeHintLetter))}
+        ${row("S", t(localeCopy.selectScrollArea))}
+        ${row("?", t(localeCopy.toggleHelp))}
+        ${row("Esc", t(localeCopy.exitMode))}
       </dl>
       <section>
-        <h3>${t("영역을 선택한 뒤", "With a scroll area selected", "بعد اختيار منطقة التمرير")}</h3>
+        <h3>${t(localeCopy.scrollMode)}</h3>
         <dl>
-          ${row("J K", t("조금 아래로 / 위로", "Scroll down / up a little", "قليلا إلى أسفل / أعلى"))}
-          ${row("D U", t("반 화면 아래로 / 위로", "Half a page down / up", "نصف صفحة إلى أسفل / أعلى"))}
-          ${row("H L", t("가로로 긴 내용에서 왼쪽 / 오른쪽", "Left / right in wide content", "إلى اليسار / اليمين في المحتوى العريض"))}
-          ${row("F", t("동작 힌트로 전환", "Switch to action hints", "التبديل إلى تلميحات الإجراءات"))}
+          ${row("J K", t(localeCopy.scrollLine))}
+          ${row("D U", t(localeCopy.scrollHalfPage))}
+          ${row("H L", t(localeCopy.scrollHorizontal))}
+          ${row("F", t(localeCopy.switchToHints))}
         </dl>
       </section>`);
   }
@@ -334,11 +335,11 @@ class CaffoldSite extends LitElement {
   private options() {
     const { t } = this.copy;
     const modes: Record<Theme, string> = {
-      system: t("시스템", "System", "النظام"), light: t("라이트", "Light", "فاتح"), dark: t("다크", "Dark", "داكن"),
+      system: t(localeCopy.system), light: t(localeCopy.light), dark: t(localeCopy.dark),
     };
-    return this.panel("options",t("사이트 설정","Preferences","التفضيلات"),html`
+    return this.panel("options",t(localeCopy.preferences),html`
         <section>
-          <h3>${t("언어", "Language", "اللغة")}</h3>
+          <h3>${t(localeCopy.language)}</h3>
           <div class="segments language-grid">${languages.map(locale => html`
             <a data-hint lang=${locale} dir=${locale==="ar"?"rtl":"ltr"} aria-current=${this.locale === locale ? "true" : "false"}
               href=${this.url(this.path, locale) + location.hash}
@@ -346,7 +347,7 @@ class CaffoldSite extends LitElement {
           </div>
         </section>
         <section>
-          <h3>${t("테마", "Theme", "السمة")}</h3>
+          <h3>${t(localeCopy.theme)}</h3>
           <div class="segments">${themes.map(mode => html`
             <button data-hint aria-pressed=${this.theme === mode} @click=${() => {
               this.theme = mode;
@@ -361,17 +362,17 @@ class CaffoldSite extends LitElement {
             this.hints = !this.hints;
             remember("hints", this.hints ? "on" : "off");
             this.requestUpdate();
-          }}>${t("키보드 단축키", "Keyboard shortcuts", "اختصارات لوحة المفاتيح")}<span class="toggle"></span></button>
-          <small>${t("F로 동작을 선택하세요. S로 스크롤할 영역을 선택합니다. 한 곳이면 바로 시작합니다.", "Use F for actions. S selects a scrolling area or starts immediately if only one can scroll.", "اضغط F للإجراءات وS لاختيار منطقة التمرير. يبدأ مباشرة إذا كانت هناك منطقة واحدة.")}</small>
-          <small>${t("J/K 아래·위, D/U 반 화면, H/L 왼쪽·오른쪽. S로 다시 선택하고 F로 동작으로 바꾸거나 Esc로 종료하세요.", "J/K down/up, D/U half a page, H/L left/right. S reselects, F switches to actions, Esc exits.", "J وK للأسفل والأعلى، D وU لنصف صفحة، H وL لليسار واليمين. S لإعادة الاختيار وF للإجراءات وEsc للخروج.")}</small>
+          }}>${t(localeCopy.shortcuts)}<span class="toggle"></span></button>
+          <small>${t(localeCopy.shortcutIntro)}</small>
+          <small>${t(localeCopy.scrollKeys)}</small>
           <button data-hint class="help-link" aria-haspopup="dialog" aria-controls="shortcuts" @click=${this.toggleHelp}>
-            ${t("단축키 보기", "View shortcuts", "عرض الاختصارات")} <kbd>?</kbd>
+            ${t(localeCopy.viewShortcuts)} <kbd>?</kbd>
           </button>
         </section>`);
   }
 
   private closeButton(beforeClose?: (dialog: HTMLDialogElement) => Promise<void>) {
-    return html`<button data-hint class="tool" aria-label=${this.copy.t("닫기", "Close", "إغلاق")}
+    return html`<button data-hint class="tool" aria-label=${this.copy.t(localeCopy.close)}
       @click=${async (e: MouseEvent) => {
         const dialog = (e.currentTarget as HTMLElement).closest("dialog")!;
         if (beforeClose) await beforeClose(dialog);
@@ -385,10 +386,10 @@ class CaffoldSite extends LitElement {
       <a data-hint class="brand" href=${this.url()}><img src="/assets/caffold.png" alt=""><span lang="en" dir="ltr">Caffold</span></a>
       ${this.narrow.matches ? nothing : this.pages()}
       <div class="actions">
-        <button data-hint class="preferences" aria-label=${t("언어, 테마 및 단축키","Language, theme and keyboard","اللغة والسمة ولوحة المفاتيح")} @click=${(e: Event) => this.open("options",e)}>
+        <button data-hint class="preferences" aria-label=${t(localeCopy.preferenceLabel)} @click=${(e: Event) => this.open("options",e)}>
           ${icon("globe")} ${this.narrow.matches ? nothing : html`${displayLanguages[this.locale]} ${icon("chevron-down")}`}
         </button>
-        <button data-hint class="tool theme" aria-label=${t("테마 전환","Switch theme","تبديل السمة")}
+        <button data-hint class="tool theme" aria-label=${t(localeCopy.switchTheme)}
           @click=${() => {
             this.theme = this.palette === "light" ? "dark" : "light";
             remember("theme", this.theme);
@@ -403,21 +404,21 @@ class CaffoldSite extends LitElement {
 
   private home() {
     const { t, nav } = this.copy;
-    const play = t("Caffold 소개 영상 재생", "Play the Caffold introduction", "تشغيل فيديو التعريف بـ Caffold");
+    const play = t(localeCopy.playIntro);
     const fullscreen = this.movieExpanded
-      ? t("전체화면 종료", "Exit fullscreen", "الخروج من ملء الشاشة")
-      : t("전체화면", "Enter fullscreen", "ملء الشاشة");
+      ? t(localeCopy.exitFullscreen)
+      : t(localeCopy.enterFullscreen);
     return html`<div class="shell home">
       <div class="home-hero">
         <section class="intro">
           <a data-hint class="release" href=${this.url("changelog")}><bdi>v0.36.0</bdi>
-            ${t("보드에 리스트와 박스 추가", "Lists and boxes on the board", "قوائم ومربعات جديدة للوحة")} ${icon("chevron-right")}</a>
-          <h1>${t("여러 작업을 맡기고,", "Delegate the work.", "وزّع المهام،")} <span>${t("다음 결정은 한곳에서.", "Decide in one place.", "واتخذ قراراتك في مكان واحد.")}</span></h1>
-          <p><span class="host-intro">${t("내 Mac이나 Linux에서 쓰던 에이전트로 시작하세요.", "Run your coding agents on your own Mac or Linux machine.", "شغّل وكلاء البرمجة على جهاز Mac أو Linux الخاص بك.")}</span>
-          ${t("원하는 결과를 이야기하세요. 봇이 일을 나누고 에이전트가 시안을 준비합니다.", "Describe what you want. A bot can split up the work and have agents prepare options.", "صف هدفك. يمكن للبوت تقسيم العمل وتكليف الوكلاء بإعداد الخيارات.")}</p>
+            ${t(localeCopy.releaseBadge)} ${icon("chevron-right")}</a>
+          <h1>${t(localeCopy.heroDelegate)} <span>${t(localeCopy.heroDecide)}</span></h1>
+          <p><span class="host-intro">${t(localeCopy.heroHost)}</span>
+          ${t(localeCopy.heroDescription)}</p>
           <div class="buttons">
             ${this.anchor("get-started", nav["get-started"], "primary")}
-            ${this.anchor("features", t("기능 둘러보기", "Explore features", "استكشف الميزات"), "secondary", "#workspace")}
+            ${this.anchor("features", t(localeCopy.exploreFeatures), "secondary", "#workspace")}
           </div>
         </section>
         <button data-hint id="play" class="poster" aria-label=${play} ?data-played=${this.moviePlayed}
@@ -426,41 +427,41 @@ class CaffoldSite extends LitElement {
           <span class="play-icon" aria-hidden="true">${icon("play")}</span>
         </button>
         <div class="caption">
-          <span>${t("Caffold PM의 프로젝트 보드", "Caffold PM’s project board", "لوحة مشروع Caffold PM")}</span>
-          ${this.anchor("features", t("작업 공간 살펴보기", "Explore Workspace", "استكشف مساحة العمل"), "inline", "#workspace")}
+          <span>${t(localeCopy.pmBoard)}</span>
+          ${this.anchor("features", t(localeCopy.exploreWorkspace), "inline", "#workspace")}
         </div>
       </div>
       ${this.sectionLinks("home")}
       <section data-section tabindex="-1" id="workspace" class="spotlight">
         <div><p class="eyebrow">${this.copy.featureNames.workspace}</p>
-          <h2>${t("봇이 정리한 일을 한눈에", "See how your bot organizes the work", "نظرة سريعة على المهام التي نظّمها البوت")}</h2>
-          <p>${t("홈페이지 개편을 맡은 PM 봇이 시안 선택과 재생 검사를 나눴습니다. 두 안이 도착하면 담당 작업에서 마음에 드는 쪽을 선택합니다.", "The PM bot separates the design decision from the playback check. When both layouts arrive, choose one in the linked task.", "فصل بوت إدارة المشروع اختيار التصميم عن اختبار التشغيل. اختر أحد التصميمين في المهمة المرتبطة.")}</p>
-          ${this.anchor("use-cases/pm", t("PM 봇 활용 사례", "See the PM bot workflow", "جرّب دور مدير المشروع"), "inline")}
+          <h2>${t(localeCopy.workspaceHeadline)}</h2>
+          <p>${t(localeCopy.workspaceDetail)}</p>
+          ${this.anchor("use-cases/pm", t(localeCopy.pmWorkflow), "inline")}
         </div>
         ${this.scene("bot-delegate")}
       </section>
       <section data-section tabindex="-1" id="anywhere" class="spotlight mobile-feature">
         <div><p class="eyebrow">${this.copy.featureNames.anywhere}</p>
-          <h2>${t("책상을 떠나도 같은 Task", "Pick up on your phone", "تابع المهمة على هاتفك")}</h2>
-          <p>${t("호스트를 켜 두고 비공개 주소로 접속하세요. 바뀐 파일을 폰에서 읽고 같은 대화에 다음 요청을 보낼 수 있습니다.", "Keep your host awake and connect over its private address. Read the diff and send a follow-up in the same conversation.", "أبق المضيف مستيقظا واتصل بعنوانه الخاص. راجع الفروق وأرسل توجيها في المحادثة نفسها.")}</p>
-          ${this.anchor("use-cases/mobile", t("기기를 바꿔 검토하기", "Review across devices", "المراجعة على الهاتف"), "inline")}
+          <h2>${t(localeCopy.anywhereHeadline)}</h2>
+          <p>${t(localeCopy.anywhereDetail)}</p>
+          ${this.anchor("use-cases/mobile", t(localeCopy.reviewDevices), "inline")}
         </div>
         ${this.devices()}
       </section>
       <section data-section tabindex="-1" id="agents" class="spotlight">
         <div><p class="eyebrow">${this.copy.featureNames.agents}</p>
-          <h2>${t("작업마다 어울리는 에이전트로", "Pick an agent for each Task", "اختر وكيلا لكل مهمة")}</h2>
+          <h2>${t(localeCopy.agentsHeadline)}</h2>
           <div class="agent-list">${agents.map(a=>html`<bdi>${a}</bdi>`)}</div>
-          <p>${t("모델을 바꿔도 파일을 열고 변경을 검토하는 곳은 같습니다.", "Choose a different model and keep the same file and review tools.", "اختر نموذجا مختلفا واستخدم أدوات الملفات والمراجعة نفسها.")}</p>
+          <p>${t(localeCopy.agentsDetail)}</p>
           <div class="links">${this.anchor("features",this.copy.featureNames.agents,"inline","#agents")}
             ${this.anchor("features",this.copy.featureNames.development,"inline","#development")}</div>
         </div>
         ${this.scene("agents")}
       </section>
       <section data-section tabindex="-1" id="next" class="agents">
-        <h2>${t("다음에는 무엇을 맡길까요?", "What will you delegate next?", "ما الذي ستفوّضه تاليا؟")}</h2>
+        <h2>${t(localeCopy.nextHeadline)}</h2>
         <div class="links">${this.copy.cases.slice(3).map(story=>this.anchor("use-cases/"+story.id,story.title,"inline"))}</div>
-        <p>${t("Mac이나 Linux 호스트와 에이전트 CLI 하나면 시작할 수 있습니다.", "Start with a Mac or Linux host and one supported agent CLI.", "ابدأ بجهاز Mac أو Linux وأداة وكيل واحدة مدعومة.")}</p>
+        <p>${t(localeCopy.nextDetail)}</p>
         <div class="buttons">${this.anchor("get-started", nav["get-started"], "primary")}${this.anchor("use-cases", nav["use-cases"], "secondary")}</div>
       </section>
     </div>
@@ -485,7 +486,7 @@ class CaffoldSite extends LitElement {
       }}
       @click=${(e: MouseEvent) => { if (e.target === e.currentTarget) (e.target as HTMLDialogElement).close(); }}>
       <div class="movie-inner"><div class="line">
-        <strong>${t("Caffold 소개 영상", "Introducing Caffold", "فيديو التعريف بـ Caffold")}</strong>
+        <strong>${t(localeCopy.videoTitle)}</strong>
         <div class="actions">
           <button class="tool fullscreen" aria-label=${fullscreen} title=${fullscreen}
             @click=${this.toggleMovieFullscreen}>${icon(this.movieExpanded ? "minimize" : "maximize")}</button>
@@ -505,7 +506,7 @@ class CaffoldSite extends LitElement {
             this.movieFailed = true;
             this.requestUpdate();
           }}></video>
-        ${this.movieFailed ? html`<p role="alert">${t("영상을 불러오지 못했습니다. 창을 닫고 다시 재생해 주세요.", "Video unavailable. Close the player and try again.", "تعذر تحميل الفيديو. أغلق المشغّل وحاول مجددا.")}</p>` : nothing}</div>
+        ${this.movieFailed ? html`<p role="alert">${t(localeCopy.videoUnavailable)}</p>` : nothing}</div>
     </dialog>`;
   }
 
@@ -541,7 +542,7 @@ class CaffoldSite extends LitElement {
     const description=scenes(this.locale)[id];
     return html`<figure class="scene" data-scene=${id}>
       <button class="scene-open" data-hint aria-haspopup="dialog" aria-controls="preview"
-        aria-label=${t("이미지 크게 보기","View larger image","عرض الصورة بحجم أكبر")+" · "+description}
+        aria-label=${t(localeCopy.viewLarger)+" · "+description}
         @click=${(event:Event)=>{
           this.preview={id,compact:!!useSmall,description};
           this.zoomed=false;
@@ -575,8 +576,8 @@ class CaffoldSite extends LitElement {
   private imageViewer() {
     const {t}=this.copy;
     const current=this.preview;
-    const name=t("제품 화면","Product screenshot","لقطة التطبيق");
-    const zoom=this.zoomed?t("화면에 맞추기","Fit to screen","ملاءمة الشاشة"):t("원본 크기","Actual size","الحجم الأصلي");
+    const name=t(localeCopy.screenshot);
+    const zoom=this.zoomed?t(localeCopy.fitScreen):t(localeCopy.actualSize);
     return html`<dialog id="preview" aria-label=${name} ?data-zoomed=${this.zoomed}
       @close=${(e:Event)=>{
         if((e.target as HTMLDialogElement).open)return;
@@ -605,17 +606,17 @@ class CaffoldSite extends LitElement {
       ${this.scene(chat?"desktop-request":"diff-homepage",false)}
       ${this.scene(chat?"phone-request":"phone-diff")}
     </div>
-      ${chat?html`<small class="sample">${t("홈페이지 레이아웃에 보낸 재검사 요청이 두 기기에 함께 보입니다.","Both devices show the same request in Homepage layout.","يظهر طلب الفحص نفسه في تخطيط الصفحة الرئيسية على الجهازين.")}</small>`:nothing}
+      ${chat?html`<small class="sample">${t(localeCopy.deviceCaption)}</small>`:nothing}
     </div>`;
   }
 
   private versions() {
     const {t}=this.copy;
-    const versions=["0.155.1","2.1.259","1.0.98","1.5.23",t("별도 하한 없음","No listed minimum","غير محدد"),"1.4.28"];
-    const settings=t("설정","Settings","الإعدادات");
+    const versions=["0.155.1","2.1.259","1.0.98","1.5.23",t(localeCopy.noMinimum),"1.4.28"];
+    const settings=t(localeCopy.settings);
     const checks=["codex","claude","grok","agy","copilot login",
-      t("CLI와 데몬 모두 1.x","CLI and daemon on 1.x","الأداة والخادم بإصدار 1.x")];
-    return html`<table class="cli"><thead><tr><th>${t("에이전트","Agent","الوكيل")}</th><th>${t("최소 버전","Minimum","الحد الأدنى")}</th><th>${t("호스트에서 확인","On the host","على المضيف")}</th></tr></thead>
+      t(localeCopy.museVersions)];
+    return html`<table class="cli"><thead><tr><th>${t(localeCopy.agent)}</th><th>${t(localeCopy.minimum)}</th><th>${t(localeCopy.onHost)}</th></tr></thead>
       <tbody>${agents.map((a,i)=>html`<tr>
         <th scope="row"><bdi>${a}</bdi></th><td><bdi>${versions[i]}</bdi></td>
         <td><bdi>${checks[i]}</bdi><small>${settings} ${this.locale==="ar"?"←":"→"} <bdi>${a==="Claude Code"?"Claude":a}</bdi></small></td>
@@ -640,14 +641,14 @@ class CaffoldSite extends LitElement {
     return this.sidebar(nav[page], current, html`
       ${isDocs ? html`
         <label class="search-field">${icon("search")}
-          <input data-hint type="search" aria-label=${t("문서 검색","Search docs","بحث في الوثائق")}
-            placeholder=${t("문서 검색","Search docs","بحث في الوثائق")} .value=${this.filter}
+          <input data-hint type="search" aria-label=${t(localeCopy.searchDocs)}
+            placeholder=${t(localeCopy.searchDocs)} .value=${this.filter}
             @input=${(e: InputEvent) => {
               this.filter = (e.target as HTMLInputElement).value;
               this.requestUpdate();
             }}>
         </label>
-        ${!filtered.length ? html`<p role="status">${t("일치하는 문서가 없습니다.", "No matching documents.", "لا توجد نتائج.")}</p>` : nothing}
+        ${!filtered.length ? html`<p role="status">${t(localeCopy.noResults)}</p>` : nothing}
         <nav class="files">${filtered.map((doc, index) => html`
           ${filtered[index-1]?.group !== doc.group ? html`<h3>${icon("folder-open")} ${doc.group}</h3>` : nothing}
           <a data-hint href=${this.url("docs/"+doc.id)+doc.hash} aria-current=${doc.id === selected ? "page" : "false"}>
@@ -676,22 +677,22 @@ class CaffoldSite extends LitElement {
   private sectionLinks(page: "get-started" | "changelog" | "home") {
     const {nav,t} = this.copy;
     const items = page === "get-started" ? [
-      ["install", t("설치","Installation","التثبيت")],
-      ["connect", t("에이전트 연결","Connect an agent","ربط وكيل")],
-      ["first-task", t("첫 요청","First request","الطلب الأول")],
-      ["evidence", t("근거 확인","Verify the source","التحقق من المصدر")],
-      ["optional", t("선택 실습","Optional exercise","تدريب اختياري")],
+      ["install", t(localeCopy.installation)],
+      ["connect", t(localeCopy.connectAgent)],
+      ["first-task", t(localeCopy.firstRequest)],
+      ["evidence", t(localeCopy.verifySource)],
+      ["optional", t(localeCopy.exercise)],
     ] : page === "changelog" ? [
       ["v0-36-0","v0.36.0"],
-      ["board",t("리스트와 박스","Lists and boxes","القوائم والمربعات")],
-      ["across-boards",t("다른 보드 확인","Other boards","اللوحات الأخرى")],
+      ["board",t(localeCopy.listsAndBoxes)],
+      ["across-boards",t(localeCopy.otherBoards)],
     ] : [
       ["workspace",this.copy.featureNames.workspace],["anywhere",this.copy.featureNames.anywhere],["agents",this.copy.featureNames.agents],
-      ["next",t("다음 단계","Next steps","الخطوات التالية")],
+      ["next",t(localeCopy.nextSteps)],
     ];
     const active = items.find(([id])=>id === this.section) ?? items[0];
     const home = page === "home";
-    const title = home ? t("둘러보기","Explore","استكشف") : nav[page];
+    const title = home ? t(localeCopy.explore) : nav[page];
     const links = page==="changelog" ? html`<nav class="chapters" aria-label=${title}>
       <a data-hint class="version" href=${this.url(page)+"#"+items[0][0]} aria-current=${active===items[0]?"location":"false"}>v0.36.0</a>
       <div class="subsections" role="group" aria-label="v0.36.0">${items.slice(1).map(([id,label])=>html`<a data-hint href=${this.url(page)+"#"+id} aria-current=${active[0]===id?"location":"false"}>${label}</a>`)}</div>
@@ -749,7 +750,7 @@ class CaffoldSite extends LitElement {
             current.id==="workspace" ? (i===1?nothing:this.scene(shots[i===0?1:2])) : this.scene(shots[i+1])}`)}
         <div class="next">${this.anchor("use-cases/"+story.id, "0"+(stories.indexOf(story)+1)+" · "+story.title, "primary")}
           <div class="links">${[current.doc,...more[current.id]].map(doc=>this.docLink(doc))}</div></div>
-        <h2>${t("다른 기능", "More features", "ميزات أخرى")}</h2>
+        <h2>${t(localeCopy.moreFeatures)}</h2>
         <div class="overview">${features.filter(item => item !== current).map(item => html`
           <a data-hint href=${this.url("features")+"#"+item.id}>
             ${icon(item.icon)}<span><b>${item.name}</b>${item.title}</span>${icon("chevron-right")}
@@ -765,23 +766,23 @@ class CaffoldSite extends LitElement {
 
   private snippet(text: string, command?: "macOS"|"Linux") {
     const {t} = this.copy;
-    const copy = t("복사", "Copy", "نسخ");
+    const copy = t(localeCopy.copy);
     async function write(event: MouseEvent) {
       const btn = event.currentTarget as HTMLButtonElement;
       const status = btn.querySelector("span")!;
       clearTimeout(Number(btn.dataset.timer));
       try {
         await navigator.clipboard.writeText(text);
-        status.textContent = t("복사됨", "Copied", "تم النسخ");
+        status.textContent = t(localeCopy.copied);
       } catch {
         const selection = window.getSelection();
         selection?.selectAllChildren(btn.previousElementSibling!);
-        status.textContent = t("직접 복사", "Copy manually", "انسخ يدويا");
+        status.textContent = t(localeCopy.copyManually);
       }
       btn.dataset.timer=String(setTimeout(() => { status.textContent = ""; }, 1800));
     }
     return html`<div class="snippet">
-      ${command ? html`<code dir="ltr" data-scroll=${t("{os} 설치 명령","{os} install command","أمر تثبيت {os}").replace("{os}",command)}>${text}</code>` : html`<p>${text}</p>`}
+      ${command ? html`<code dir="ltr" data-scroll=${t(localeCopy.installCommand).replace("{os}",command)}>${text}</code>` : html`<p>${text}</p>`}
       <button data-hint aria-label=${copy} title=${copy} @click=${write}>${icon("copy")}<span role="status"></span></button>
     </div>`;
   }
@@ -802,33 +803,33 @@ class CaffoldSite extends LitElement {
         <p class="lead">${story.lead}</p>
         ${this.scene(entry[key])}
 
-        ${key==="parallel" ? html`${this.ask(pm.to,guide.setup.parallel)}<p>${t("이 예시에서는 변경이 없는 기본 브랜치에서 시작합니다. 각 카드의 ‘연결된 작업’을 열어 담당자에게 범위를 알려 줍니다. 두 작업의 위치가 같으면 수정 전에 멈추세요.", "Start on a clean default branch. Open “Linked task” on each card to give each agent its scope. If both paths match, stop before editing.", "ابدأ من الفرع الافتراضي النظيف. افتح «المهمة المرتبطة» في كل بطاقة. إذا تطابق المساران توقّف قبل التعديل.")}</p>`
+        ${key==="parallel" ? html`${this.ask(pm.to,guide.setup.parallel)}<p>${t(localeCopy.cleanBranch)}</p>`
           : html`<p>${guide.setup[key]}</p>`}
         ${key==="pm" ? this.anchor("docs/bots",this.docs.find(d=>d.id==="bots")!.sections[0].title,"inline","#role") : nothing}
         ${key==="mobile"?html`<p>${tips.mobile}</p>${step(0)}<p>${tips.definition}</p><div class="pair">${this.scene("phone-menu")}${this.scene("phone-definition")}</div>`:nothing}
         ${this.heading("request", story.to)}
         ${this.snippet(story.prompt)}
-        ${key==="pm"?html`${this.scene("bot-delegate")}<p>${t("PM의 답에서 ‘모바일 시안 선택’을 누르면 이슈가 열립니다. 설명 위의 ‘홈페이지 레이아웃’이 두 안을 준비한 작업입니다.", "Open “Choose a mobile layout” in the PM’s reply. Above the description, “Homepage layout” leads to the task with both options.", "افتح «اختيار تصميم الهاتف» في رد المدير. يقودك «تخطيط الصفحة الرئيسية» فوق الوصف إلى المهمة التي تضم الخيارين.")}</p>${step(0)}`:key==="weekly"?html`<p>${tips.weekly}</p>${step(0)}${this.scene("automation")}`:
+        ${key==="pm"?html`${this.scene("bot-delegate")}<p>${t(localeCopy.chooseIssue)}</p>${step(0)}`:key==="weekly"?html`<p>${tips.weekly}</p>${step(0)}${this.scene("automation")}`:
           key==="gathering"?html`<p>${tips.gathering}</p>${step(0)}`:
           key==="mobile"?html`<div data-step="2">${this.scene("phone-request")}</div>`:nothing}
         ${story.reply ? html`
-          ${this.heading("follow-up", t("다음 대화", "Follow up", "المتابعة"))}
+          ${this.heading("follow-up", t(localeCopy.followUp))}
           <p>${story.step}</p>
           ${this.ask(key==="gathering"?prompts.shopping:key==="parallel"?prompts.translation:prompts.task, story.reply)}
           ${key==="parallel"?step(0):step(1)}` : nothing}
-        ${this.heading("verify", t("어떻게 됐을까요?", "What happened next?", "ماذا حدث بعد ذلك؟"))}
+        ${this.heading("verify", t(localeCopy.outcome))}
         <p>${story.result}</p>
         ${key==="pm" ? html`${this.scene("subscriptions")}${step(2)}<div class="links">${this.docLink("bots")}${this.docLink("board")}</div>`:
           key==="parallel"?html`${this.ask(prompts.agent,prompts.branch)}<p>${tips.parallel}</p><div class="pair">${this.scene("branch-homepage")}${this.scene("branch-translation-de")}</div><p>${tips.diff}</p>${step(1)}`:
           key==="weekly"?html`<p>${tips.sample}</p>${this.ask(story.to,prompts.sample)}${step(1)}`:nothing}
-        ${key==="gathering"?this.ask(story.to,t("인원하고 목록은 맞아. 이제 샌드위치 사는 일만 남겨 줘.", "The count and list look right. Leave only buying the sandwiches open.", "العدد والقائمة صحيحان. اترك شراء الشطائر فقط.")):nothing}
+        ${key==="gathering"?this.ask(story.to,t(localeCopy.shoppingReply)):nothing}
         ${key==="gathering" || key==="weekly"?html`<p>${guide.finish[key]}</p>`:nothing}
-        ${key==="mobile"?html`${this.scene("desktop-result")}<div class="links">${this.anchor("docs/development",t("코드 정의 찾기","Look up a definition","معرفة التعريف"),"inline","#symbols")}${this.anchor("docs/agents",t("브라우저 준비","Browser setup","تجهيز المتصفح"),"inline","#browser")}</div>`:nothing}
+        ${key==="mobile"?html`${this.scene("desktop-result")}<div class="links">${this.anchor("docs/development",t(localeCopy.definition),"inline","#symbols")}${this.anchor("docs/agents",t(localeCopy.browserSetup),"inline","#browser")}</div>`:nothing}
         ${key==="parallel" || key==="mobile" ? this.ask(pm.to,guide.finish[key]) : nothing}
         ${this.scene(outcome[key])}
         ${key==="weekly"?this.ask(story.to,tips.reschedule):nothing}
-        <div class="next">${this.anchor("get-started", t("첫 Task 시작하기", "Start your first Task", "ابدأ مهمتك الأولى"), "primary")}${this.docLink(story.doc)}</div>
-        <h2>${t("다른 활용 사례","More use cases","حالات استخدام أخرى")}</h2>
+        <div class="next">${this.anchor("get-started", t(localeCopy.firstTask), "primary")}${this.docLink(story.doc)}</div>
+        <h2>${t(localeCopy.moreCases)}</h2>
         <div class="overview">${stories.filter(item => item !== story).map(item => html`
           <a data-hint href=${this.url("use-cases/"+item.id)}>${icon(item.icon)}<span>${item.title}</span>${icon("chevron-right")}</a>`)}</div>
       </article>
@@ -839,39 +840,39 @@ class CaffoldSite extends LitElement {
     const {t, nav} = this.copy;
     return html`<div class="shell layout guide">${this.sectionLinks("get-started")}<article class="reading">
       <p class="eyebrow">${nav["get-started"]}</p>
-      <h1>${t("내 컴퓨터에서 첫 Task 열기", "Open your first Task", "افتح مهمتك الأولى")}</h1>
-      <p class="lead">${t("첫 작업부터 에이전트에게 프로젝트에 대해 질문하거나 파일 수정을 맡길 수 있습니다. 여기서는 프로젝트 실행 방법을 묻고 답변의 근거를 확인합니다.", "You can ask a question or request a file edit in your first Task. This example shows how to find the project’s startup command and check where it comes from.", "يمكنك طرح سؤال أو طلب تعديل ملف من المهمة الأولى. في هذا المثال نسأل عن أمر تشغيل المشروع ونتحقق من مصدره.")}</p>
-      ${this.anchor("get-started", t("설치를 마쳤다면 첫 요청으로", "Already set up? Skip to your first prompt", "انتقل إلى الطلب الأول"), "inline", "#first-task")}
-      ${this.heading("install",t("호스트에 설치하기","Install on the host","التثبيت على المضيف"))}
-      <p>${t("저장소와 에이전트가 있는 컴퓨터에 설치하세요. 기본 주소는 http://127.0.0.1:5178입니다. 개인용으로만 사용하고 공개 인터넷에 노출하지 마세요.", "Install on the computer with your agents and repositories. The default address is http://127.0.0.1:5178. Keep this personal workspace off the public internet.", "ثبّت على الجهاز الذي يحتوي على الوكلاء والمستودعات. العنوان الافتراضي هو http://127.0.0.1:5178. أبق مساحة العمل الشخصية بعيدة عن الإنترنت العام.")}</p>
+      <h1>${t(localeCopy.openFirstTask)}</h1>
+      <p class="lead">${t(localeCopy.firstTaskIntro)}</p>
+      ${this.anchor("get-started", t(localeCopy.skipSetup), "inline", "#first-task")}
+      ${this.heading("install",t(localeCopy.installHost))}
+      <p>${t(localeCopy.installGuide)}</p>
       <h3>macOS · Apple silicon · macOS 14+ · Homebrew</h3>
       ${this.snippet("brew install --cask panarch/tap/caffold","macOS")}
-      <p>${t("응용 프로그램에서 Caffold Server를 실행하고 메뉴 막대에서 Open Caffold를 선택하세요.", "Launch Caffold Server from Applications and select Open Caffold in the menu bar.", "شغّل Caffold Server من التطبيقات واختر Open Caffold في شريط القوائم.")}</p>
+      <p>${t(localeCopy.launchMac)}</p>
       <h3 dir="ltr">Linux · x86_64 / aarch64 · glibc 2.28+ · systemd</h3>
       ${this.snippet("curl -fsSL https://caffold.dev/install.sh | sh","Linux")}
-      <p>${t("사용할 계정으로 실행한 뒤 설치기가 표시한 주소를 여세요. Tailscale이 있다면 Serve 활성화도 시도합니다.", "Run as the intended user and open the address shown. The installer also tries to enable Serve if Tailscale is installed.", "نفذ الأمر بحساب المستخدم المطلوب وافتح العنوان الظاهر. يحاول المثبت أيضا تفعيل Serve إذا توفر Tailscale.")}</p>
+      <p>${t(localeCopy.launchLinux)}</p>
       ${this.docLink("devices")}
-      ${this.heading("connect",t("에이전트 하나 연결하기","Connect one agent","ربط وكيل واحد"))}
+      ${this.heading("connect",t(localeCopy.connectTitle))}
       <div class="agent-list">${agents.map(a=>html`<bdi>${a}</bdi>`)}</div>
-      <p>${t("호스트에서 지원 CLI 하나를 설치하고 로그인하세요. 설정에서 계정과 경로를 확인하고 새 작업에서 모델을 선택하세요.", "Install one supported CLI and sign in on the host. Check its account and path in Settings, then choose a model in New Task.", "ثبّت أداة مدعومة وسجل دخولك على المضيف. تحقق من الحساب والمسار في الإعدادات واختر نموذجا في مهمة جديدة.")}</p>
+      <p>${t(localeCopy.connectGuide)}</p>
       ${this.docLink("agents")}
       ${this.scene("agents")}
-      ${this.heading("first-task",t("첫 요청 보내기", "Send your first request", "إرسال طلبك الأول"))}
-      <p>${t("작업 목록의 ☰ 메뉴에서 새 작업을 선택하세요. 입력창 위에서 프로젝트 폴더와 모델을 선택하고 승인 방식을 확인합니다. 원하는 작업을 입력하거나 아래 예문을 사용하세요. 권한 요청이 표시되면 대상과 범위를 확인하세요.", "Open ☰ in the Task list and select New Task. Select the project folder and model above the prompt, then check the approval mode. Describe the work you want or use the example below. Review the scope of any permission request.", "افتح قائمة ☰ في قائمة المهام واختر مهمة جديدة. حدّد مجلد المشروع والنموذج فوق حقل الإدخال وراجع وضع الموافقة. اكتب طلبك أو استخدم المثال أدناه. راجع نطاق أي إذن يُطلب منك.")}</p>
+      ${this.heading("first-task",t(localeCopy.requestTitle))}
+      <p>${t(localeCopy.requestGuide)}</p>
       ${this.scene("task-menu")}
       ${this.ask(this.copy.prompts.agent, this.copy.prompts.first)}
       ${this.scene("task-new")}
-      ${this.heading("evidence", t("근거 파일 확인하기", "Verify the source", "تحقق من المصدر"))}
+      ${this.heading("evidence", t(localeCopy.verifyTitle))}
       ${this.scene("first-result")}
-      <p>${t("작업 트리 → 파일에서 에이전트가 답변에 제시한 파일을 열어 보세요. Git 저장소가 아닌 폴더에서는 Review를 사용합니다. 파일 위치가 빠져 있다면 같은 대화에서 경로와 줄 번호를 요청하세요.", "Open the file cited in the answer under Working Tree → Files. For folders outside Git, use Review. If the answer omits the location, ask for the path and line number in the same conversation.", "افتح الملف المذكور في الإجابة من شجرة العمل ثم الملفات. استخدم Review للمجلدات خارج Git. إذا لم يظهر موقع الملف في الإجابة، فاطلب المسار ورقم السطر في المحادثة نفسها.")}</p>
-      <p>${t("이 예시에서는 package.json 5행에 dev 스크립트가 vite로 지정되어 있습니다. npm run dev를 실행하면 Vite 개발 서버가 시작됩니다.", "Here, line 5 of package.json sets dev to vite. That’s why npm run dev starts the development server.", "في السطر 5 من package.json يرتبط dev بالأمر vite. لذا يشغّل npm run dev خادم التطوير.")}</p>
+      <p>${t(localeCopy.verifyGuide)}</p>
+      <p>${t(localeCopy.verifyExample)}</p>
       ${this.scene("source-package")}
       ${this.docLink("worktrees")}
-      ${this.heading("optional",t("선택 실습 · 한 파일 수정하기", "Optional · edit one file", "اختياري · تعديل ملف واحد"))}
-      <p>${t("실행 방법을 문서에 남기고 싶다면 에이전트에게 README 수정을 맡겨 보세요. 이 예시에서는 README.md가 커밋되어 있고 다른 변경 사항이 없는 실습 저장소를 사용합니다. 작업 트리에서 추가된 내용을 확인할 수 있습니다.", "To document the command, ask the agent to update the README. This example uses a practice repository with README.md committed and a clean working tree. Open Working Tree to review the changes.", "لتوثيق الأمر، اطلب من الوكيل تحديث README. نستخدم في المثال مستودعًا للتجربة فيه ملف README.md مسجّل وشجرة عمل نظيفة. راجع التغييرات في شجرة العمل.")}</p>
-      ${this.ask(this.copy.prompts.agent, t("README.md의 ‘로컬 개발’ 항목에 실행 명령을 추가하고 커밋 전에 변경 내용을 보여 줘.", "Add the startup command under Local development in README.md and show me the diff before committing.", "أضف أمر التشغيل إلى قسم التطوير المحلي في README.md واعرض عليّ التغييرات قبل تسجيلها."))}
+      ${this.heading("optional",t(localeCopy.editFile))}
+      <p>${t(localeCopy.editGuide)}</p>
+      ${this.ask(this.copy.prompts.agent, t(localeCopy.editPrompt))}
       ${this.scene("diff-readme")}
-      <div class="next">${this.anchor("docs/bots",t("문서에서 봇 위임 살펴보기","Read about delegation","اقرأ عن التفويض"),"primary")}${this.docLink("board")}</div>
+      <div class="next">${this.anchor("docs/bots",t(localeCopy.learnDelegation),"primary")}${this.docLink("board")}</div>
     </article></div>`;
   }
 
@@ -909,8 +910,8 @@ class CaffoldSite extends LitElement {
         `)}
         ${doc.id==="troubleshooting"?nothing:["host","updates"].includes(doc.id)?this.anchor("get-started",nav["get-started"],"inline"):this.anchor("use-cases/"+example.id,nav["use-cases"]+" · "+example.title,"inline")}
         <nav class="pager" aria-label=${nav.docs}>
-          ${prev?html`<a data-hint rel="prev" href=${this.url("docs/"+prev.id)}>${icon("arrow-left")}<span><small>${t("이전 문서","Previous","السابق")}</small>${prev.title}</span></a>`:nothing}
-          ${next?html`<a data-hint rel="next" href=${this.url("docs/"+next.id)}><span><small>${t("다음 문서","Next","التالي")}</small>${next.title}</span>${icon("arrow-right")}</a>`:nothing}
+          ${prev?html`<a data-hint rel="prev" href=${this.url("docs/"+prev.id)}>${icon("arrow-left")}<span><small>${t(localeCopy.previous)}</small>${prev.title}</span></a>`:nothing}
+          ${next?html`<a data-hint rel="next" href=${this.url("docs/"+next.id)}><span><small>${t(localeCopy.next)}</small>${next.title}</span>${icon("arrow-right")}</a>`:nothing}
         </nav>
       </article>
     </div>`;
@@ -921,15 +922,15 @@ class CaffoldSite extends LitElement {
     return html`<div class="shell layout guide">${this.sectionLinks("changelog")}<article class="reading">
       <p class="eyebrow">${nav.changelog}　<bdi>2026.12.18</bdi></p>
       <h1 data-section id="v0-36-0" tabindex="-1">v0.36.0</h1>
-      <p class="lead">${t("이제 봇이 관련 이슈는 박스에 묶고, 검토할 일은 리스트에 순서대로 정리할 수 있습니다.", "Bots can now group related issues in boxes and put reviews in order with lists.", "يمكن للبوتات الآن تجميع البطاقات في إطارات وترتيب المراجعات في قوائم.")}</p>
-      <a data-hint class="inline" href=${repo+"/releases/tag/v0.36.0"}>${t("GitHub 릴리즈 원문","Read the release on GitHub","الإصدار على GitHub")} ${icon("arrow-up-right")}</a>
-      <p class="notice">${t("v0.35.0으로 돌아갈 수 있다면 업데이트 전 Caffold를 중지하고 데이터 폴더를 백업하세요. 구버전에서 새 Task 저장소를 열 수 없습니다.", "If you may return to v0.35.0, stop Caffold and back up your data folder first. The older version cannot open the upgraded Task store.", "إذا احتملت العودة إلى v0.35.0 فأوقف Caffold وانسخ البيانات احتياطيا أولا. الإصدار السابق لا يفتح مخزن المهام المحدث.")}</p>
+      <p class="lead">${t(localeCopy.releaseSummary)}</p>
+      <a data-hint class="inline" href=${repo+"/releases/tag/v0.36.0"}>${t(localeCopy.releaseLink)} ${icon("arrow-up-right")}</a>
+      <p class="notice">${t(localeCopy.backupWarning)}</p>
       ${this.docLink("updates")}
-      ${this.heading("board",t("보드 한 장에 순서와 관계를 함께","See order and relationships together","الترتيب والعلاقات على لوحة واحدة"))}
+      ${this.heading("board",t(localeCopy.relationships))}
       ${this.scene("board-review")}
-      <p>${t("라벨 섹션 순서에 따라 카드 배지가 정렬됩니다. 미니맵과 핀치로 큰 보드를 탐색하고 이슈 설명 위에서 Task와 예약을 확인하세요.", "Label sections control badge order. Use the minimap and pinch to navigate, then find linked Tasks and schedules above the issue description.", "تحدد أقسام التصنيفات ترتيب الشارات. تنقل بالخريطة المصغرة والتكبير وراجع المهمة والجداول فوق الوصف.")}</p>
-      ${this.heading("across-boards",t("다른 보드의 진행 상황 확인","Look across boards","متابعة اللوحات الأخرى"))}
-      <p>${t("같은 호스트의 Task와 봇은 이름으로 다른 봇을 찾고 보드를 읽을 수 있습니다. 보드 편집은 소유 봇이 맡습니다.", "Tasks and bots on the same host can find other bots by name and read their boards. Only the owner bot can edit its board.", "يمكن للمهام والبوتات على المضيف نفسه البحث عن بوتات بالاسم وقراءة لوحاتها. يحرر اللوحة البوت المالك فقط.")}</p>
+      <p>${t(localeCopy.labelSections)}</p>
+      ${this.heading("across-boards",t(localeCopy.acrossBoards))}
+      <p>${t(localeCopy.crossBoardGuide)}</p>
       <div class="next">${this.anchor("features",this.copy.featureNames.workspace,"inline","#workspace")}${this.docLink("board")}</div>
     </article></div>`;
   }
@@ -946,13 +947,13 @@ class CaffoldSite extends LitElement {
       case "changelog": body = this.release(); break;
       default: body = this.home();
     }
-    return html`${this.header()}<main tabindex="-1" data-scroll=${t("본문","Page","المحتوى")}>${body}</main>
+    return html`${this.header()}<main tabindex="-1" data-scroll=${t(localeCopy.page)}>${body}</main>
       <footer class="shell">
         <a data-hint href=${repo}>GitHub ${icon("arrow-up-right")}</a>
         <a data-hint href=${repo+"/blob/main/LICENSE"}>Apache 2.0</a>
-        <button data-hint aria-haspopup="dialog" aria-controls="shortcuts" @click=${this.toggleHelp}>${icon("keyboard")} ${t("키보드 단축키", "Keyboard shortcuts", "اختصارات لوحة المفاتيح")} ${this.hints ? html`<kbd>?</kbd>` : nothing}</button>
+        <button data-hint aria-haspopup="dialog" aria-controls="shortcuts" @click=${this.toggleHelp}>${icon("keyboard")} ${t(localeCopy.shortcuts)} ${this.hints ? html`<kbd>?</kbd>` : nothing}</button>
       </footer>
-      ${this.narrow.matches ? this.panel("pages",t("페이지","Pages","الصفحات"),this.pages()) : nothing}
+      ${this.narrow.matches ? this.panel("pages",t(localeCopy.pages),this.pages()) : nothing}
       ${this.options()}${this.imageViewer()}${this.shortcutHelp()}`;
   }
 }
