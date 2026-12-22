@@ -1,6 +1,6 @@
 import type { DisplayLocale } from "./locales.js";
 
-// Snapshot of video/preview/film-locales/mp4.json (v1). No manifest request at runtime.
+// Filenames from the approved v2 mp4.json. No manifest request at runtime.
 const files = {
   "en": { light: "caffold-en-light.mp4", dark: "caffold-en-dark.mp4" },
   "ko": { light: "caffold-ko-light.mp4", dark: "caffold-ko-dark.mp4" },
@@ -18,6 +18,6 @@ const files = {
 
 export const film = {
   src(locale: DisplayLocale, theme: "light" | "dark") {
-    return "https://cdn.caffold.dev/intro/v1/" + files[locale][theme];
+    return "https://cdn.caffold.dev/intro/v2/" + files[locale][theme];
   },
 };

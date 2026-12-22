@@ -138,13 +138,16 @@ The video tools share the language list and maintain their own script.
 ### Updating the film
 
 The [video production guide](../video/PRODUCTION.md#encode-and-verify-the-mp4s)
-describes the local exports. Match each `lang`, `theme` and `file` entry in
-`video/preview/film-locales/mp4.json` to [the site mapping](src/media.ts).
-Check file sizes and hashes before changing the CDN version. Update the
-[expected URLs](tools/movie-check.mjs) with the mapping.
+describes the local exports. Use the approved `mp4.json` for the target
+version. The v2 manifest has SHA-256
+`ff34be9098d776190305510d9a89b519cdafd3ed5d176a81db3088e4a0328479`.
+Match all 24 `lang`, `theme` and `file` entries to [the site mapping](src/media.ts),
+preserving the case of `zh-Hans` and `zh-Hant`. Check file sizes and hashes
+before changing the CDN version. Update the expected URLs in the
+[film checks](tools/movie-check.mjs) and [navigation checks](tools/check.mjs).
 
 The poster is the localized `board-review` capture. Pressing play selects
-one MP4 under `https://cdn.caffold.dev/intro/v1/` using the active language
+one MP4 under `https://cdn.caffold.dev/intro/v2/` using the active language
 and resolved light or dark theme. The file includes the full soundtrack.
 Playback keeps its selected file across theme changes. Closing the player
 releases the source. Neither the build nor the browser fetches a manifest.
