@@ -2,7 +2,7 @@
 import {readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const {graph:source,schedules}=JSON.parse(await readFile(new URL('../fixtures/scene.json',import.meta.url),'utf8'))
-const id=n=>'019b0c2e-7d41-7a3e-9f20-'+(100000000000+n)
+export const id=n=>'019b0c2e-7d41-7a3e-9f20-'+(100000000000+n)
 const issueId=n=>source.issues.find(i=>num(i)===n).issueId
 const num=i=>+i.issueId.slice(-4)
 export const lanes=[
@@ -49,7 +49,7 @@ const chains=[
 // A star captures the corresponding Task in its running state.
 const roles={
  7120:['Weekly check','Agents','Run weekly checks','Scheduled','In progress','Pass'],
- 7122:['Review findings','Reports','Build watch','Waiting','In progress','1 to review','Reported'],
+ 7122:['Review findings','Reports','Summarize results','Waiting','In progress','1 to review','Reported'],
  ...Object.fromEntries(fan.map((name,j)=>[2149+j,[name,j===6?'Approval':'CLI',checks[j],'Queued','In progress',j===6?'Review':'Pass']])),
  1002:['Write the brief','Website','Website requirements','Ready'],
  1044:['Build the homepage','Website','Homepage layout','In progress','Preview','In progress','Ready'],
@@ -174,7 +174,7 @@ export function frameData(step=0,rtl=false){
  if(rtl)mirrorColumns(g)
  checkBoard(g)
  g.tasks=g.tasks.filter(t=>g.issues.some(i=>i.taskId===t.taskId))
- const shown=schedules.filter(s=>[1047,7116,7117,7132,7129,1091,1112,1063,1064,1065,1066,1067,1068].includes(+s.issueId.slice(-4))&&ids.has(+s.issueId.slice(-4))&&!(step>=2&&s.name==='Launch check'))
+ const shown=schedules.filter(s=>[1047,7116,7117,7132,7129,1091,1112,1063,1064,1065,1066,1067,1068].includes(num(s))&&ids.has(num(s))&&!(step>=2&&s.name==='Launch check')).map(s=>({...s}))
  shown.push({...schedules.find(s=>s.issueId===id(7120)),name:'Every Monday',prompt:'Check all six CLIs and the approval model.'})
  return {graph:g,schedules:shown}
 }

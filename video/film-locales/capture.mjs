@@ -9,8 +9,8 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import {lang,dict,tr,frameData,lanes,states} from './fixture.mjs'
-import {botNames,rtl} from './strings.mjs'
+import {lang,dict,tr,frameData,lanes,states,id,roster,spaces} from './fixture.mjs'
+import {rtl} from './strings.mjs'
 import {theme,dark,root} from './mode.mjs'
 import { product as release, commit, checkProduct, checkBuild } from '../../tools/product.mjs'
 import { embeddedFont, locales as regional } from '../../fonts/prepare.mjs'
@@ -59,7 +59,7 @@ const taskId = '019b0c2e-7d41-7a3e-9f20-100000002057'
 const turnId = 'intro-below'
 const prompt = tr('Let’s go with the second one.')
 const reply = tr('I’ll move the intro below the video.')
-const now = Date.parse('2026-12-18T10:24:08Z')
+const now = Date.parse('2026-12-21T10:24:08Z')
 const dpr = 3
 const project = 'Workspace/caffold-website'
 const tree = { rootPath:'Workspace/worktrees/homepage', repositoryRootPath:project, branch:'homepage', headSha:'b'.repeat(40), linked:true, relativeCwd:'' }
@@ -133,7 +133,7 @@ async function openPage(browser, baseURL, viewport, mobile = false, scale = mobi
   const json = (pattern, data) => page.route(pattern, route => route.fulfill({ json: data }))
   await json('**/api/server/settings', { displayLocale: lang, name: 'Caffold', icon: 'default', icons: [] })
   await json('**/api/current-plan?*', { status: 'absent', watchPath: project, plan: null, problems: [] })
-  await json(/\/api\/bots(?:\?|$)/, bots.map(bot => ({ ...activeListTask(bot), botId: bot.botId })))
+  await json(/\/api\/workspaces(?:\?|$)/, workspaces)
   const initial = snapshot(0)
   await json(/\/api\/tasks(?:\?|$)/, activeTaskProjection([initial.task, ...cast.slice(1)]))
   return { page, json }
@@ -250,26 +250,42 @@ async function shoot(page, name, count) {
 }
 
 
-const id = n => '019b0c2e-7d41-7a3e-9f20-' + (100000000000 + n)
-const bots = Object.values(botNames(lang)).map((title, i) => ({
-  ...snapshot(0).task, worktree:null, taskId: id(100 + i), botId: id(i), title, updatedMs: now - i * 840000, recencyMs: now - i * 840000,
-  lastCompletedMs: now - i * 840000,
+const bots = Object.values(roster).map((bot, i) => ({
+  ...snapshot(0).task, worktree:null, ...bot, updatedMs:now-i*840000, recencyMs:now-i*840000,
+  lastCompletedMs:now-i*840000,
 }))
-const [pm, watch] = bots
+const pm=bots.find(b=>b.botId===roster['Caffold PM'].botId)
+const watch=bots.find(b=>b.botId===roster['Build watch'].botId)
+const workspaces=spaces.map(({workspaceId,name})=>({workspaceId,name,
+  bots:bots.filter(bot=>bot.workspaceId===workspaceId)
+    .map(bot=>({...activeListTask(bot),botId:bot.botId,workspaceId}))
+}))
+async function showBoard(page,graph,schedules){
+  await page.evaluate(({graph,schedules})=>{
+    const {workspaceId}=graph
+    window.__botScheduleListSource.emit('workspace-schedule-list-snapshot',{workspaceId,schedules})
+    window.__botBoardSource.emit('workspace-board-snapshot',graph)
+  },{graph,schedules})
+}
 
 const { enterActionHints } = await frontend('tests/e2e/support/action-hints.js')
 
-const { graph:source, schedules } = JSON.parse(await readFile(new URL('../fixtures/scene.json',import.meta.url),'utf8'))
+const {graph:source}=frameData(0)
 const key = n => source.issues.find(i => i.issueId === id(n))
 assert.equal(key(1057).taskId, taskId)
-const makeTask = (n,title,active=false,cwd=project) => ({
-  ...snapshot(0).task, taskId:key(n)?.taskId || id(n+10000), title,
-  cwd,cwdPath:cwd,worktree:null,updatedMs:now-n*100,recencyMs:now-n*100,
-  ...active ? canonicalTaskState('active',{turnId:'job',startedAtMs:now-14000,latestTurnStatus:'inProgress'}) : {},
-})
-const cast = [snapshot(0).task,makeTask(1035,tr('Check 390 px'),false),makeTask(1034,tr('Design A and B')),
-  makeTask(12156,tr('Translate the homepage'),true),makeTask(12160,tr('Test text direction'),false,'Workspace/locales'),
-  makeTask(1049,tr('Guide to worktrees'),false,'Workspace/docs'),makeTask(1050,tr('Next walkthrough'),false,'Workspace/docs')]
+assert.equal(key(1044).taskId, taskId)
+// The navigator and board must name the linked Task alike, even when its
+// parent issue has a different title.
+const makeTask = (n,active=false,cwd=project) => {
+  const {taskId,title}=source.tasks.find(t=>t.taskId===key(n).taskId)
+  return {
+    ...snapshot(0).task, taskId, title,
+    cwd,cwdPath:cwd,worktree:null,updatedMs:now-n*100,recencyMs:now-n*100,
+    ...active ? canonicalTaskState('active',{turnId:'job',startedAtMs:now-14000,latestTurnStatus:'inProgress'}) : {},
+  }
+}
+const cast = [snapshot(0).task,makeTask(1035),makeTask(1034),makeTask(1097,true),
+  makeTask(12160,false,'Workspace/locales'),makeTask(1049,false,'Workspace/docs'),makeTask(1050,false,'Workspace/docs')]
 const [home,,design] = cast
 const translations={...tree,rootPath:'Workspace/worktrees/translations',branch:'translations'}
 Object.assign(cast[3],{worktree:translations,cwd:translations.rootPath,cwdPath:translations.rootPath})
@@ -397,7 +413,7 @@ const entries=[[home,tree,tr('Build the homepage.'),tr('I’m adding the video t
 const tasks=entries.map(([base,worktree,line,reply,files],i)=>{
   const [provider,model,,reasoningEffort]=castModels[i?3:0]
   const task={...base,...canonicalTaskState('active',{turnId:'scene',startedAtMs:now-26000,latestTurnStatus:'inProgress'}),provider,model,reasoningEffort,cwd:worktree.rootPath,cwdPath:worktree.rootPath,worktree,recencyMs:now-i*5000}
-  const data=detail(task,[message(line,{fromBotId:pm.botId},898+i),['assistant_message',reply,{phase:'commentary'}]])
+  const data=detail(task,[message(line,{fromBotId:key(i?1097:1044).botId},898+i),['assistant_message',reply,{phase:'commentary'}]])
   data.events.pop()
   return {...data,provider,model,reasoningEffort}
 })
@@ -405,9 +421,9 @@ const layoutDetail=tasks[0]
 async function boardPage(browser,url,width=viewport.width,height=viewport.height){
   const {page,json}=await openPage(browser,url,{width,height})
   let g
-  await json('**/api/bots/*/closed-issues*',{issues:[],nextCursor:null})
+  await json('**/api/workspaces/*/closed-issues*',{issues:[],nextCursor:null})
   await json('**/api/tasks/'+taskId,layoutDetail)
-  await page.route('**/api/bots/*/issues/*',r=>{
+  await page.route('**/api/workspaces/*/issues/*',r=>{
     const issueId=new URL(r.request().url()).pathname.split('/').pop()
     const i=g.issues.find(i=>i.issueId===issueId)
     if(!i)return r.fulfill({status:404,json:{error:{code:'issue_not_found'}}})
@@ -434,10 +450,7 @@ async function boardPage(browser,url,width=viewport.width,height=viewport.height
       if(updated.taskId)g.tasks[g.tasks.findIndex(t=>t.taskId===updated.taskId)]=ready.tasks.find(t=>t.taskId===updated.taskId)
     }
     const shownSchedules=frameData(phase).schedules
-    await page.evaluate(({botId,graph,schedules})=>{
-      window.__botScheduleListSource.emit('bot-schedule-list-snapshot',{botId,schedules})
-      window.__botBoardSource.emit('bot-board-snapshot',graph)
-    },{botId:pm.botId,graph:g,schedules:shownSchedules})
+    await showBoard(page,g,shownSchedules)
     await expect(card(1002)).toBeAttached()
     await page.waitForTimeout(460)
   }
@@ -475,7 +488,8 @@ async function exchange(browser,url){
      return {title:title.textContent.trim(),age:row.querySelector('time')?.textContent.trim(),clipped:title.scrollWidth>title.clientWidth}
    }))
    assert.deepEqual(rows.map(r=>r.title),bots.map(b=>b.title),name+' bot names')
-   assert.deepEqual(rows.map(r=>r.age),['now','14m','28m','42m','56m','1h'],name+' product ages')
+   assert.deepEqual(rows.slice(0,5).map(r=>r.age),['now','14m','28m','42m','56m'],name+' product ages')
+   assert.deepEqual(await page.locator('caffold-bot-navigator .workspace').allTextContents(),spaces.map(s=>s.name))
    assert.ok(rows.every(r=>!r.clipped),name+' '+JSON.stringify(rows))
    console.log(name,JSON.stringify(rows))
    const line=page.getByText(result,{exact:true}).last()
@@ -649,7 +663,7 @@ async function notes(browser,baseURL){
     '## First screen\n\n**'+criterion+'**\n\nKeep the headline short. Make the play button easy to find.\n\n## Layout\n\n- One clear headline\n- A short introduction\n- Product video',
     '## First screen\n\n**Mobile · 390px**\n\nThe play button falls below the fold.\n\n## Viewports\n\n- Desktop · Pass\n- Tablet · Pass\n- **Mobile · Fail**'
   ]
-  for(const [i,t] of [pm,watch].entries()){
+  for(const [i,t] of [pm,roster['Mobile QA']].entries()){
     const author={taskId:t.taskId,displayName:t.title,state:'active'}
     await json('**/api/notes/'+notes[i].id,{...notes[i],createdAtMs:now-3600000,createdBy:author,updatedBy:author,version:3,location:[{name:dirs[2].name,id:dirs[2].id}],content:copy[i].replace(/[^*#\n]+/g,part=>{
       const text=part.replace(/^[ -]+/,'').trim()
@@ -879,7 +893,7 @@ async function board(browser,url,width,height,scale,ax,ay,fanOnly=false){
   // Anchor the same logical review column on the opposite side of the viewport.
   if(rtl(lang))ax=width-ax
   const {page,json}=await openPage(browser,url,{width,height},false,scale)
-  await json('**/api/bots/*/closed-issues*',{issues:[],nextCursor:null})
+  await json('**/api/workspaces/*/closed-issues*',{issues:[],nextCursor:null})
   const initial=detail(pm,[])
   initial.events=[]
   await openTask(page,json,initial)
@@ -891,10 +905,7 @@ async function board(browser,url,width,height,scale,ax,ay,fanOnly=false){
   const wait=async()=>{await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(460)}
   async function change(step){
     const data=fanData(step)
-    await page.evaluate(({botId,graph,schedules})=>{
-      window.__botScheduleListSource.emit('bot-schedule-list-snapshot',{botId,schedules})
-      window.__botBoardSource.emit('bot-board-snapshot',graph)
-    },{botId:pm.botId,...data})
+    await showBoard(page,data.graph,data.schedules)
     await expect(card(1057)).toBeAttached()
     await wait()
   }
@@ -913,7 +924,9 @@ async function board(browser,url,width,height,scale,ax,ay,fanOnly=false){
     const wire=base.edges.findIndex(e=>e.sourceNodeId===id(1071)&&e.targetNodeId===id(1072))
     assert.ok(wire>=0)
     await expect(graph.locator('path.wire')).toHaveCount(base.edges.length)
-    const meta=await graph.evaluate((host,idx)=>{
+    const assignments=Object.fromEntries(base.issues.filter(i=>i.botId).map(i=>[
+      +i.issueId.slice(-4),bots.find(b=>b.botId===i.botId).title]))
+    const meta=await graph.evaluate((host,{idx,assignments})=>{
       const root=host.shadowRoot
       const box=e=>{
         const {x,y,width:w,height:h}=e.getBoundingClientRect()
@@ -930,7 +943,13 @@ async function board(browser,url,width,height,scale,ax,ay,fanOnly=false){
         const v=cards[n]={...box(el),title:text?.innerText,list:!!el.closest('.list-frame')}
         const tags=part.querySelector('.tags,.badges')
         if(tags)v.tags=box(tags)
-        const task=part.querySelector('.connection,.link')
+        const links=[...part.querySelectorAll('.connection:not(.schedule),.link:not(.schedule)')]
+        if(assignments[n]){
+          const owner=links.shift()
+          if(owner?.querySelector('bdi')?.textContent!==assignments[n])throw Error('Missing owner '+n)
+          v.owner={...box(owner),title:assignments[n]}
+        }
+        const [task]=links
         if(task)v.task=box(task)
         const events=Array.from(part.querySelectorAll('.schedule'))
         if(events.length)v.schedule=events.map(e=>({...box(e),title:e.textContent.trim()}))
@@ -964,8 +983,9 @@ async function board(browser,url,width,height,scale,ax,ay,fanOnly=false){
       })
       return {cards,lists,spinners,route,wires,scale:devicePixelRatio,width:innerWidth,height:innerHeight,
         boxes:Array.from(root.querySelectorAll('.frame:not(.list-frame)'),box)}
-    },wire)
+    },{idx:wire,assignments})
     const {cards,lists,route,spinners}=meta
+    assert.equal(Object.values(cards).filter(c=>c.owner).length,Object.keys(assignments).length)
     console.log(name,cards[1057].x,cards[1057].y,'spinners',spinners.length,'1071-72',route[0],route.at(-1))
     frames[name]=meta
     const extra=name==='open'?',svg g.edge:nth-of-type(-n+14),'+linked.map(n=>'[data-issue$="'+n+'"]').join(','):''

@@ -58,6 +58,14 @@ async function localized(lang,theme){
  boardSize??=Object.keys(world.map).length
  assert.equal(world.build,productBuild)
  assert.equal(world.theme??'light',theme)
+ const names=botNames(lang)
+ for(const [id,role] of [[7120,'Build watch'],[7122,'Build watch'],[1044,'Caffold PM'],
+   [1097,'Translation desk'],[1035,'Mobile QA'],[7135,'Docs editor'],
+   [1054,'Film director'],[1057,'Caffold PM']]){
+   const card=world.map[id]
+   assert.equal(card.owner?.title,names[role],lang+' assigned Bot on '+id)
+   assert(card.owner.y+card.owner.h<=card.task.y,lang+' Bot overlaps Task on '+id)
+ }
  // Catch old LTR Arabic captures even when rebuilding from packed boards.
  const sign=rtl(lang)?-1:1
  const [review,shipped,watching]=world.lists.map(l=>l.items.x*sign)
@@ -91,6 +99,12 @@ async function localized(lang,theme){
  const {inside,active0}=scene.frames
  for(const k of ['composer','panel','current','spinners'])assert.deepEqual(inside[k],active0[k],lang+' '+k)
  inside.src=active0.src
+ // Use the rendered card edges for the board-to-product transition.
+ const {issue,dpr}=scene.frames.site
+ const card=world.map[1044]
+ const zoom=issue.width*dpr/card.w
+ assert(Math.abs(zoom-1.2)<.001 && Math.abs(card.h*zoom-issue.height*dpr)<1,lang+' issue entry scale')
+ world.entry={x:card.x+(960-issue.x*dpr)/zoom,y:card.y+(540-issue.y*dpr)/zoom}
  // The reference pack uses a different JSON key order. Keep the export
  // digest stable while using the same captures and checks for every locale.
  if(lang==='en'&&theme==='light'){
@@ -115,7 +129,8 @@ for(const lang of locales)for(const theme of ['light','dark']){
  assert.equal(Object.keys(pack.world.map).length,boardSize)
  // Check shared geometry and visible titles, not incidental DOM ordering.
  const layout={
-   board:Object.fromEntries(Object.entries(pack.world.map).map(([id,b])=>[id,[b.title,b.x,b.y,b.w,b.h]])),
+   board:Object.fromEntries(Object.entries(pack.world.map).map(([id,b])=>[id,[b.title,b.x,b.y,b.w,b.h,b.owner]])),
+   entry:pack.world.entry,
    key:p.hints.key,badge:p.hints.badge,file:p.hints.label,sent:p.sent.text,tablet:p.tablet.text
  }
  if(isDark)assert.deepEqual(layout,lightLayout.get(lang),'Light/dark layout mismatch: '+lang)

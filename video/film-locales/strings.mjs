@@ -18,10 +18,12 @@ export function dictionary(lang){
  return Object.fromEntries(Object.entries(rows).map(([key,text])=>[key,text[lang]]))
 }
 // Only bot display names carry an icon. A Task may have the same title.
-const botIcons={
- 'Caffold PM':'📋','Build watch':'🚦','Docs editor':'📝',
- 'Translation desk':'🌐','Orchard OSS':'🍎','Swim log':'🏊',
-}
+export const teams=[
+  ['Caffold',{'Caffold PM':'📋','Build watch':'🚦','Mobile QA':'📱','Docs editor':'📝','Translation desk':'🌐','Film director':'🎬'}],
+  ['Orchard OSS',{'Orchard PM':'🍎','Release watch':'📦'}],
+  ['Personal',{'Swim log':'🏊','Travel planner':'✈️'}],
+]
 export function botNames(lang){
- return Object.fromEntries(Object.entries(botIcons).map(([key,icon])=>[key,icon+' '+rows[key][lang]]))
+ return Object.fromEntries(teams.flatMap(([,members])=>Object.entries(members))
+   .map(([key,icon])=>[key,icon+' '+rows[key][lang]]))
 }

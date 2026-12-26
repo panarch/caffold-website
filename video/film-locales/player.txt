@@ -46,3 +46,10 @@ Swim log|수영 기록|水泳記録|Registro de natación|游泳记录|游泳紀
 Theme|테마|テーマ|Tema|主题|主題|Tema|Thème|Design|Tema|Тема|المظهر
 Light|라이트|ライト|Claro|浅色|淺色|Claro|Clair|Hell|Chiaro|Светлая|فاتح
 Dark|다크|ダーク|Oscuro|深色|深色|Escuro|Sombre|Dunkel|Scuro|Тёмная|داكن
+# Workspace names and Bot roles in the conversation navigator
+Mobile QA|모바일 검수|モバイル検証|Pruebas móviles|移动端测试|行動版測試|Testes móveis|Tests mobiles|Mobile Tests|Test su mobile|Проверка на телефоне|اختبار الهاتف
+Film director|영상 감독|映像ディレクター|Dirección de vídeo|视频导演|影片導演|Direção de vídeo|Réalisation vidéo|Videoregie|Regia video|Режиссёр видео|مخرج الفيديو
+Orchard PM|오차드 기획자|Orchard 企画担当|Gestor de Orchard|Orchard 项目经理|Orchard 專案經理|Gestor do Orchard|Chef de projet Orchard|Orchard-Leitung|Responsabile Orchard|Менеджер Orchard|مدير مشروع Orchard
+Release watch|릴리스 모니터|リリース監視|Control de versiones|发布监控|發布監控|Monitor de versões|Suivi des versions|Release-Monitor|Monitor dei rilasci|Монитор версий|مراقب الإصدارات
+Personal|개인|個人|Personal|个人|個人|Pessoal|Personnel|Privat|Personale|Личное|شخصي
+Travel planner|여행 플래너|旅行プランナー|Plan de viajes|旅行规划师|旅遊規劃師|Planejador de viagens|Planificateur de voyage|Reiseplaner|Piano di viaggio|Планировщик поездок|مخطط الرحلات

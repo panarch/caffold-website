@@ -41,7 +41,9 @@ const map={}
 for(const [id,b] of Object.entries(board.cards)){
   if(b.list&&!lanes.slice(0,3).flat().includes(+id))continue
   map[id]={...norm(b),title:b.title,list:b.list}
+  if(b.owner)map[id].owner={...norm(b.owner),title:b.owner.title}
   if(b.task)map[id].task=norm(b.task)
+  if(b.owner&&b.task)assert(b.owner.y+b.owner.h<=b.task.y,'Overlapping Bot and Task on '+id)
   if(b.tags)map[id].tags=norm(b.tags)
   if(b.schedule)map[id].schedule=b.schedule.map(s=>({...norm(s),title:s.title}))
 }
@@ -194,6 +196,7 @@ const empty=await grade(sharp(await readFile(path('open.png'))).extract({
 nw.src=empty.toString('base64')
 const full=await readFile(path('tools0.png')),idle=await readFile(path('queued.png'))
 const ids=[2149,2150,2151,2152,2153,2154,2155,7122],tiles=[]
+const stride=Math.max(...ids.map(n=>open.cards[n].h))+2
 // Caffold centers the seven cards in their shorter box before Tasks open.
 // Crop each state at its own position. The open state anchors the wires.
 for(const shot of [queued,open]){
@@ -206,14 +209,15 @@ for(const [index,n] of ids.entries()){
  const a=queued.cards[n],b=open.cards[n]
  assert.equal(b.x-ox,v.map[n].x);assert.equal(b.y-oy,v.map[n].y)
  assert.equal(a.x,b.x);assert.equal(a.w,b.w)
- assert.equal(a.h,80);assert.equal(b.h,120)
+ if(n===7122)assert(a.owner&&b.owner&&b.h>a.h)
+ else {assert.equal(a.h,80);assert.equal(b.h,120)}
  assert(!a.task && b.task)
  for(const [src,rect,x] of [[idle,a,0],[full,b,210]]){
    const input=await grade(sharp(src).extract({left:d*rect.x,top:d*rect.y,width:d*rect.w,height:d*rect.h}))
-   tiles.push({input,left:d*x,top:d*index*122})
+   tiles.push({input,left:d*x,top:d*index*stride})
  }
 }
-const cards=await sharp({create:{width:420*d,height:122*ids.length*d,channels:3,background:cardSurface}})
+const cards=await sharp({create:{width:420*d,height:stride*ids.length*d,channels:3,background:cardSurface}})
  .composite(tiles).png().toBuffer()
 v.sheets.fan={src:cards.toString('base64')}
 function touches(n,x,y){
@@ -221,7 +225,7 @@ function touches(n,x,y){
  return x>=b.x-.1&&x<=b.x+b.w+.1&&y>=b.y-.1&&y<=b.y+b.h+.1
    && Math.min(Math.abs(x-b.x),Math.abs(x-b.x-b.w),Math.abs(y-b.y),Math.abs(y-b.y-b.h))<.1
 }
-v.fan={ids,d,wires:open.wires.map((wire,j)=>{
+v.fan={ids,d,stride,queued:ids.map(n=>queued.cards[n].h),wires:open.wires.map((wire,j)=>{
  const n=ids[Math.floor(j/2)]
  const source=j%2?n:7120,target=j%2?7122:n
  for(const item of [wire.body,wire.arrow]){item.matrix[4]-=ox;item.matrix[5]-=oy}

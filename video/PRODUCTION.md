@@ -78,6 +78,23 @@ centers the stack again when Task rows open. Crop the queued cards at
 their measured positions and use the expanded layout for the animation.
 The publication path still runs from issue 1071 to 1072.
 
+The [workspace fixture](film-locales/fixture.mjs) adapts the original
+graph in memory. Caffold, Orchard OSS and Personal have ten Bots in
+total. Only the six Caffold Bots can own the 14 assigned issues on this
+board. The Bot row identifies the owner. The Task row below it shows
+the work in progress. Capture and measure the two rows separately.
+Keep the weekly run on Monday and identify later checks by schedule ID
+so removing the launch check leaves the next morning's time intact.
+
+When changing the cast, update the [roster](film-locales/strings.mjs)
+and [translated names](film-locales/player.txt). Recapture both themes,
+including the board, conversations and Notes. The Task navigator takes
+its titles from the board's linked Tasks. After renaming a Task, refresh
+the board and the `exchange`, `worktrees` and `finale` groups so the
+desktop and tablet agree. The issue entry frame in `exchange` determines
+the camera position over card 1044. Check that the same Task opens from
+this card and follows the mobile decision on 1057.
+
 Film studio contains the shot list and two child boxes. Localization
 contains the joined translation and QA lists beside Type & direction.
 Keep both joined lists under the same parent. Reserve every row of a

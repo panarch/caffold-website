@@ -7,10 +7,11 @@ type State={h:number,taskH:number,spin?:Spin,tag?:string}
 type Plate=Rect & {src:string,image:HTMLImageElement}
 type Path={path:string,matrix:[number,number,number,number,number,number]}
 type BoardData={
-  map:Record<number,Rect & {task:Rect,tags:Rect,list:boolean,schedule?:Rect[],sourceTaskH?:number}>,
+  entry:{x:number,y:number},
+  map:Record<number,Rect & {owner?:Rect,task:Rect,tags:Rect,list:boolean,schedule?:Rect[],sourceTaskH?:number}>,
   changes:Record<number,State[]>,lists:{items:Rect,tab:Rect,footer:Rect}[],lanes:number[][],
   sheets:Record<string,Plate>,sprites:Record<string,{u:number,v:number,width:number,height:number,w:number,h:number}>,
-  fan:{ids:number[],d:number,wires:{source:number,target:number,length:number,color:string,width:number,fill:string,body:Path,arrow:Path}[]},route:[number,number][]
+  fan:{ids:number[],d:number,stride:number,queued:number[],wires:{source:number,target:number,length:number,color:string,width:number,fill:string,body:Path,arrow:Path}[]},route:[number,number][]
 }
 declare const scene:BoardData
 const {map,changes,lists,lanes,sheets,sprites,route}=scene
@@ -45,14 +46,15 @@ const direction=rtl?-1:1
 // Center the compact stack including the 28px title above its cards.
 const checks:Pose=[(cx(map[7120])+cx(map[7122]))/2+direction*60,
  (cy(map[2149])+cy(map[2155]))/2-14,.86]
-const homepage:Pose=[cx(map[1044]),map[1044].y+98,1.20]
+// Match the actual card under the issue dialog, including its assigned Bot.
+const homepage:Pose=[scene.entry.x,scene.entry.y,1.20]
 // Return from the Task at a wider framing. Pan at constant scale to show
 // Design, the shot list and both stages of production in the same view.
 const preview:Pose=[homepage[0]+direction*104,homepage[1]+48,.87]
 const studio:Pose=[(cx(map[1034])+cx(map[1024]))/2,preview[1],preview[2]]
 const review:Pose=[Math.round(C)+direction*32,206,1.16]
 // One wide shot fits every locale. Only the horizontal center mirrors.
-const wide:Pose=[direction*275,263,.39]
+const wide:Pose=[direction*275,240,.38]
 const routeKeys:Key[]=[
  [0,...checks],[587,...checks],[688,...homepage],[840,...homepage],
  [1080,...preview],[1104,...preview],
@@ -195,7 +197,9 @@ function drawRow(f:number,row:ReturnType<typeof arrangement>[number]){
   if(!s.a.tag)strip(35,26,35)
   const sourceH=b.sourceTaskH??changes[n][0].taskH
   const shift=(s.taskH-sourceH)/2
-  strip(62,24,62+shift)
+  if(b.owner)strip(b.owner.y-b.y-2,b.owner.h+4,b.owner.y-b.y-2)
+  const taskTop=b.task.y-b.y-2
+  strip(taskTop,sourceH+4,taskTop+shift)
   if(b.schedule){
     const collapse=(n===1063||n===1064||n===1065)?move(f,events[n][1][0],events[n][1][1]):0
     const top=b.schedule[0].y-b.y+sourceH-changes[n][0].taskH
@@ -257,18 +261,19 @@ function dispatch(f:number){
    })
  }
  // The compact and linked cards share an identical upper edge and width.
- // Only the lower edge moves as a real 40px Task row is revealed.
+ // Preserve the assigned Bot while the linked Task opens below it.
  const image=sheets.fan.image,d=fan.d
  for(const [j,n] of fan.ids.entries()){
    const b=map[n],s=state(n,f),t=move(f,events[n][0][0],events[n][0][1]+4)
-   const strip=(u:number,from:number,h:number,to:number)=>ctx.drawImage(image,u*d,(j*122+from)*d,b.w*d,h*d,b.x,b.y+to,b.w,h)
-   if(!t)strip(0,0,80,0)
-   else if(t===1)strip(210,0,120,0)
+   const compact=fan.queued[j],height=mix(compact,b.h,t)
+   const strip=(u:number,from:number,h:number,to:number)=>ctx.drawImage(image,u*d,(j*fan.stride+from)*d,b.w*d,h*d,b.x,b.y+to,b.w,h)
+   if(!t)strip(0,0,compact,0)
+   else if(t===1)strip(210,0,b.h,0)
    else{
-     strip(210,0,68+40*t,0)
-     strip(0,68,12,68+40*t)
+     strip(210,0,height-12,0)
+     strip(0,compact-12,12,height-12)
    }
-   if(t>0&&t<1){ctx.save();ctx.beginPath();ctx.rect(b.x,b.y,b.w,80+40*t);ctx.clip()}
+   if(t>0&&t<1){ctx.save();ctx.beginPath();ctx.rect(b.x,b.y,b.w,height);ctx.clip()}
    mark(n,f,b.x,b.y,s)
    if(t>0&&t<1)ctx.restore()
  }

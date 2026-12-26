@@ -217,3 +217,4 @@ The full board|보드 전체|ボード全体|Tablero completo|完整看板|完�
 A message arrives|메시지 도착|メッセージ到着|Llega un mensaje|收到消息|收到訊息|Nova mensagem|Message reçu|Neue Nachricht|Nuovo messaggio|Сообщение|وصول رسالة
 Parallel work|병렬 작업|並行作業|Trabajo paralelo|并行工作|並行工作|Trabalho paralelo|Travail en parallèle|Parallel arbeiten|Lavoro parallelo|Параллельно|عمل متوازٍ
 Keyboard hints|키보드 힌트|キーヒント|Pistas de teclado|按键提示|按鍵提示|Dicas de teclado|Touches du clavier|Tastenhinweise|Suggerimenti|Подсказки|تلميحات المفاتيح
+Summarize results|결과 요약|結果をまとめる|Resumir resultados|汇总结果|彙整結果|Resumir resultados|Résumer les résultats|Ergebnisse bündeln|Riassumi i risultati|Подвести итоги|تلخيص النتائج

@@ -15,12 +15,12 @@ centers. The final wide shot uses one fixed framing for all languages.
 
 | Camera destination | English (x, y) | Arabic (x, y) | Scale | Arrival frame |
 | --- | ---: | ---: | ---: | ---: |
-| Weekly check | −1273, 252 | 1273, 232 | 0.86 | 0 |
-| Homepage | −819, −543 | 819, −543 | 1.20 | 688 |
-| Preview | −715, −495 | 715, −495 | 0.87 | 1080 |
-| Studio | 665, −495 | −665, −495 | 0.87 | 1189 |
+| Weekly check | −1273, 241 | 1273, 221 | 0.86 | 0 |
+| Homepage | −813.5, −576.5 | 813.5, −576.5 | 1.20 | 688 |
+| Preview | −709.5, −528.5 | 709.5, −528.5 | 0.87 | 1080 |
+| Studio | 665, −528.5 | −665, −528.5 | 0.87 | 1189 |
 | Review and release | 558, 206 | −558, 206 | 1.16 | 1897 |
-| Whole project | 275, 263 | −275, 263 | 0.39 | 3165 |
+| Whole project | 275, 240 | −275, 240 | 0.38 | 3165 |
 
 ## 01 · Schedule · 00:00.0 · [0, 360)
 
@@ -31,12 +31,19 @@ fires at frame 78. Follow the actual board connections out to six CLI
 checks and a Jev approval check. The first Task row opens at frame 151,
 then one every seven frames through 193.
 
+Build watch owns the weekly check and the report. Keep its name in
+place as **Summarize results** appears below it. The seven checks in
+between show just the individual Tasks.
+
 The results arrive out of order. Six pass and one needs review. The
 report starts at 223 while checks are still running. A viewer who
 cannot read the card titles should still see one request fan out and
 gather into one report.
 
 ## 02 · Agents · 00:12.0 · [360, 552)
+
+The navigator shows Calendar and three workspaces. The six Caffold Bots
+share one board. The Orchard OSS and Personal groups stay in the background.
 
 “Agents talk to each other.” Keep the whole desktop still. 🚦 Build watch
 sends “One change needs review.” to 📋 Caffold PM. Move the text between
@@ -53,7 +60,8 @@ on **Build the homepage** at 728 leads directly into the product.
 
 ## 04 · Issue · 00:24.8 · [744, 840)
 
-Show the issue details before selecting the linked **Homepage layout**
+Keep **Caffold PM** visible as the assigned Bot in the issue details.
+Select the linked **Homepage layout**
 Task. Mark the actual link text and click at 803–818. The Task opens at
 819. Its panel, composer and progress indicator carry across the next
 boundary. At 839 and 840 the same background should be visible.
@@ -65,7 +73,8 @@ boundary. At 839 and 840 the same background should be visible.
 branch. Return to the list, choose **Translate the homepage** at 987
 and open its changes at 1022. The file is now `locales/de.json`.
 The actual Task list gives way to the file list. The same repository
-contains two independent sets of changes.
+contains two independent sets of changes. Caffold PM requested the layout.
+The Translation desk requested the translation shown on the adjacent card.
 
 ## 06 · Studio · 00:36.0 · [1080, 1200)
 
@@ -82,6 +91,7 @@ item visible. Open **Website requirements** and use the side-by-side
 command to choose **Mobile QA report**. From frame 1403 the tree is
 gone and the two documents share the viewport.
 
+Caffold PM wrote the requirements and Mobile QA wrote the report.
 Visitors should see the video without scrolling. At 390 pixels the play
 button falls below the fold. Let the viewer make that comparison. Save
 the actual A/B images for the Task conversation.

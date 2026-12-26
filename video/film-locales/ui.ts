@@ -22,7 +22,7 @@ declare const world:{sheets:Record<string,{image:HTMLImageElement,w:number,h:num
 const p=scene.frames
 const lockScreenDate=new Intl.DateTimeFormat(lang,{
   weekday:'long',month:'long',day:'numeric',timeZone:'UTC'
-}).format(new Date('2026-12-18T10:24:00Z'))
+}).format(new Date('2026-12-21T10:24:00Z'))
 async function loadFrames(){
   const fonts=[document.fonts.load('700 148px FilmGeist','Caffold')]
   if(lang==='ko')fonts.push(document.fonts.load('650 108px FilmPretendard','에이전트'))
@@ -183,12 +183,9 @@ function fill(color:string,x:number,y:number,w:number,h:number,r=0){
 }
 function type(s:string,x:number,y:number,size:number,color=ink,align:CanvasTextAlign='center',weight=650){
   ctx.save()
-  let text=tr(s)
+  const text=tr(s)
   let limit=1900
-  if(s==='Friday, December 18'){
-    text=lockScreenDate
-    limit=344
-  }
+  if(s===lockScreenDate)limit=344
   if(s==='now'||s==='Homepage layout'||s==='Which layout do you prefer?'||s==='CAFFOLD'){
     if(rtl){x=390-x;align=align==='left'?'right':'left'}
     limit=s==='now'?115:268
@@ -358,7 +355,7 @@ function lockScreen(n:number){
   fill(lockOff,0,0,390,782)
   layer(lit,()=>{
     fill(lockLit,0,0,390,782)
-    type('Friday, December 18',195,87,18,'white','center',520)
+    type(lockScreenDate,195,87,18,'white','center',520)
     type('10:24',195,166,89,'white','center',550)
     const a=motion(n,30,49)
     layer(a,()=>{
