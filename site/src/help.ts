@@ -39,15 +39,16 @@ export function extendManual(locale:Locale, articles:Article[]) {
     t(localeCopy.updateStatus),
   ]});
   expand("agents","browser",{details:[
+    t(localeCopy.browserDialog),
     t(localeCopy.browserSessions),
   ]});
 
   expand("bots","role",{details:[
     t(localeCopy.createBot),
   ]});
-  expand("bots","handoff",{details:[
-    t(localeCopy.deleteBot),
-  ]});
+  expand("bots","manage",{details:[
+    t(localeCopy.deleteBot), t(localeCopy.deleteWorkspace),
+  ],related:["schedules#cancel","notes#files"]});
   expand("board","layout",{details:[
     t(localeCopy.emptyList),
     t(localeCopy.nestedBoxes),
@@ -64,6 +65,7 @@ export function extendManual(locale:Locale, articles:Article[]) {
   ]});
   expand("tasks","conversation",{details:[
     t(localeCopy.screenshot),
+    t(localeCopy.readImage),
     t(localeCopy.history),
   ],related:["troubleshooting#stuck"]});
   expand("tasks","organize",{details:[
@@ -162,6 +164,10 @@ export function extendManual(locale:Locale, articles:Article[]) {
     {id:"muse",title:t(localeCopy.museTrust),
       body:t(localeCopy.museSandbox),
       commands:["muse serve --listen --allow-workspace-trust"]},
+    {id:"board-location",title:t(localeCopy.missingBoard),
+      body:t(localeCopy.boardLocation),related:["bots#manage","board#create","notes#files"]},
+    {id:"no-report",title:t(localeCopy.noResponse),
+      body:t(localeCopy.checkRequest),related:["board#issue","schedules#history","subscriptions#report"]},
     {id:"stuck",title:t(localeCopy.stalledTask),
       body:t(localeCopy.stalledGuide),
       related:["updates#runtime","agents#permissions"]},

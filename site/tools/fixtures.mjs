@@ -14,8 +14,8 @@ export const schedule = {
   recurrence:{frequency:'weekly',interval:1,weekStart:'MO',weekdays:[{day:'MO'}],times:['09:00']},
   prompt:tr(localeCopy.schedulePrompt)
 }
-export function boardData(botId,tasks,phase){
-  const base='/bots/'+botId+'/board'
+export function boardData(workspaceId,tasks,phase,pmId,reviewerId){
+  const base='/workspaces/'+workspaceId+'/board'
   const labels=[
     tr(localeCopy.needsDecision),tr(localeCopy.waiting),tr(localeCopy.done),tr(localeCopy.scheduled),
     tr(localeCopy.design),tr(localeCopy.mobile),phase==='share'?tr(contentCopy.development):'CLI',tr(localeCopy.inProgress),
@@ -26,7 +26,7 @@ export function boardData(botId,tasks,phase){
   }))
   const labelSections=[tr(localeCopy.status),tr(localeCopy.area)].map((name,i)=>({name,position:i,sectionId:i?'area':'status'}))
   const issues=[], edges=[], boxes=[], lists=[]
-  const add=(n,title,tag,area,fields={})=>issues.push({issueId:key(n),title,taskId:null,
+  const add=(n,title,tag,area,fields={})=>issues.push({issueId:key(n),title,botId:null,taskId:null,
     labelIds:[labels[tag].labelId,labels[area].labelId],boxId:null,listId:null,listPosition:null,
     closedAt:null,path:base+'?issue='+key(n),column:null,row:null,...fields})
   const link=(a,b)=>edges.push({sourceNodeId:key(a),targetNodeId:key(b),labelId:null})
@@ -101,5 +101,9 @@ export function boardData(botId,tasks,phase){
     add(7,tr(localeCopy.verifyContrast),1,5,{row:1,column:2,boxId:key(34)})
     link(6,7)
   }
-  return {botId,labels,labelSections,lists,boxes,issues,edges,tasks}
+  if(['review','after','map','mobile','mobile-done'].includes(phase)){
+    issues.find(i=>i.issueId===key(1)).botId=pmId
+    issues.find(i=>i.issueId===key(2)).botId=reviewerId
+  }
+  return {workspaceId,labels,labelSections,lists,boxes,issues,edges,tasks}
 }

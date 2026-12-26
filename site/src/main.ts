@@ -1,4 +1,6 @@
-import { copy as notes, latest } from "./releases/v0.37.0.locale.js";
+import { copy as indexCopy } from "./explore.locale.js";
+import { copy as workspaceNotes, latest } from "./releases/v0.38.0.locale.js";
+import { copy as notes, latest as previous } from "./releases/v0.37.0.locale.js";
 import { copy as localeCopy } from "./main.locale.js";
 import {context, entry, featureShots, instructions, outcome, sequences} from "./paths.js";
 import {scenes, sceneNotes} from "./scenes.js";
@@ -449,7 +451,7 @@ class CaffoldSite extends LitElement {
           ${t(localeCopy.heroDescription)}</p>
           <div class="buttons">
             ${this.anchor("get-started", nav["get-started"], "primary")}
-            ${this.anchor("features", t(localeCopy.exploreFeatures), "secondary", "#workspace")}
+            ${this.anchor("features", t(localeCopy.exploreFeatures), "secondary")}
           </div>
         </section>
         <button data-hint id="play" class="poster" aria-label=${play} ?data-played=${this.moviePlayed}
@@ -459,17 +461,28 @@ class CaffoldSite extends LitElement {
         </button>
         <div class="caption">
           <span>${t(localeCopy.pmBoard)}</span>
-          ${this.anchor("features", t(localeCopy.exploreWorkspace), "inline", "#workspace")}
+          ${this.anchor("use-cases/pm", t(localeCopy.exploreWorkspace), "inline")}
         </div>
       </div>
       ${this.sectionLinks("home")}
+      <section class="topology">
+        <h2>${t(indexCopy.owner)}</h2>
+        <dl class="host-guide">
+          <div><dt>${icon("server")}${t(localeCopy.hostLabel)}</dt><dd>${t(localeCopy.hostRole)}</dd></div>
+          <div><dt>${icon("globe")}${t(localeCopy.clientLabel)}</dt><dd>${t(localeCopy.clientRole)}</dd></div>
+        </dl>
+      </section>
       <section data-section tabindex="-1" id="workspace" class="spotlight">
         <div><p class="eyebrow">${this.copy.featureNames.workspace}</p>
           <h2>${t(localeCopy.workspaceHeadline)}</h2>
+          <h3>${t(indexCopy.one)}</h3>
+          <p>${t(localeCopy.directTask)}</p>
+          ${this.anchor("get-started",t(localeCopy.directLink),"inline","#first-task")}
+          <h3>${t(indexCopy.many)}</h3>
           <p>${t(localeCopy.workspaceDetail)}</p>
-          ${this.anchor("use-cases/pm", t(localeCopy.pmWorkflow), "inline")}
+          ${this.anchor("features", t(localeCopy.pmWorkflow), "inline", "#workspace")}
         </div>
-        ${this.scene("bot-delegate")}
+        ${this.scene("board-map")}
       </section>
       <section data-section tabindex="-1" id="anywhere" class="spotlight mobile-feature">
         <div><p class="eyebrow">${this.copy.featureNames.anywhere}</p>
@@ -488,6 +501,15 @@ class CaffoldSite extends LitElement {
             ${this.anchor("features",this.copy.featureNames.development,"inline","#development")}</div>
         </div>
         ${this.scene("agents")}
+      </section>
+      <section data-section tabindex="-1" id="keyboard" class="spotlight">
+        <div><p class="eyebrow">${t(localeCopy.keyboard)}</p>
+          <h2>${t(localeCopy.keyboardTitle)}</h2>
+          <p>${t(localeCopy.keyboardIntro)}</p>
+          ${this.hints ? html`<p>${t(localeCopy.tryKeys)}</p>` : nothing}
+          ${this.anchor("features",t(localeCopy.keyboardGuide),"inline","#keyboard")}
+        </div>
+        ${this.scene("action-hints")}
       </section>
       <section data-section tabindex="-1" id="next" class="agents">
         <h2>${t(localeCopy.nextHeadline)}</h2>
@@ -675,21 +697,15 @@ class CaffoldSite extends LitElement {
         (stories.find(story=>story.id === selected) ?? stories[0]).title;
     return this.sidebar(nav[page], current, html`
       ${isDocs ? html`
-        <label class="search-field">${icon("search")}
-          <input data-hint type="search" aria-label=${t(localeCopy.searchDocs)}
-            placeholder=${t(localeCopy.searchDocs)} .value=${this.filter}
-            @input=${(e: InputEvent) => {
-              this.filter = (e.target as HTMLInputElement).value;
-              this.requestUpdate();
-            }}>
-        </label>
+        ${this.searchField(t(localeCopy.searchDocs))}
         ${!filtered.length ? html`<p role="status">${t(localeCopy.noResults)}</p>` : nothing}
         <nav class="files">${filtered.map((doc, index) => html`
           ${filtered[index-1]?.group !== doc.group ? html`<h3>${icon("folder-open")} ${doc.group}</h3>` : nothing}
           <a data-hint href=${this.url("docs/"+doc.id)+doc.hash} aria-current=${doc.id === selected ? "page" : "false"}>
             ${icon("file-text")} ${doc.title}</a>`)}</nav>
-      ` : page === "features" ? features.map(item => html`
-        <a data-hint href=${this.url(page)+"#"+item.id} aria-current=${(location.hash.slice(1) || "workspace") === item.id ? "page" : "false"}>
+      ` : page === "features" ? features.map((item,i) => html`
+        ${features[i-1]?.group !== item.group ? html`<h3>${item.group}</h3>` : nothing}
+        <a data-hint href=${this.url(page)+"#"+item.id} aria-current=${this.section === item.id ? "page" : "false"}>
           ${icon(item.icon)} ${item.name}</a>`)
         : stories.map((story,i) => html`<a data-hint href=${this.url("use-cases/"+story.id)}
             aria-current=${selected === story.id ? "page" : "false"}>${icon(story.icon)}<span>${context(this.locale).labels[i]}</span></a>`)}
@@ -719,7 +735,7 @@ class CaffoldSite extends LitElement {
       ["optional", t(localeCopy.exercise)],
     ] : [
       ["workspace",this.copy.featureNames.workspace],["anywhere",this.copy.featureNames.anywhere],["agents",this.copy.featureNames.agents],
-      ["next",t(localeCopy.nextSteps)],
+      ["keyboard",t(localeCopy.keyboard)],["next",t(localeCopy.nextSteps)],
     ];
     const active = items.find(([id])=>id === this.section) ?? items[0];
     const home = page === "home";
@@ -743,47 +759,194 @@ class CaffoldSite extends LitElement {
     return html`<h2 data-section tabindex="-1" id=${id}><a data-hint href=${this.url(this.path)+"#"+id}>${text}</a></h2>`;
   }
 
+  private keyboardFeature() {
+    const {t}=this.copy;
+    const keys = [
+      ["F",t(localeCopy.hintAction)], ["S",t(localeCopy.hintScroll)],
+      ["G",t(localeCopy.hintCode)], ["T",t(localeCopy.hintTalk)],
+    ];
+    return html`<section class="keyboard-feature">
+      <h2>${t(localeCopy.keyboardTitle)}</h2>
+      <p>${t(localeCopy.keyboardIntro)}</p>
+      <dl>${keys.map(([key,meaning])=>html`<div><dt><kbd dir="ltr">${key}</kbd></dt><dd>${meaning}</dd></div>`)}</dl>
+    </section>`;
+  }
+
+  private searchField(label: string) {
+    return html`<label class="search-field">${icon("search")}
+      <input data-hint type="search" aria-label=${label} placeholder=${label}
+        .value=${this.filter} @input=${(event: InputEvent) => {
+          this.filter = (event.target as HTMLInputElement).value;
+          this.requestUpdate();
+        }}>
+    </label>`;
+  }
+
+  private featureIndex() {
+    const { features, t, nav } = this.copy;
+    const query = this.filter.trim().toLocaleLowerCase(this.locale);
+    const matches = features.filter(f => [f.name, f.title, f.intro, f.group, f.id,
+      ...(f.points ?? []), ...(f.id === "agents" ? agents : [])]
+      .some(s => s.toLocaleLowerCase(this.locale).includes(query)));
+    const groups = [...new Set(matches.map(f => f.group))];
+    return html`<div class="shell directory" data-index="features">
+      <p class="eyebrow">${nav.features}</p>
+      <div class="index-heading">
+        <h1>${t(indexCopy.directory)}</h1>
+        ${this.searchField(t(indexCopy.filter))}
+      </div>
+      <div class="feature-map">
+        <nav aria-label=${nav.features}>
+          ${groups.map(group => html`<button data-hint @click=${() => {
+            const section = document.getElementById("band-" + features.find(f => f.group === group)!.id)!;
+            section.focus({preventScroll:true});
+            section.scrollIntoView();
+          }}>${group}${icon("chevron-down")}</button>`)}
+        </nav>
+        <div>
+          ${!matches.length ? html`<p role="status">${t(localeCopy.noResults)}</p>` : nothing}
+          ${groups.map(group => html`
+            <section tabindex="-1" id=${"band-" + features.find(f => f.group === group)!.id}>
+              <h2>${group}</h2>
+              <div class="capabilities">${matches.filter(f => f.group === group).map(f => html`
+                <a data-hint href=${this.url("features")+"#"+f.id}>
+                  ${icon(f.icon)}
+                  <span><strong>${f.name}</strong><span>${f.title}</span></span>
+                  ${icon("chevron-right")}
+                </a>`)}
+              </div>
+            </section>`)}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  private decisions() {
+    const {t} = this.copy;
+    return {
+      pm: [t(indexCopy.pmChoice),t(localeCopy.pmDecision)],
+      parallel: [t(indexCopy.parallelChoice),t(indexCopy.parallelAnswer)],
+      mobile: [t(indexCopy.mobileChoice),t(indexCopy.mobileAnswer)],
+      weekly: [t(indexCopy.weeklyChoice),t(indexCopy.weeklyAnswer)],
+      gathering: [t(indexCopy.gatheringChoice),t(indexCopy.gatheringAnswer)],
+    } as Record<string,string[]>;
+  }
+
+  private caseIndex() {
+    const {cases, nav, t} = this.copy;
+    const labels = context(this.locale).labels;
+    const decisions = this.decisions();
+    const covers: Record<string,string> = {
+      pm:"board-review", parallel:"diff-translation", mobile:"desktop-result",
+      weekly:"weekly-note", gathering:"shopping",
+    };
+    return html`<div class="shell directory" data-index="use-cases">
+      <p class="eyebrow">${nav["use-cases"]}</p>
+      <h1>${t(indexCopy.stories)}</h1>
+      <div class="casebook">${cases.map((story, i) => html`
+        <a data-hint href=${this.url("use-cases/"+story.id)}>
+          <div class="case-cover"><img alt="" loading=${i===0?"eager":"lazy"}
+            src=${this.asset(this.shot(covers[story.id]))}></div>
+          <div>
+            <p class="eyebrow"><bdi>0${i+1}</bdi> · ${labels[i]}</p>
+            <h2>${decisions[story.id][0]}</h2>
+            <p>${story.lead}</p>
+            <span class="inline">${t(indexCopy.readStory)} ${icon("arrow-right")}</span>
+          </div>
+        </a>`)}</div>
+    </div>`;
+  }
+
+  private privateServer() {
+    const {t} = this.copy;
+    return html`<div class="safety">
+      <strong>${icon("shield-check")}${t(indexCopy.private)}</strong>
+      <p>${t(indexCopy.privateBody)}</p>
+    </div>`;
+  }
+
+  private docIndex() {
+    const {nav,t} = this.copy;
+    const term = this.filter.trim().toLocaleLowerCase(this.locale);
+    const results = this.docs.map(doc => ({...doc, sections:doc.sections.filter(section =>
+      [doc.group, doc.title, section.title, section.body, section.prompt ?? "",
+        ...section.details ?? [], ...section.steps ?? [], ...section.commands ?? []]
+        .some(text => text.toLocaleLowerCase(this.locale).includes(term)))
+    })).filter(doc => doc.sections.length);
+    const trouble = this.docs.find(d => d.id === "troubleshooting")!;
+    return html`<div class="shell directory" data-index="docs">
+      <p class="eyebrow">${nav.docs}</p>
+      <div class="manual-search">
+        <h1>${t(indexCopy.library)}</h1>
+        ${this.searchField(t(localeCopy.searchDocs))}
+      </div>
+      ${term ? nothing : html`<div class="fast-help">
+        <section><h2>${icon("shield-check")}${t(indexCopy.safety)}</h2>
+          ${this.anchor("docs/host",t(indexCopy.private),"inline","#install")}
+          ${this.docLink("devices#connect")}
+          ${this.anchor("docs/agents",t(indexCopy.permissions),"inline","#permissions")}
+          ${this.docLink("agents#decides")}
+          ${this.anchor("docs/updates",t(indexCopy.backup),"inline","#backup")}
+          ${this.docLink("updates#recovery")}
+        </section>
+        <section><h2>${icon("life-buoy")}${trouble.title}</h2>
+          ${["server","agent","stuck","board-location","no-report"].map(id=>this.docLink(trouble.id+"#"+id))}
+          ${this.docLink(trouble.id)}
+        </section>
+      </div>`}
+      <h2>${term ? t(indexCopy.lookup) : t(indexCopy.guide)}</h2>
+      ${results.length ? nothing : html`<p role="status">${t(localeCopy.noResults)}</p>`}
+      <div class="doc-list">
+        ${results.map(doc => html`<section>
+          <h3>${this.anchor("docs/"+doc.id, doc.title, "inline")}</h3>
+          <div>${doc.sections.map(s => this.anchor("docs/"+doc.id, s.title, "", "#"+s.id))}</div>
+        </section>`)}
+      </div>
+    </div>`;
+  }
+
+
   private featurePage() {
     const {features, cases: stories, nav, t} = this.copy;
-    const current = features.find(f => "#"+f.id === location.hash) ?? features[0];
-    const story = stories.find(item => item.id === current.use)!;
+    const current = features.find(f => "#"+f.id === location.hash);
+    if (!current) return this.featureIndex();
+    const story = stories.find(item => item.id === current.use);
     const shots=featureShots[current.id];
     const {prompts} = this.copy;
-    const pm = stories.find(item=>item.id==="pm")!;
-    const introduction:Record<string,[string,string]> = {
-      workspace:[pm.to, prompts.organize], bots:[prompts.bot, prompts.role],
-      automation:[story.to, story.prompt], development:[pm.to, context(this.locale).setup.parallel],
+    const opening:Record<string,[string,string]> = {
+      bots:[prompts.bot,prompts.role],
+      development:[this.copy.cases[0].to,context(this.locale).setup.parallel],
     };
-    const opening = introduction[current.id];
-    const followups:Record<string, [string,string][]> = {
-      workspace:[[pm.to,prompts.order]],
-      bots:[[pm.to,pm.prompt],[pm.to,prompts.brief],[story.to,story.prompt]],
-      anywhere:[[story.to,story.prompt]],
-      agents:[[prompts.agent,prompts.trees]],
-    };
-    const more:Record<string,string[]>={workspace:["notes"],bots:["subscriptions","notes"],anywhere:["input"],agents:["tasks"],development:["development"],automation:["devices","subscriptions"]};
+    const request = current.id==="automation" && story ? [story.to,story.prompt] : opening[current.id];
     return html`<div class="shell layout">
       ${this.rail("features")}
       <article class="feature" id=${current.id} tabindex="-1">
-        <p class="eyebrow">${current.name}</p>
+        <div class="trail">${this.anchor("features",t(indexCopy.allTopics))}${icon("chevron-right")}${current.name}</div>
         <h1>${current.title}</h1>
         <p class="lead">${current.intro}</p>
-        ${opening ? this.ask(...opening) : nothing}
+        ${request ? this.ask(request[0],request[1]) : nothing}
         ${current.id==="anywhere" ? this.devices() : this.scene(shots[0])}
         ${current.id==="agents"?html`<div class="agent-list">${agents.map(a=>html`<bdi>${a}</bdi>`)}</div>`:nothing}
-        ${current.points.map((point,i)=>html`<p>${point}</p>
-          ${followups[current.id]?.[i] ? this.ask(...followups[current.id][i]) : nothing}
-          ${current.id==="automation" && i===2 ? this.ask(story.to,prompts.sample) : nothing}
-          ${current.id==="anywhere" ? (i===0?this.devices(true):this.scene(shots[i+3])) :
-            current.id==="workspace" ? (i===1?nothing:this.scene(shots[i===0?1:2])) : this.scene(shots[i+1])}`)}
-        <div class="next">${this.anchor("use-cases/"+story.id, "0"+(stories.indexOf(story)+1)+" · "+story.title, "primary")}
-          <div class="links">${[current.doc,...more[current.id]].map(doc=>this.docLink(doc))}</div></div>
+        ${current.points ? current.points.map((point,i)=>html`
+          <h2>${current.headings[i]}</h2>
+          <p>${point}</p>
+          ${story && current.id==="automation" && i===2 ? this.ask(story.to,prompts.sample) : nothing}
+          ${current.id==="anywhere" && i===0 ? this.devices(true)
+            : this.scene(shots[current.id==="anywhere"?i+3:i+1])}
+          ${story && current.id==="workspace" && i===1
+            ? this.anchor("use-cases/"+story.id,t(localeCopy.seeChoice),"inline") : nothing}`)
+          : html`${current.id==="keyboard" ? this.keyboardFeature() : nothing}
+              ${shots.slice(1).map(id=>this.scene(id))}`}
+        ${current.id==="host" ? this.privateServer() : nothing}
+        <div class="next">
+          ${story ? this.anchor("use-cases/"+story.id, nav["use-cases"]+" · "+story.title, "primary") : nothing}
+          <div class="links">${current.links.map(doc=>this.docLink(doc))}</div></div>
         <h2>${t(localeCopy.moreFeatures)}</h2>
-        <div class="overview">${features.filter(item => item !== current).map(item => html`
+        <div class="overview">${features.filter(item => item.group === current.group && item !== current).map(item => html`
           <a data-hint href=${this.url("features")+"#"+item.id}>
             ${icon(item.icon)}<span><b>${item.name}</b>${item.title}</span>${icon("chevron-right")}
           </a>`)}</div>
-        ${this.anchor("use-cases",nav["use-cases"],"inline")}
+        ${this.anchor("features",nav.features,"inline")}
       </article>
     </div>`;
   }
@@ -819,17 +982,24 @@ class CaffoldSite extends LitElement {
     const {cases: stories, nav, t} = this.copy;
     const story = stories.find(item => item.id === id) ?? stories[0];
     const pm = stories.find(item => item.id==="pm")!;
+    const [question, answer] = this.decisions()[story.id];
     const {prompts} = this.copy;
     const key=story.id, tips=instructions(this.locale), guide=context(this.locale);
     const step=(index:number)=>html`<div data-step=${index+1} class=${key==="parallel"&&index===1?"pair":""}>
       ${sequences[key][index].map(name=>this.scene(name))}</div>`;
     return html`<div class="shell layout">
       ${this.rail("use-cases")}
-      <article class="reading">
-        <p class="eyebrow">${nav["use-cases"]} · 0${stories.indexOf(story)+1}</p>
+      <article class="reading story">
+        <div class="trail">${this.anchor("use-cases",nav["use-cases"])}${icon("chevron-right")}${context(this.locale).labels[stories.indexOf(story)]}</div>
         <h1>${story.title}</h1>
         <p class="lead">${story.lead}</p>
         ${this.scene(entry[key])}
+        <nav class="story-steps">
+          ${this.anchor(this.path,story.to,"","#request")}
+          ${story.reply ? this.anchor(this.path,t(localeCopy.followUp),"","#follow-up") : nothing}
+          ${this.anchor(this.path,t(localeCopy.outcome),"","#verify")}
+          ${this.anchor(this.path,t(indexCopy.decision),"","#decision")}
+        </nav>
 
         ${key==="parallel" ? html`${this.ask(pm.to,guide.setup.parallel)}<p>${t(localeCopy.cleanBranch)}</p>`
           : html`<p>${guide.setup[key]}</p>`}
@@ -855,6 +1025,10 @@ class CaffoldSite extends LitElement {
         ${key==="mobile"?html`${this.scene("desktop-result")}<div class="links">${this.anchor("docs/development",t(localeCopy.definition),"inline","#symbols")}${this.anchor("docs/agents",t(localeCopy.browserSetup),"inline","#browser")}</div>`:nothing}
         ${key==="parallel" || key==="mobile" ? this.ask(pm.to,guide.finish[key]) : nothing}
         ${this.scene(outcome[key])}
+        <section class="decision">
+          ${this.heading("decision",t(indexCopy.decision))}
+          <h3>${question}</h3><p>${answer}</p>
+        </section>
         ${key==="weekly"?this.ask(story.to,tips.reschedule):nothing}
         <div class="next">${this.anchor("get-started", t(localeCopy.firstTask), "primary")}${this.docLink(story.doc)}</div>
         <h2>${t(localeCopy.moreCases)}</h2>
@@ -873,13 +1047,23 @@ class CaffoldSite extends LitElement {
       ${this.anchor("get-started", t(localeCopy.skipSetup), "inline", "#first-task")}
       ${this.heading("install",t(localeCopy.installHost))}
       <p>${t(localeCopy.installGuide)}</p>
-      <h3>macOS · Apple silicon · macOS 14+ · Homebrew</h3>
+      <h3>${t(indexCopy.choice)}</h3>
+      <details class="install-option" name="platform" open>
+      <summary data-hint dir="ltr">macOS · Apple silicon · macOS 14+ · Homebrew</summary>
       ${this.snippet("brew install --cask panarch/tap/caffold","macOS")}
       <p>${t(localeCopy.launchMac)}</p>
-      <h3 dir="ltr">Linux · x86_64 / aarch64 · glibc 2.28+ · systemd</h3>
+      </details>
+      <details class="install-option" name="platform">
+      <summary data-hint dir="ltr">Linux · x86_64 / aarch64 · glibc 2.28+ · systemd · curl · tar</summary>
       ${this.snippet("curl -fsSL https://caffold.dev/install.sh | sh","Linux")}
       <p>${t(localeCopy.launchLinux)}</p>
+      </details>
+      <details class="install-option">
+      <summary data-hint>${this.copy.featureNames.anywhere} · ${t(indexCopy.optional)}</summary>
+      ${this.privateServer()}
+      <p>${t(localeCopy.remoteChoice)}</p>
       ${this.docLink("devices")}
+      </details>
       ${this.heading("connect",t(localeCopy.connectTitle))}
       <div class="agent-list">${agents.map(a=>html`<bdi>${a}</bdi>`)}</div>
       <p>${t(localeCopy.connectGuide)}</p>
@@ -895,11 +1079,16 @@ class CaffoldSite extends LitElement {
       <p>${t(localeCopy.verifyGuide)}</p>
       <p>${t(localeCopy.verifyExample)}</p>
       ${this.scene("source-package")}
-      ${this.docLink("worktrees")}
+      <p class="finish">${icon("check-check")}${t(indexCopy.ready)}</p>
       ${this.heading("optional",t(localeCopy.editFile))}
       <p>${t(localeCopy.editGuide)}</p>
+      ${this.docLink("worktrees")}
       ${this.ask(this.copy.prompts.agent, t(localeCopy.editPrompt))}
       ${this.scene("diff-readme")}
+      <details class="install-option">
+        <summary data-hint>${t(localeCopy.whenBot)}</summary>
+        <p>${t(localeCopy.whenBotGuide)}</p>
+      </details>
       <div class="next">${this.anchor("docs/bots",t(localeCopy.learnDelegation),"primary")}${this.docLink("board")}</div>
     </article></div>`;
   }
@@ -914,12 +1103,13 @@ class CaffoldSite extends LitElement {
     return html`<div class="shell layout manual">
       ${this.rail("docs")}
       <article class="reading">
-        <p class="crumb">${nav.docs} ${icon("chevron-right")} ${doc.group}</p>
+        <div class="trail">${this.anchor("docs",nav.docs)}${icon("chevron-right")}${doc.group}</div>
         <h1>${doc.title}</h1>
         <nav class=${doc.id==="troubleshooting"?"toc symptoms":"toc"}>${doc.sections.map(section => html`<a data-hint aria-current=${section.id === this.section ? "location" : "false"} href=${this.url(this.path)+"#"+section.id}>${section.title}</a>`)}</nav>
         ${doc.sections.map(section => html`
           ${this.heading(section.id, section.title)}
           <p>${section.body}</p>
+          ${doc.id==="host" && section.id==="install" ? this.privateServer() : nothing}
           ${section.steps ? html`<ol>${section.steps.map(step=>html`<li>${step}</li>`)}</ol>` : nothing}
           ${section.details?.map(text=>html`<p>${text}</p>`)}
           ${section.commands?.map(command=>html`<code class="manual-command" dir="ltr">${command}</code>`)}
@@ -947,9 +1137,45 @@ class CaffoldSite extends LitElement {
 
   private release() {
     const {t, nav} = this.copy;
+    const picture = (scene: string, alt: string, width: number, height: number) =>
+      this.illustration(scene, alt, width, height, () =>
+        `${assetRoot}releases/${latest.version}/${scene}/${this.locale}-${this.palette}.webp`);
+    // Longer card titles need one more row in the shared board snapshot.
+    const boardHeight = ["en","ko","ja","zh-Hans","zh-Hant"].includes(this.locale) ? 1332 : 1668;
     const releases = [
       {
-        ...latest, title:t(notes.title), summary:t(notes.summary),
+        ...latest, title:t(workspaceNotes.title), summary:t(workspaceNotes.summary),
+        notice:nothing,
+        sections: [
+          {id:"shared-workspace", label:t(workspaceNotes.workspace), body:html`
+            <p>${inlineNotes(t(workspaceNotes.existing))}</p>
+            <p>${t(workspaceNotes.roles)}</p>
+            <p>${inlineNotes(t(workspaceNotes.lumen))}</p>
+            <blockquote>${this.snippet(t(workspaceNotes.delegate))}</blockquote>
+            ${picture("planning",t(workspaceNotes.planningAlt),2160,1340)}
+            <p>${inlineNotes(t(workspaceNotes.continuePlanning))}</p>`},
+          {id:"assign-issues", label:t(workspaceNotes.assign), body:html`
+            <p>${t(workspaceNotes.responsibility)}</p>
+            <blockquote>${this.snippet(t(workspaceNotes.assignPrompt))}</blockquote>
+            ${picture("shared-board",t(workspaceNotes.boardAlt),1436,boardHeight)}
+            <p>${inlineNotes(t(workspaceNotes.openIssue))}</p>
+            ${noteList(t(workspaceNotes.assigned),t(workspaceNotes.linked))}
+            <p>${inlineNotes(t(workspaceNotes.move))}</p>`},
+          {id:"switch-conversation", label:t(workspaceNotes.switcher), body:html`
+            <p>${inlineNotes(t(workspaceNotes.switching))}</p>
+            ${picture("switcher",t(workspaceNotes.switcherAlt),1436,984)}`},
+          {id:"calendar", label:t(workspaceNotes.calendar), body:html`
+            <p>${inlineNotes(t(workspaceNotes.month))}</p>
+            ${picture("calendar",t(workspaceNotes.calendarAlt),2200,1360)}
+            <p>${inlineNotes(t(workspaceNotes.run))}</p>`},
+          {id:"v0-38-0-improvements", label:t(workspaceNotes.improvements), body:html`
+            ${noteList(t(workspaceNotes.conversations),t(workspaceNotes.browser),t(workspaceNotes.claude),t(workspaceNotes.newTasks),
+              t(workspaceNotes.unread),t(workspaceNotes.spacing),t(workspaceNotes.settings))}
+            <blockquote class="notice"><p>${inlineNotes(t(workspaceNotes.links))}</p></blockquote>`},
+        ],
+      },
+      {
+        ...previous, title:t(notes.title), summary:t(notes.summary),
         notice: html`<blockquote class="notice"><p>${inlineNotes(t(notes.labels))}</p></blockquote>
           <blockquote class="notice"><p>${inlineNotes(t(notes.backup))}</p></blockquote>`,
         sections: [
@@ -962,7 +1188,7 @@ class CaffoldSite extends LitElement {
             <p>${t(notes.demo)}</p>
             <blockquote>${this.snippet(t(notes.boardPrompt))}</blockquote>
             ${this.illustration("lumen-demo-workflow",t(notes.boardAlt),1864,1104,
-              () => `${assetRoot}releases/${latest.version}/lumen-demo-workflow/${this.locale}-${this.palette}.webp`)}
+              () => `${assetRoot}releases/${previous.version}/lumen-demo-workflow/${this.locale}-${this.palette}.webp`)}
             <p>${inlineNotes(t(notes.checks))}</p>
             <p>${inlineNotes(t(notes.incoming))}</p>`},
           {id:"new-bot", label:t(notes.bots), body:html`
@@ -1001,12 +1227,12 @@ class CaffoldSite extends LitElement {
           ${r.sections.map(s=>link(s.id,s.label))}
         </div>`)}
     </nav>`;
-    return html`<div class="shell layout guide">${this.sidebar(nav.changelog,active.label,links)}
+    return html`<div class="shell layout">${this.sidebar(nav.changelog,active.label,links)}
       <div class="releases">${releases.map(r => html`<article class="reading" aria-labelledby=${r.id}>
         <p class="eyebrow">${nav.changelog}</p>
         ${r===releases[0] ? html`<h1 data-section id=${r.id} tabindex="-1">${r.title}</h1>`
           : html`<h2 class="past-version" data-section id=${r.id} tabindex="-1">${r.title}</h2>`}
-        <p class="lead">${r.summary}</p>
+        <p class="lead">${inlineNotes(r.summary)}</p>
         <a data-hint class="inline" href=${repo+"/releases/tag/"+r.version}>${t(localeCopy.releaseLink)} ${icon("arrow-up-right")}</a>
         ${r.notice}
         ${r.sections.map(s => {
@@ -1025,9 +1251,9 @@ class CaffoldSite extends LitElement {
     let body;
     switch (page) {
       case "features": body = this.featurePage(); break;
-      case "use-cases": body = this.casePage(id); break;
+      case "use-cases": body = id ? this.casePage(id) : this.caseIndex(); break;
       case "get-started": body = this.started(); break;
-      case "docs": body = this.documentPage(id); break;
+      case "docs": body = id ? this.documentPage(id) : this.docIndex(); break;
       case "changelog": body = this.release(); break;
       default: body = this.home();
     }

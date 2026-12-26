@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {waitForFonts} from "./offline-fonts.mjs";
+import {manual} from "../.build/app/docs.js";
 import {content} from "../.build/app/content.js";
 import {pagePath} from "../.build/app/pages.js";
 
@@ -109,7 +110,30 @@ export async function navigation(browser, base, shots) {
           if (compact) await click(".section-button");
           await click(".chapters a[href$='#across-boards']");
           await current("across-boards");
-        } else assert.equal(await page.locator(":is(.rail,aside) [aria-current=page]").count(),1);
+        } else {
+          const index=page.locator('[data-index="'+section+'"]');
+          await index.waitFor();
+          if (section==="features") {
+            const features=content(lang).features;
+            const cards=index.locator(".capabilities a");
+            assert.deepEqual(await cards.evaluateAll(links=>links.map(a=>a.hash)),features.map(f=>"#"+f.id));
+            await index.locator("input").fill("GitHub");
+            assert(await cards.count()>0 && await cards.count()<features.length);
+            await index.locator("a[href$='#github']").click();
+            await wait("article#github");
+          } else if (section==="use-cases") {
+            assert.equal(await index.locator(".casebook a").count(),content(lang).cases.length);
+            await index.locator("a").first().click();
+            await wait("article .decision");
+          } else {
+            assert.equal(await index.locator(".doc-list section").count(),manual(lang).length);
+            await index.locator("input").fill("--allow-workspace-trust");
+            await index.locator("a[href$='#muse']").click();
+            await wait(".manual #muse");
+            assert.equal(await el(".toc [aria-current=location]").getAttribute("href"),root+"docs/troubleshooting/#muse");
+          }
+          assert.equal(await page.locator(":is(.rail,aside) [aria-current=page]").count(),1);
+        }
       }
       await visit("");
       await click(".home-index a[href$='#anywhere']");
@@ -238,6 +262,9 @@ export async function navigation(browser, base, shots) {
   await clear();
   await page.goto(base+"/ko/get-started/#install");
   await wait("#install");
+  await settle();
+  await click('details.install-option:has(summary:text("Linux")) summary');
+  await wait('details.install-option[open] code');
   await settle();
   await key("s");
   await choose("Linux 설치 명령");

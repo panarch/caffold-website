@@ -25,6 +25,10 @@ export function manual(locale: Locale) {
           id: "handoff", title: t(localeCopy.changeAgent),
           body: t(localeCopy.changeAgentGuide),
         },
+        {
+          id: "manage", title: t(localeCopy.manageBots),
+          body: t(localeCopy.moveGuide),
+        },
       ],
     },
     {
@@ -96,6 +100,10 @@ export function manual(locale: Locale) {
         {
           id: "create", image:"automation", title: t(localeCopy.repeat),
           body: t(localeCopy.repeatGuide),
+        },
+        {
+          id: "calendar", image:"calendar", title:t(localeCopy.calendar),
+          body: t(localeCopy.calendarGuide),
         },
         {
           id: "history", image:"history", title: t(localeCopy.history),

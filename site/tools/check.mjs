@@ -95,7 +95,7 @@ async function verify(browser, phone) {
   await hint("#play");
   const player = page.locator("#movie video");
   await el("#movie [role=alert]").waitFor();
-  assert.deepEqual([...new Set(films)],["https://cdn.caffold.dev/intro/v2/caffold-ko-light.mp4"]);
+  assert.deepEqual([...new Set(films)],["https://cdn.caffold.dev/intro/v3/caffold-ko-light.mp4"]);
   await checkFullscreen(page);
   await player.focus();
   await key("Escape");
@@ -118,6 +118,8 @@ async function verify(browser, phone) {
   await click("[role=switch]");
   await key("Escape");
   await hint(".intro .secondary");
+  await route("/ko/features/");
+  await click(".capabilities a[href$='#workspace']");
   await route("/ko/features/#workspace");
   await capture("workspace-"+name);
   await click(".next .primary");
@@ -176,8 +178,8 @@ async function verify(browser, phone) {
   await capture("dark-"+name);
   await click("#play");
   await el("#movie [role=alert]").waitFor();
-  assert.deepEqual([...new Set(films)],["https://cdn.caffold.dev/intro/v2/caffold-ko-light.mp4",
-    "https://cdn.caffold.dev/intro/v2/caffold-en-dark.mp4"]);
+  assert.deepEqual([...new Set(films)],["https://cdn.caffold.dev/intro/v3/caffold-ko-light.mp4",
+    "https://cdn.caffold.dev/intro/v3/caffold-en-dark.mp4"]);
   await click("#movie .tool:last-child");
   await focused("#play");
   await click(settings);
@@ -186,11 +188,14 @@ async function verify(browser, phone) {
   assert.equal(await el("html").getAttribute("data-theme"),"light");
   await click(".release");
   await route("/en/changelog/");
-  assert.equal(await el("article h1").textContent(),"Caffold v0.37.0");
+  assert.equal(await el("article h1").textContent(),"Caffold v0.38.0");
+  assert.equal(await el("article[aria-labelledby=v0-38-0] .inline").getAttribute("href"),"https://github.com/panarch/caffold/releases/tag/v0.38.0");
   assert.equal(await el("article[aria-labelledby=v0-36-0] .inline").getAttribute("href"),"https://github.com/panarch/caffold/releases/tag/v0.36.0");
   assert.equal(new Set(films).size,2);
   await click(".brand");
   await click(".intro .secondary");
+  await route("/en/features/");
+  await click(".capabilities a[href$='#workspace']");
   await route("/en/features/#workspace");
   await click(".next .primary");
   await route("/en/use-cases/pm/");

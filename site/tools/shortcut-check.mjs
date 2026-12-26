@@ -14,6 +14,12 @@ export async function shortcuts(browser, base) {
   };
   const focused=s=>page.waitForFunction(s=>document.activeElement.matches(s),s);
   const closed=async()=>assert.equal(await page.locator("#shortcuts[open]").count(),0);
+  const selectPage=async()=>{
+    const choices=page.locator(".scroll-choice");
+    assert.equal(await choices.count(),2);
+    const label=await page.locator("main").getAttribute("data-scroll");
+    await choices.filter({hasText:label}).click();
+  };
   const checkGutters=async()=>assert(await hud.evaluate(outline=>{
     const bounds=s=>document.querySelector(s).getBoundingClientRect();
     const r=outline.getBoundingClientRect(), side=bounds("aside"), body=bounds("article");
@@ -26,6 +32,7 @@ export async function shortcuts(browser, base) {
       await go("/"+lang+"/features/#development");
       await page.locator(".brand").focus();
       await press("s");
+      await selectPage();
       await hud.waitFor();
       await checkGutters();
       if(lang==="ar") await page.locator(".brand").dispatchEvent("keydown",{key:"؟",shiftKey:true});
@@ -41,6 +48,8 @@ export async function shortcuts(browser, base) {
     for(const lang of ["en","ar"]){
       await go("/"+lang+"/changelog/");
       await press("s");
+      // The translated release index can scroll independently when its titles wrap.
+      if(await page.locator("aside").evaluate(el=>el.scrollHeight>el.clientHeight+1)) await selectPage();
       await hud.waitFor();
       await checkGutters();
       await press("Escape");

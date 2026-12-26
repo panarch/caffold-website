@@ -66,7 +66,9 @@ const names = [
   "arrow-right", "arrow-left", "arrow-up-right", "globe", "keyboard", "moon", "sun",
   "monitor", "menu", "x", "chevron-down", "chevron-right", "play", "copy",
   "zoom-in", "zoom-out", "search", "folder-open", "file-text", "book-open", "bot", "smartphone",
-  "network", "git-branch", "calendar-clock", "panel-left", "layers", "maximize", "minimize",
+  "messages-square", "paperclip", "list-checks", "git-fork", "layout-list", "bell", "files",
+  "notebook", "git-compare", "scan-search", "git-pull-request", "terminal", "mic", "server", "sliders-horizontal",
+  "shield-check", "life-buoy", "check-check", "network", "git-branch", "calendar-clock", "panel-left", "layers", "maximize", "minimize",
 ];
 const symbols = [];
 for (const name of names) {

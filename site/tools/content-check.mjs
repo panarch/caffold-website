@@ -18,8 +18,12 @@ import {assetId,fileHashes} from "./output.mjs";
 import {waitForFonts} from "./offline-fonts.mjs";
 import {checkPages} from "./page-check.mjs";
 
+import product from "../../caffold.lock.json" with {type:"json"};
+
 const root = "assets/"+manifest.assetId+"/";
 const lumen = root+"releases/v0.37.0/lumen-demo-workflow/";
+const workspace = root+"releases/v0.38.0/";
+const scenes038 = ["planning","shared-board","switcher","calendar"];
 
 async function checkOutput(){
   const files = fileHashes("dist");
@@ -30,6 +34,10 @@ async function checkOutput(){
   const boards = languages.flatMap(lang=>["light","dark"].map(theme=>lumen+lang+"-"+theme+".webp"));
   assert.deepEqual(assets.filter(name=>name.startsWith(lumen)).sort(),boards.sort());
   assert.equal(new Set(boards.map(name=>files[name])).size,boards.length,"Repeated Lumen screenshot");
+  const snapshots = scenes038.flatMap(scene=>languages.flatMap(lang=>
+    ["light","dark"].map(theme=>workspace+scene+"/"+lang+"-"+theme+".webp")));
+  assert.deepEqual(assets.filter(name=>name.startsWith(workspace)).sort(),snapshots.sort());
+  assert.equal(new Set(snapshots.map(name=>files[name])).size,snapshots.length,"Repeated v0.38.0 screenshot");
   assert.equal(assetId(Object.fromEntries(assets.map(name=>[name.slice(root.length),files[name]]))),manifest.assetId);
   assert.deepEqual(names.filter(name=>/\.(?:m?js|css)$/.test(name)),[root+"site.css",root+"site.js"]);
   await checkPages(files, root);
@@ -159,13 +167,13 @@ export async function assets(){
   for(const language of languages) examples(language);
   const hashes=new Map();
   const master=Object.keys(frames).filter(k=>!k.includes("/"));
-  for(const id of ["folder-recovery","settings-language-servers","settings-decision-model","settings-fonts"]){
+  for(const id of ["github-pr","folder-recovery","settings-language-servers","settings-decision-model","settings-fonts"]){
     assert(frames[id] && frames[id+"-compact"],id+" needs a narrow capture");
   }
   const keys=languages.flatMap(l=>master.map(id=>l==="en"?id:l+"/"+id));
   assert.deepEqual(Object.keys(frames).sort(),keys.sort(),"Every language must have a complete set");
   const expected={bots:["bot-new","bot-delegate","bot-trace"],board:["board-map","pm-issue","board-review","closed"],
-    schedules:["automation","history"],notes:["gathering-note","bot-files"],devices:["settings-remote-access","settings-notifications"],
+    schedules:["automation","history","calendar"],notes:["gathering-note","bot-files"],devices:["settings-remote-access","settings-notifications"],
     worktrees:["parallel","task-details"],agents:["settings-copilot","approval-card","settings-decision-model"],updates:["about"],
     host:["settings-fonts"],development:["settings-language-servers"],troubleshooting:["folder-recovery"]};
   for(const doc of manual("ko")){
@@ -183,6 +191,7 @@ export async function assets(){
     const other=dark?id.replace(/-dark(?=-compact$|$)/,""):id.replace(/(-compact)?$/,"-dark$1");
     assert.equal(frame.file,name+".webp");
     assert.equal(frame.locale,locale);
+    assert.equal(frame.commit,product.commit,id+" product version");
     assert.equal(frame.theme,dark?"dark":"light",id);
     if (/^(diff-homepage|desktop-request)(-dark)?$/.test(name)) {
       assert.equal(frame.width*10,frame.height*16,id+" laptop screen");
@@ -205,7 +214,18 @@ export async function assets(){
   for(const lang of languages){
     const docs=manual(lang);
     const targets=new Set(docs.flatMap(d=>[d.id,...d.sections.map(s=>d.id+"#"+s.id)]));
-    for(const id of ["server","remote","pwa","agent","muse","stuck","folder","restore","notifications","voice","report"]){
+    const {features,cases}=content(lang);
+    assert.deepEqual(features.map(f=>f.id),content("en").features.map(f=>f.id));
+    assert.deepEqual(features.map(f=>f.id).sort(),Object.keys(featureShots).sort());
+    for(const feature of features){
+      const label=lang+" #"+feature.id;
+      assert(feature.name.trim() && feature.title.trim() && feature.intro.trim() && feature.group.trim(),label);
+      if(feature.use)assert(cases.some(c=>c.id===feature.use),label+" case");
+      if(feature.points)assert.equal(feature.headings.length,feature.points.length,label+" headings");
+      for(const link of feature.links)assert(targets.has(link),label+" missing "+link);
+      for(const id of featureShots[feature.id])assert(frames[id],label+" missing "+id);
+    }
+    for(const id of ["server","remote","pwa","agent","muse","board-location","no-report","stuck","folder","restore","notifications","voice","report"]){
       assert(targets.has("troubleshooting#"+id),lang+" missing troubleshooting#"+id);
     }
     assert.equal(new Set(docs.map(d=>d.group)).size,10);
@@ -333,11 +353,18 @@ export async function walkthroughs(browser,base,save) {
       if(lang==="ko")await snap("pager-"+device);
       await p.goto(root+"changelog/#board");await p.waitForSelector("h1");
       const articles=p.locator(".releases article");
-      const versions=["v0.37.0","v0.36.0"];
+      const versions=["v0.38.0","v0.37.0","v0.36.0"];
       assert.deepEqual(await articles.locator(".eyebrow").allTextContents(),
         versions.map(()=>content(lang).nav.changelog),lang);
       assert.deepEqual(await articles.locator(".lead + a").evaluateAll(links=>links.map(a=>a.href)),
         versions.map(version=>"https://github.com/panarch/caffold/releases/tag/"+version),lang);
+      const current=p.locator("article[aria-labelledby=v0-38-0]");
+      assert.equal(await current.locator("h2").count(),5,lang);
+      assert.deepEqual(await current.locator("ul").evaluateAll(lists=>lists.map(list=>list.children.length)),[2,7],lang);
+      assert.equal(await current.locator("blockquote").count(),3,lang);
+      assert.deepEqual(await current.locator("figure img").evaluateAll(images=>
+        images.map(img=>img.alt.trim() && img.getAttribute("src"))),
+        scenes038.map(scene=>"/"+workspace+scene+"/"+lang+"-light.webp"),lang);
       const release=p.locator("article[aria-labelledby=v0-37-0]");
       assert.deepEqual(await release.locator("ul").evaluateAll(lists=>lists.map(list=>list.children.length)),[2,3,5,11,2],lang);
       assert.equal(await release.locator("blockquote").count(),4,lang);

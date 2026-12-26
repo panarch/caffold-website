@@ -89,7 +89,7 @@ the responsibility of the product release.
 | Change | Start here |
 | --- | --- |
 | Home, getting started, changelog, navigation or player | [Lit shell and routing](src/main.ts), [site styles](public/site.css) |
-| Feature or use case | [Copy and prompts](src/content.ts), [scene order and follow-ups](src/paths.ts) |
+| Feature or use case | [Feature groups and links](src/content.ts), [directory copy and story decisions](src/explore.locale.ts), [requests and longer guides](src/content.locale.ts), [scene order and follow-ups](src/paths.ts) |
 | Reference article or section link | [Articles](src/docs.ts), [section definitions and 34 question destinations](src/reference.ts), [detailed procedures and troubleshooting](src/help.ts) |
 | Screenshot, caption or alternative text | [Capture guide](CAPTURES.md), [scene descriptions](src/scenes.ts) |
 | Language or translation | [Supported languages and translator](src/locales.ts), the feature's matching `*.locale.ts` file, [capture text](CAPTURES.md#change-a-scene) |
@@ -97,6 +97,13 @@ the responsibility of the product release.
 | Intro film | [Playback mapping](src/media.ts), [video handoff](../video/README.md#website-handoff) |
 
 ### Editing a guide
+
+Getting started takes one CLI from setup to a verifiable answer. In Features,
+explain what a capability does and show it in the product. In Use Cases,
+show the request, the evidence and the decision the reader can make.
+Put exact steps and recovery instructions in Docs. Each directory opens
+on its own index. Feature search uses the catalog and Docs search looks
+inside sections, including prompts and commands.
 
 Keep page slugs and section IDs stable across languages. For example, the
 board creation section uses `#create` in both `/en/docs/board/` and
@@ -139,15 +146,15 @@ The video tools share the language list and maintain their own script.
 
 The [video production guide](../video/PRODUCTION.md#encode-and-verify-the-mp4s)
 describes the local exports. Use the approved `mp4.json` for the target
-version. The v2 manifest has SHA-256
-`ff34be9098d776190305510d9a89b519cdafd3ed5d176a81db3088e4a0328479`.
+version. The v3 manifest has SHA-256
+`79f3b890fec01c5db84cf4dcac807cadf9e20f4f6ce3c91e88d66d3477d0776d`.
 Match all 24 `lang`, `theme` and `file` entries to [the site mapping](src/media.ts),
 preserving the case of `zh-Hans` and `zh-Hant`. Check file sizes and hashes
 before changing the CDN version. Update the expected URLs in the
 [film checks](tools/movie-check.mjs) and [navigation checks](tools/check.mjs).
 
 The poster is the localized `board-review` capture. Pressing play selects
-one MP4 under `https://cdn.caffold.dev/intro/v2/` using the active language
+one MP4 under `https://cdn.caffold.dev/intro/v3/` using the active language
 and resolved light or dark theme. The file includes the full soundtrack.
 Playback keeps its selected file across theme changes. Closing the player
 releases the source. Neither the build nor the browser fetches a manifest.

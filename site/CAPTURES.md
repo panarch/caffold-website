@@ -3,8 +3,8 @@
 [Website setup](README.md#local-setup) · [Capture script](tools/capture.mjs) · [Scene descriptions](src/scenes.ts)
 
 The site shows the Caffold application running a fictional project.
-A complete set has 66 scenes and 36 additional narrow versions. Each
-comes in 12 languages and two themes, for a total of 2,448 WebP files.
+A complete set has 68 scenes and 37 additional narrow versions. Each
+comes in 12 languages and two themes, for a total of 2,520 WebP files.
 The same run captures 12 localized PNGs for link previews.
 The film has its own [production process](../video/PRODUCTION.md).
 
@@ -17,6 +17,8 @@ check the flow in both themes. Keep the reviewed WebPs in Git under
 `public/assets/releases/<version>/<scene>/<locale>-<theme>.webp`.
 Regular captures leave these files alone. The build copies them as-is,
 so older releases keep the screens they shipped with.
+The four v0.38.0 scenes (planning, shared board, conversation switcher,
+and calendar) add 96 snapshots outside the regular capture set.
 
 ## First capture
 
@@ -110,12 +112,14 @@ file hash and headline before replacing the preview. Keep
 
 ## Change a scene
 
-1. Find the scene ID in [the page sequences](src/paths.ts) or
+1. Find the scene ID in [the feature map and page sequences](src/paths.ts) or
    [the reference](src/reference.ts) or [detailed help](src/help.ts).
    The `help` group captures folder recovery, fonts, the approval model and
    language servers independently of notification settings.
-   For example, `board-review` is also
-   the homepage poster.
+   The `pullRequest` group captures `github-pr` and `github-pr-compact`
+   using the product's sample pull request #214. The controls follow the
+   selected language and the sample pull request itself stays in English.
+   The `board-review` scene is also the homepage poster.
 2. Edit all 12 translations together under the same key in the matching
    locale module. Use [fixtures](tools/fixtures.locale.ts) for board data
    and shared labels, [capture](tools/capture.locale.ts) for conversations

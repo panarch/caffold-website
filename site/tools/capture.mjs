@@ -1,7 +1,7 @@
 // Uses the same isolation approach as video/film-locales/capture.mjs. Product e2e helpers, Apache-2.0.
 // Only synthetic records from this file and tools/fixtures.mjs enter the UI.
 import assert from 'node:assert/strict'
-import { spawn,  } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { readFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -110,7 +110,7 @@ async function openPage(browser, baseURL, viewport, mobile = false) {
   const json = (pattern, data) => page.route(pattern, route => route.fulfill({ json: data }))
   await json('**/api/server/settings', { displayLocale: locale, name: 'Caffold', icon: 'default', icons: [] })
   await json('**/api/current-plan?*', { status: 'absent', watchPath: project, plan: null, problems: [] })
-  await json(/\/api\/bots(?:\?|$)/, bots.map(bot => ({ ...activeListTask(bot), botId: bot.botId })))
+  await json(/\/api\/workspaces(?:\?|$)/, workspaces)
   const initial = snapshot(0)
   await json(/\/api\/tasks(?:\?|$)/, activeTaskProjection([initial.task, ...cast.slice(1)]))
   return { page, json }
@@ -118,11 +118,16 @@ async function openPage(browser, baseURL, viewport, mobile = false) {
 
 
 const id = n => '019b0c2e-7d41-7a3e-9f20-' + (100000000000 + n)
-const bots = ['Caffold PM', tr(localeCopy.buildWatch), tr(localeCopy.planner), tr(localeCopy.shopper)].map((title, i) => ({
-  ...snapshot(0).task, worktree:null, taskId: id(100 + i), botId: id(i), title, updatedMs: now - i * 840000, recencyMs: now - i * 840000,
+const bots = ['Caffold PM', tr(localeCopy.reviewer), tr(localeCopy.planner), tr(localeCopy.shopper), tr(localeCopy.buildWatch)].map((title, i) => ({
+  ...snapshot(0).task, worktree:null, taskId: id(100 + i), botId: id(i), workspaceId: id(i===2||i===3?701:700), title, updatedMs: now - i * 840000, recencyMs: now - i * 840000,
   lastCompletedMs: now - i * 840000,
 }))
-const [pm, watch, planner, shopper] = bots
+const [pm, reviewer, planner, shopper, watch] = bots
+const workspaces = [
+  {workspaceId:pm.workspaceId, name:'Caffold'},
+  {workspaceId:planner.workspaceId, name:tr(fixtureCopy.saturdayLunch)},
+].map(space=>({...space,bots:bots.filter(b=>b.workspaceId===space.workspaceId)
+  .map(b=>({...activeListTask(b),botId:b.botId,workspaceId:b.workspaceId}))}))
 
 function detail(task,lines) {
   const events=[]
@@ -219,13 +224,13 @@ async function board(browser,url,phase,small=false) {
   const view=phase==='share'?{width:1680,height:960}:small?{width:652,height:phase==="weekly-map"?786:628}:phase==="weekly"?{width:912,height:650}:{width:1140,height:585}
   const {page,json}=await openPage(browser,url,view)
   const owner=phase.startsWith('gathering')?planner:pm
-  const botId=owner.botId
-  const graph=boardData(botId,cast.map(task=>activeListTask(task)),phase)
+  const {workspaceId,botId}=owner
+  const graph=boardData(workspaceId,cast.map(task=>activeListTask(task)),phase,pm.botId,reviewer.botId)
   if(small && phase==='weekly-map')graph.issues.forEach((card,i)=>{card.column=i%2;card.row=Math.floor(i/2)})
-  const schedules=phase.startsWith('weekly')?[schedule]:[]
+  const schedules=phase.startsWith('weekly')?[{...schedule,botId,botName:owner.title}]:[]
   if(phase==='weekly')await weeklyDetail(json,botId,schedule)
-  await json('**/api/bots/*/closed-issues*',{issues:[],nextCursor:null})
-  await page.route('**/api/bots/*/issues/*',r=>{
+  await json('**/api/workspaces/*/closed-issues*',{issues:[],nextCursor:null})
+  await page.route('**/api/workspaces/*/issues/*',r=>{
     const issueId=new URL(r.request().url()).pathname.split('/').pop()
     const i=graph.issues.find(i=>i.issueId===issueId)
     const description=phase==='weekly'?tr(localeCopy.weeklyDescription):tr(localeCopy.layoutDescription)
@@ -234,10 +239,10 @@ async function board(browser,url,phase,small=false) {
   await openTask(page,json,{...detail(owner,[]),events:[]})
   await page.getByRole('button',{name:tr(localeCopy.board),exact:true}).click()
   await page.waitForFunction(()=>window.__botBoardSource?.readyState===1 && window.__botScheduleListSource?.readyState===1,null,{timeout:5000})
-  await page.evaluate(({botId,graph,schedules})=>{
-    window.__botScheduleListSource.emit('bot-schedule-list-snapshot',{botId,schedules})
-    window.__botBoardSource.emit('bot-board-snapshot',graph)
-  },{botId,graph,schedules})
+  await page.evaluate(({workspaceId,graph,schedules})=>{
+    window.__botScheduleListSource.emit('workspace-schedule-list-snapshot',{workspaceId,schedules})
+    window.__botBoardSource.emit('workspace-board-snapshot',graph)
+  },{workspaceId,graph,schedules})
   const card=page.locator('caffold-issue-graph [data-issue="'+(phase==='after'?key(5):graph.issues[0].issueId)+'"]').first()
   await expect(card).toBeVisible()
   await page.waitForTimeout(480)
@@ -280,7 +285,7 @@ async function projectScenes(browser,url){
     message(tr(localeCopy.layoutReady),{fromTaskId:taskId},233),
     bot(tr(localeCopy.mobileReport)
       .replace('{task}', '/tasks/'+taskId)
-      .replace('{issue}', '/bots/'+pm.botId+'/board?issue='+key(5)))
+      .replace('{issue}', '/workspaces/'+pm.workspaceId+'/board?issue='+key(5)))
   ],tr(localeCopy.mobileReportMarker))
 }
 async function delivery(browser,url){
@@ -301,12 +306,10 @@ async function onboarding(browser,url){
 }
 async function captureIntro(browser,url){
   const {page,json}=await openPage(browser,url,{width:1010,height:560})
-  await json(/\/api\/bots(?:\?|$)/,[])
-  await page.goto('/bots')
-  const add=page.locator("caffold-bot-navigator").getByRole("button",{name:tr(localeCopy.newBot)})
-  await add.click()
+  await json(/\/api\/workspaces(?:\?|$)/,[])
+  await page.goto('/bots/new')
   await page.locator("caffold-bot-new:visible textarea[name=prompt]").fill(tr(contentCopy.rolePrompt))
-  await still(page,'bot-new')
+  await still(page,'bot-new',tr(localeCopy.newBot))
   await json(/\/api\/tasks(?:\?|$)/,activeTaskProjection([]))
   await page.goto('/tasks/new?cwd='+project)
   const form=page.locator('.task-new-form')
@@ -319,7 +322,7 @@ async function captureIntro(browser,url){
   await chat(browser,url,'bot-delegate',pm,[
     user(tr(contentCopy.pmPrompt)),
     bot(tr(localeCopy.delegatedLayout)
-      .replace('{issue}', '/bots/'+pm.botId+'/board?issue='+key(1))
+      .replace('{issue}', '/workspaces/'+pm.workspaceId+'/board?issue='+key(1))
       .replace('{task}', '/tasks/'+taskId))
   ],tr(fixtureCopy.homepageLayout))
   await chat(browser,url,'first-result',{...home,worktree:null,title:tr(localeCopy.runProject)},[
@@ -441,15 +444,16 @@ async function zones(browser,url){
   await chat(browser,url,'desktop-result',home,[
     user(tr(localeCopy.moveIntro)),bot(tr(localeCopy.movedIntro)),
     user(tr(contentCopy.mobilePrompt)),
-    bot(tr(localeCopy.playbackResult).replace('{issue}', '/bots/'+pm.botId+'/board?issue='+key(2)))
+    bot(tr(localeCopy.playbackResult).replace('{issue}', '/workspaces/'+pm.workspaceId+'/board?issue='+key(2)))
   ],tr(localeCopy.passedMarker))
 }
 async function actions(browser,url){
   const {page,json}=await openPage(browser,url,{width:1000,height:580})
   const running={...schedule,startLocal:'2026-12-07T09:00'}
   await weeklyDetail(json,pm.botId,running)
-  await json('**/api/bots/*/schedule-runs*',{runs:[{runId:id(510),schedule:running,
-    scheduledAt:'2026-12-14T00:00:00Z',attemptedAt:'2026-12-14T00:00:02Z',result:'accepted',reason:null}],nextCursor:null})
+  const {mockRunHistory}=await frontend('tests/e2e/support/schedule-days-fixture.js')
+  await mockRunHistory(page,pm.botId,[{runId:id(510),schedule:running,
+    scheduledAt:'2026-12-14T00:00:00Z',attemptedAt:'2026-12-14T00:00:02Z',result:'accepted',reason:null}])
   await openTask(page,json,detail(pm,[user(tr(docsCopy.followPrompt)),bot(tr(localeCopy.subscribedCapture))]))
   await page.waitForFunction(()=>window.__botTaskListSource?.readyState===1)
   await page.evaluate(list=>window.__botTaskListSource.emit('bot-task-list-snapshot',list),
@@ -458,20 +462,51 @@ async function actions(browser,url){
   await still(page,'subscriptions',tr(fixtureCopy.homepageLayout))
   await page.keyboard.press('Escape')
   const automation=page.locator('caffold-bot-automation')
-  await page.evaluate(list=>window.__botScheduleListSource.emit('bot-schedule-list-snapshot',list),{botId:pm.botId,schedules:[running]})
-  await automation.locator('[popovertarget="automation"]').click()
+  await page.evaluate(list=>window.__botScheduleListSource.emit('workspace-schedule-list-snapshot',list),{workspaceId:pm.workspaceId,schedules:[{...running,botId:pm.botId,botName:pm.title}]})
+  await automation.locator('.tool').click()
   await still(page,'automation',tr(localeCopy.monday))
   await automation.locator('.history').click()
-  await automation.locator('.run').first().click()
-  await expect(automation.locator('.details dl')).toContainText(running.timeZone)
+  await automation.locator('caffold-schedule-items .entry > .row').first().click()
+  await expect(automation.locator('caffold-schedule-details dl')).toContainText(running.timeZone)
   await still(page,'history',tr(localeCopy.monday))
+  await page.context().close()
+}
+async function calendar(browser,url){
+  const {page}=await openPage(browser,url,{width:1200,height:800})
+  const {mockScheduleCalendar,schedule:row}=await frontend('tests/e2e/support/schedule-calendar-fixture.js')
+  await mockScheduleCalendar(page,{
+    now, runs:{}, bots:[pm,reviewer,watch].map(b=>({...b,workspace:'Caffold'})),
+    schedules:[
+      row(pm.botId,schedule.name,'09:00',['MO'],weeklyPrompt),
+      row(reviewer.botId,tr(fixtureCopy.checkPlayback),'13:00',['WE']),
+      row(watch.botId,tr(fixtureCopy.testVideo),'15:00',['FR']),
+    ],
+  })
+  await page.goto('/bots/calendar')
+  await expect(page.locator('caffold-schedule-calendar')).toContainText(schedule.name)
+  await still(page,'calendar')
+  await page.context().close()
+}
+async function pullRequest(browser,url){
+  const {installManualRepository}=await frontend('tests/e2e/support/manual-fixture.js')
+  const {page,json}=await openPage(browser,url,{width:1150,height:746})
+  const data=detail(home,[user(tr(fixtureCopy.reviewQuestion)),bot(tr(fixtureCopy.reviewAnswer))])
+  await openTask(page,json,data)
+  await installManualRepository(page)
+  await page.goto('/tasks/'+home.taskId+'/github/pulls/214')
+  await emitTaskDetailBootstrap(page,data)
+  await expect(page.locator('caffold-github-pull-detail-page')).toContainText('Resume interrupted photo uploads')
+  await still(page,'github-pr')
+  await page.setViewportSize({width:410,height:708})
+  await page.waitForTimeout(450)
+  await still(page,'github-pr-compact')
   await page.context().close()
 }
 async function resources(browser,url){
   const {page,json}=await openPage(browser,url,{width:1000,height:575})
   await mkdir(dir('work/'+project+'/materials'),{recursive:true})
   await writeFile(dir('work/'+project+'/materials/Brief.md'),tr(localeCopy.brief))
-  await json('**/api/bots/*/files-root',{path:project+'/materials'})
+  await json('**/api/workspaces/*/files-root',{path:project+'/materials'})
   await openTask(page,json,detail(pm,[user(tr(localeCopy.keepBrief)),bot(tr(localeCopy.savedBrief))]))
   await page.locator('caffold-bot-header').getByRole('button',{name:tr(localeCopy.files),exact:true}).click()
   await page.locator('caffold-bot-files').getByText('Brief.md',{exact:true}).first().click()
@@ -489,16 +524,16 @@ async function evidence(browser,url){
 }
 async function closed(browser,url){
   const {page,json}=await openPage(browser,url,{width:1030,height:555})
-  const graph=boardData(pm.botId,[activeListTask(home)],'after')
+  const graph=boardData(pm.workspaceId,[activeListTask(home)],'after',pm.botId,reviewer.botId)
   const card=graph.issues.shift()
-  await json('**/api/bots/*/closed-issues*',{issues:[{...card,labels:graph.labels.filter(l=>card.labelIds.includes(l.labelId)),listId:null,listPosition:null,closedAt:new Date(now-50000).toISOString()}],nextCursor:null})
+  await json('**/api/workspaces/*/closed-issues*',{issues:[{...card,labels:graph.labels.filter(l=>card.labelIds.includes(l.labelId)),listId:null,listPosition:null,closedAt:new Date(now-50000).toISOString()}],nextCursor:null})
   await openTask(page,json,{...detail(pm,[]),events:[]})
   await page.getByRole('button',{name:tr(localeCopy.board),exact:true}).click()
   await page.waitForFunction(()=>window.__botBoardSource?.readyState===1)
   await page.waitForFunction(()=>window.__botScheduleListSource?.readyState===1)
   await page.evaluate(g=>{
-    window.__botScheduleListSource.emit('bot-schedule-list-snapshot',{botId:g.botId,schedules:[]})
-    window.__botBoardSource.emit('bot-board-snapshot',g)
+    window.__botScheduleListSource.emit('workspace-schedule-list-snapshot',{workspaceId:g.workspaceId,schedules:[]})
+    window.__botBoardSource.emit('workspace-board-snapshot',g)
   },graph)
   await page.waitForTimeout(900)
   await page.locator('[popovertarget="closed"]').click()
@@ -518,9 +553,12 @@ async function menus(browser,url){
   await page.keyboard.press('f')
   await still(page,'action-hints')
   await page.keyboard.press('Escape')
-  await json(/\/api\/caffold\/update(?:\?|$)/,{version:'0.36.0',latestRelease:{version:'0.36.0',url:'https://github.com/panarch/caffold/releases/tag/v0.36.0'},updateAvailable:false})
+  const manifest=await readFile(join(release,'caffold/Cargo.toml'),'utf8')
+  const version=manifest.match(/^version = "([^"]+)"/m)?.[1]
+  assert(version)
+  await json(/\/api\/caffold\/update(?:\?|$)/,{version,latestRelease:{version,url:'https://github.com/panarch/caffold/releases/tag/v'+version},updateAvailable:false})
   await page.goto('/settings/about')
-  await still(page,'about','0.36.0')
+  await still(page,'about',version)
   await page.context().close()
 }
 async function narrow(browser,url){
@@ -616,7 +654,7 @@ async function helpScreens(browser,url,small) {
 }
 import {manualGroups} from './manual.mjs'
 const extras=await manualGroups({emitTaskDetailBootstrap,frontend,openPage,openTask,still,detail,user,bot,home,project,cast,activeListTask,now,event,expect})
-const groups={...(locale==='en'?{manual:async (...args)=>{for(const run of Object.values(extras))await run(...args)}}:extras),help,results,boards,menus,projectScenes,onboarding,delivery,planning,development,zones,actions,resources,evidence,closed,narrow,share:(browser,url)=>board(browser,url,'share')}
+const groups={...(locale==='en'?{manual:async (...args)=>{for(const run of Object.values(extras))await run(...args)}}:extras),help,results,boards,menus,projectScenes,onboarding,delivery,planning,development,zones,calendar,actions,resources,evidence,closed,narrow,pullRequest,share:(browser,url)=>board(browser,url,'share')}
 
 const port = await selectPlaywrightServerPort('PORT', {})
 const origin = 'http://127.0.0.1:' + port

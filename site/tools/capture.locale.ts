@@ -1,6 +1,13 @@
 import type { Messages } from "../src/locales.ts";
 
 export const copy = {
+  reviewer: {
+    en: "Mobile review",
+    ko: "모바일 검토 봇",
+    ja: "モバイル確認", es: "Revisión móvil", "zh-Hans": "移动端检查", "zh-Hant": "行動版檢查",
+    pt: "Revisão móvel", fr: "Revue mobile", de: "Mobilprüfung", it: "Verifica mobile",
+    ru: "Проверка на телефоне", ar: "مراجعة الهاتف",
+  },
   buildWatch: {
     en: "Build watch",
     ko: "빌드 점검",
