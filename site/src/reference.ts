@@ -1,6 +1,7 @@
 import { copy as localeCopy } from "./reference.locale.js";
 import { translator, type DisplayLocale as Locale } from "./locales.js";
 import {extendManual} from "./help.js";
+import {controls} from "./controls.js";
 
 export type Section = {
   id:string; title:string; body:string; image?:string; prompt?:string; recipient?:string;
@@ -18,7 +19,7 @@ export const destinations:Record<string,string>={
   schedules:"schedules#create",runs:"schedules#history",push:"devices#push",
   notes:"notes#memory",files:"notes#files",
   review:"development#review",viewer:"development#viewer",symbols:"development#symbols",git:"development#git",terminal:"development#terminal",
-  keyboard:"input#keyboard",voice:"input#voice",
+  keyboard:"keyboard#keyboard",voice:"input#voice",
   data:"updates#data",updates:"updates#backup",recovery:"updates#recovery",uninstall:"updates#uninstall",
 };
 
@@ -77,14 +78,7 @@ export function reference(locale:Locale,core:Article[]) {
     add("terminal",t(localeCopy.shell),
       t(localeCopy.shellGuide),"terminal")
   ]);
-  extra("input",t(localeCopy.input),[
-    add("keyboard",t(localeCopy.typing),
-      t(localeCopy.typingGuide),"action-hints"),
-    add("scroll",t(localeCopy.scroll),
-      t(localeCopy.scrollGuide),"keyboard-shortcuts"),
-    add("voice",t(localeCopy.audio),
-      t(localeCopy.audioGuide),"settings-voice-input")
-  ]);
+  core.push(...controls(locale));
 
   find("updates").sections.unshift(add("data",t(localeCopy.backup),
     t(localeCopy.backupGuide)));
@@ -105,7 +99,7 @@ export function reference(locale:Locale,core:Article[]) {
     [t(localeCopy.tasksGroup),["tasks"]],
     [t(localeCopy.isolationGroup),["worktrees"]],
     [t(localeCopy.developmentGroup),["development"]],
-    [t(localeCopy.inputGroup),["input"]],
+    [t(localeCopy.inputGroup),["keyboard","input","voice-chat"]],
     [t(localeCopy.maintenanceGroup),["updates","troubleshooting"]],
   ];
   return groups.flatMap(([group,ids])=>ids.map(id=>({...find(id),group})));

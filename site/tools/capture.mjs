@@ -220,6 +220,24 @@ async function chat(browser,url,name,task,lines,wait,view={width:1060,height:700
   await still(page,name,wait)
   await page.context().close()
 }
+async function showBoard(page,graph,schedules=[],focus=graph.issues[0].issueId) {
+  await page.getByRole('button',{name:tr(localeCopy.board),exact:true}).click()
+  await page.waitForFunction(()=>window.__botBoardSource?.readyState===1 && window.__botScheduleListSource?.readyState===1,null,{timeout:5000})
+  await page.evaluate(({graph,schedules})=>{
+    window.__botScheduleListSource.emit('workspace-schedule-list-snapshot',{workspaceId:graph.workspaceId,schedules})
+    window.__botBoardSource.emit('workspace-board-snapshot',graph)
+  },{graph,schedules})
+  const card=page.locator('caffold-issue-graph [data-issue="'+focus+'"]').first()
+  await expect(card).toBeVisible()
+  await page.waitForTimeout(480)
+  return card
+}
+async function panBoard(page,card,x,y) {
+  const b=await card.boundingBox()
+  await page.mouse.move(220,300)
+  await page.mouse.wheel(b.x-x,b.y-y)
+  await page.waitForTimeout(255)
+}
 async function board(browser,url,phase,small=false) {
   const view=phase==='share'?{width:1680,height:960}:small?{width:652,height:phase==="weekly-map"?786:628}:phase==="weekly"?{width:912,height:650}:{width:1140,height:585}
   const {page,json}=await openPage(browser,url,view)
@@ -237,25 +255,15 @@ async function board(browser,url,phase,small=false) {
     return r.fulfill({json:{...graph,issues:[{...i,description}],neighbors:graph.issues.filter(x=>x!==i)}})
   })
   await openTask(page,json,{...detail(owner,[]),events:[]})
-  await page.getByRole('button',{name:tr(localeCopy.board),exact:true}).click()
-  await page.waitForFunction(()=>window.__botBoardSource?.readyState===1 && window.__botScheduleListSource?.readyState===1,null,{timeout:5000})
-  await page.evaluate(({workspaceId,graph,schedules})=>{
-    window.__botScheduleListSource.emit('workspace-schedule-list-snapshot',{workspaceId,schedules})
-    window.__botBoardSource.emit('workspace-board-snapshot',graph)
-  },{workspaceId,graph,schedules})
-  const card=page.locator('caffold-issue-graph [data-issue="'+(phase==='after'?key(5):graph.issues[0].issueId)+'"]').first()
-  await expect(card).toBeVisible()
-  await page.waitForTimeout(480)
+  const card=await showBoard(page,graph,schedules,phase==='after'?key(5):undefined)
   if(phase==='share'){
     const share=await captureShare(page,graph,sharp)
     await page.context().close()
     return share
   }
   if (phase!=='weekly') {
-    const b=await card.boundingBox()
-    await page.mouse.move(220,300)
-    await page.mouse.wheel(b.x-(small?49:phase==='weekly-map'?178:graph.lists.length?182:270),b.y-(small?268:phase==='map'||phase.startsWith('parallel')?257:182))
-    await page.waitForTimeout(255)
+    await panBoard(page,card,small?49:phase==='weekly-map'?178:graph.lists.length?182:270,
+      small?268:phase==='map'||phase.startsWith('parallel')?257:182)
   }
   if(small){await still(page,'board-'+phase+'-compact');await page.context().close();return}
   if(phase!=='weekly') await still(page,'board-'+phase)
@@ -471,6 +479,117 @@ async function actions(browser,url){
   await still(page,'history',tr(localeCopy.monday))
   await page.context().close()
 }
+// Exercise the product's call UI with a silent local stream and synthetic events.
+async function boardDuringCall(page,panel) {
+  await page.keyboard.press('Escape')
+  await expect(panel.locator('dialog').first()).toBeHidden()
+  const graph=boardData(pm.workspaceId,cast.map(task=>activeListTask(task)),'mobile',pm.botId,reviewer.botId)
+  const card=await showBoard(page,graph)
+  const bar=page.locator('caffold-voice-chat .bar[data-state=live]')
+  for(const [name,width,height,top] of [['call-board',880,540,230],['call-board-compact',540,610,305]]){
+    await page.setViewportSize({width,height})
+    // Wait for the board to recenter before framing both columns below the call bar.
+    await page.waitForTimeout(450)
+    await panBoard(page,card,(width-428)/2,top)
+    await expect(bar.locator('.name')).toHaveText(pm.title)
+    await expect(bar.locator('.elapsed')).toBeVisible()
+    for(const issue of graph.issues) {
+      await expect(page.locator('caffold-issue-graph [data-issue="'+issue.issueId+'"]').first()).toBeInViewport({ratio:1})
+    }
+    await still(page,name)
+  }
+  await bar.locator('.info').click()
+  await expect(panel.locator('dialog').first()).toBeVisible()
+}
+
+// No microphone, preview generation, provider credentials or live call.
+async function calls(browser,url) {
+  const callId=id(822)
+  const lines=[tr(localeCopy.callQuestion), tr(localeCopy.callStatus),
+    tr(localeCopy.callRequest), tr(localeCopy.callReply)].map((text,i)=>({
+    speaker:i%2?'bot':'user', text, offsetMs:i*6100,
+  }))
+  const record={
+    callId,botId:pm.botId,voiceProvider:'openai',voiceModel:'gpt-live-1.2',voiceName:'sandeul',
+    createdAt:now-975000,connectedAt:now-972000,endedAt:now-941000,
+    result:'completed',summary:tr(localeCopy.callSummary),
+  }
+  const providers=[
+    ['openai','gpt-live-1.2','noeul'],['google','gemini-live-1','Puck'],['meta','muse-realtime-voice-1.0','jade'],
+  ].map(([provider,model,defaultVoice])=>({
+    provider,models:[model],defaultVoice,configured:provider==='openai',
+    inputRate:provider==='google'?16000:24000,languages:[...new Set([locale.split('-')[0],'en','ko','ja','es'])],
+  }))
+  for (const mobile of [true,false]) {
+    const {page,json}=await openPage(browser,url,mobile?phoneView:{width:1040,height:780},mobile)
+    const capture=name=>still(page,name+(mobile?'-compact':''))
+    await json('**/api/voice-chat/settings',{visible:true,providers,previewHashes:{}})
+    await json('**/api/bots/*/last-voice',{provider:'openai',model:record.voiceModel,voice:record.voiceName})
+    await json('**/api/voice-chat/voices/*',[
+      {id:'noeul',name:'Noeul',language:'ko',gender:'f'},
+      {id:'sandeul',name:'Sandeul',language:'ko',gender:'m'},
+      {id:'pearl',name:'Pearl',language:'en',gender:'f'},
+      {id:'stone',name:'Stone',language:'en',gender:'m'},
+    ])
+    const active={callId,botId:pm.botId,status:'connecting',progress:'preparing',connectedAt:null,paused:false,muted:false}
+    let history=false
+    await page.route(/\/api\/calls(?:\?|$)/,route=>route.fulfill({json:route.request().method()==='POST'
+      ? {active,owner:'mock-owner'} : {calls:history?[record]:[],nextCursor:null}}))
+    const live={...record,createdAt:now-31000,connectedAt:now-27000,endedAt:null,result:null,summary:null}
+    await page.route('**/api/calls/'+callId,route=>route.fulfill({json:history
+      ? {call:record,lines} : {call:live,lines:[]}}))
+    await page.routeWebSocket('**/api/calls/*/socket',socket=>socket.onMessage(()=>{}))
+    await page.addInitScript(()=>{
+      const devices=new EventTarget()
+      devices.enumerateDevices=async()=>[]
+      devices.getUserMedia=async()=>new AudioContext().createMediaStreamDestination().stream
+      Object.defineProperty(navigator,'mediaDevices',{value:devices})
+      const start=AudioBufferSourceNode.prototype.start
+      AudioBufferSourceNode.prototype.start=function(...args){ this.disconnect(); return start.apply(this,args) }
+    })
+    await page.goto('/settings/voice-chat')
+    await expect(page.locator('caffold-settings-voice-chat-page')).toContainText('OpenAI')
+    await capture('settings-voice-chat')
+    await page.goto('/bots/voice-chat')
+    const list=page.locator('caffold-call-list')
+    const contact=list.locator('.contact').filter({hasText:pm.title})
+    await expect(contact).toBeVisible()
+    await capture('call-contacts')
+    const panel=page.locator('caffold-voice-chat caffold-content-dialog')
+    if(mobile)await contact.click()
+    else {
+      await openTask(page,json,{...detail(pm,[]),events:[]})
+      const header=page.locator('caffold-bot-header')
+      await header.locator('[popovertarget=info]').click()
+      await header.locator('[aria-labelledby=call-label]').click()
+    }
+    const dial=page.locator('caffold-call-dial')
+    const start=dial.locator('button[data-emphasis="primary"]')
+    await expect(start).toBeEnabled()
+    await expect(dial.locator('.choice')).toContainText('Sandeul')
+    if(mobile)await still(page,'phone-dial')
+    await start.click()
+    await page.waitForFunction(id=>window.__voiceSource?.context===id,callId)
+    await page.evaluate(({active,lines})=>{
+      const emit=message=>window.__voiceSource.emit('voice-chat',message)
+      emit({type:'state',active})
+      lines.forEach((line,index)=>emit({type:'line',callId:active.callId,line:{...line,index}}))
+    },{active:{...active,status:'live',progress:null,connectedAt:now-27000},lines})
+    await expect(panel.locator('.lines p')).toHaveCount(lines.length)
+    if(mobile)await still(page,'phone-call')
+    else {
+      await boardDuringCall(page,panel)
+      await page.setViewportSize({width:1040,height:780})
+    }
+    history=true
+    await page.goto('/bots/voice-chat')
+    await list.locator('.record').first().click()
+    await expect(panel.locator('.lines p')).toHaveCount(lines.length)
+    await capture('call-record')
+    await page.context().close()
+  }
+}
+
 async function calendar(browser,url){
   const {page}=await openPage(browser,url,{width:1200,height:800})
   const {mockScheduleCalendar,schedule:row}=await frontend('tests/e2e/support/schedule-calendar-fixture.js')
@@ -540,6 +659,51 @@ async function closed(browser,url){
   await page.waitForTimeout(300)
   await still(page,'closed',title)
   await page.context().close()
+}
+async function switcher(browser,url){
+  for(const mobile of [false,true]){
+    const {page,json}=await openPage(browser,url,mobile?{width:410,height:550}:{width:940,height:570},mobile)
+    await openTask(page,json,detail(home,[user(tr(fixtureCopy.reviewQuestion)),bot(tr(fixtureCopy.reviewAnswer))]))
+    await page.keyboard.press('Escape')
+    await page.keyboard.press('t')
+    const dialog=page.locator('caffold-conversation-switcher-dialog > dialog:modal')
+    await expect(dialog.locator('.switcher-row-title:visible').first()).toBeVisible()
+    await still(page,mobile?'switcher-compact':'switcher')
+    await page.context().close()
+  }
+}
+async function dictation(browser,url){
+  for(const mobile of [false,true]){
+    const view=mobile?{width:410,height:510}:{width:850,height:430}
+    const {page,json}=await openPage(browser,url,view,mobile)
+    await json('**/api/voice/status',{provider:'whisper',ready:true,maxRecordingSeconds:300})
+    await page.route('**/api/voice/transcribe',route=>route.abort())
+    // Feed only a synthetic signal to the level meter. Never open a real device.
+    await page.addInitScript(()=>{
+      const devices=new EventTarget()
+      devices.enumerateDevices=async()=>[]
+      devices.getUserMedia=async()=>{
+        const context=new AudioContext()
+        const output=context.createMediaStreamDestination()
+        const tone=context.createOscillator()
+        const gain=context.createGain()
+        gain.gain.value=0.08
+        tone.connect(gain).connect(output)
+        tone.start()
+        return output.stream
+      }
+      Object.defineProperty(navigator,'mediaDevices',{value:devices})
+    })
+    await openTask(page,json,detail(home,[user(tr(fixtureCopy.reviewQuestion)),bot(tr(fixtureCopy.reviewAnswer))]))
+    const composer=page.locator('.task-follow-up-form')
+    await composer.locator('.task-voice-button').click()
+    await expect(composer).toHaveAttribute('data-voice-state','recording')
+    await expect(composer.locator('caffold-voice-level-meter')).toBeVisible()
+    await expect(composer.getByRole('timer')).toHaveText(/0:0[1-9]/)
+    await still(page,mobile?'voice-recording-compact':'voice-recording')
+    await composer.locator('.task-voice-cancel-button').click()
+    await page.context().close()
+  }
 }
 async function menus(browser,url){
   const {page,json}=await openPage(browser,url,{width:1060,height:630})
@@ -654,7 +818,7 @@ async function helpScreens(browser,url,small) {
 }
 import {manualGroups} from './manual.mjs'
 const extras=await manualGroups({emitTaskDetailBootstrap,frontend,openPage,openTask,still,detail,user,bot,home,project,cast,activeListTask,now,event,expect})
-const groups={...(locale==='en'?{manual:async (...args)=>{for(const run of Object.values(extras))await run(...args)}}:extras),help,results,boards,menus,projectScenes,onboarding,delivery,planning,development,zones,calendar,actions,resources,evidence,closed,narrow,pullRequest,share:(browser,url)=>board(browser,url,'share')}
+const groups={...(locale==='en'?{manual:async (...args)=>{for(const run of Object.values(extras))await run(...args)}}:extras),calls,dictation,switcher,help,results,boards,menus,projectScenes,onboarding,delivery,planning,development,zones,calendar,actions,resources,evidence,closed,narrow,pullRequest,share:(browser,url)=>board(browser,url,'share')}
 
 const port = await selectPlaywrightServerPort('PORT', {})
 const origin = 'http://127.0.0.1:' + port

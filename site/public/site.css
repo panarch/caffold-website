@@ -381,6 +381,21 @@ kbd {
   display: block;
 }
 
+.call-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-block-start: 8px;
+  padding-block: 4px;
+  font-size: clamp(14px,1.3vw,17px);
+  font-weight: 620;
+  color: #126550;
+}
+[data-theme=dark] .call-link { color: #93e1ca }
+.call-link .icon { flex: none; width: 1.1em; height: 1.1em }
+.call-link:hover span { text-decoration: underline; text-underline-offset: .2em }
+
 .poster {
   position: relative;
   display: grid;
@@ -511,6 +526,30 @@ p.eyebrow {
 }
 
 .spotlight .inline + p { margin-top: 26px }
+.call-spotlight.spotlight { grid-template-columns: 1fr 1fr }
+.call-spotlight .scene[data-scene] {
+  margin: 0;
+  padding: 24px 12px 10px;
+  background: var(--surface-subtle);
+  border-radius: 16px;
+}
+.call-spotlight .scene[data-scene] .scene-open { max-width: 256px }
+.call-detail {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 42%;
+  gap: 5%;
+  padding-block: 28px;
+  border-block-end: 1px solid var(--border-subtle);
+}
+.call-detail h2 { font-size: 21px; margin: 26px 0 8px }
+.call-detail h2:first-child { margin-top: 0 }
+.call-detail p { margin-top: 8px; line-height: 1.65 }
+.call-detail figure.scene { margin: 0 }
+@media(max-width: 710px) {
+  .call-detail { display: block }
+  .call-detail figure.scene, .call-spotlight .scene[data-scene] { margin-top: 24px }
+}
 .host-guide {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1509,7 +1548,14 @@ html { scrollbar-gutter:stable }
 @media (max-width: 620px) and (max-height: 600px) {
   .intro { padding-block: 14px }
   .intro h1 { font-size: clamp(27px, 8vw, 6svh); margin-block: 10px 8px }
-  .intro .buttons { margin-top: 12px }
+  .intro p { font-size: 14px; line-height: 1.45 }
+}
+
+/* Leave room for the play button below the voice chat link on short screens. */
+@media (max-width: 950px) and (max-height: 660px) {
+  .poster { max-height: 38svh }
+  .call-link { margin-block-start: 4px }
+  .intro .buttons { margin-top: 8px }
 }
 
 /* On short landscape screens, keep the poster beside the introduction. */
@@ -1532,7 +1578,7 @@ html { scrollbar-gutter:stable }
   .intro p { font-size: 14px; line-height: 1.45 }
   .intro .buttons { margin-top: 14px; gap: 8px }
   .intro .buttons a { font-size: 14px; gap: 5px; padding: 8px 10px }
-  .poster { align-self: end }
+  .poster { align-self: end; max-height: 46svh }
   .play-icon { width: 60px }
   .caption { align-self: start; margin: 10px 0 0; gap: 4px 8px; flex-wrap: wrap }
   .caption, .caption .inline { font-size: 12px }

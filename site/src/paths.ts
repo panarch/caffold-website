@@ -30,6 +30,7 @@ export const featureShots:Record<string,string[]> = {
   terminal:["terminal"],
   keyboard:["action-hints","keyboard-shortcuts"],
   voice:["settings-voice-input"],
+  "voice-chat":["phone-call","call-board","phone-dial","call-record"],
   notifications:["settings-notifications"],
   display:["settings-appearance","settings-fonts"],
   host:["settings-remote-access"],

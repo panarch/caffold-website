@@ -3,8 +3,8 @@
 [Website setup](README.md#local-setup) · [Capture script](tools/capture.mjs) · [Scene descriptions](src/scenes.ts)
 
 The site shows the Caffold application running a fictional project.
-A complete set has 68 scenes and 37 additional narrow versions. Each
-comes in 12 languages and two themes, for a total of 2,520 WebP files.
+A complete set has 76 scenes and 43 additional narrow versions. Each
+comes in 12 languages and two themes, for a total of 2,856 WebP files.
 The same run captures 12 localized PNGs for link previews.
 The film has its own [production process](../video/PRODUCTION.md).
 
@@ -116,6 +116,14 @@ file hash and headline before replacing the preview. Keep
    [the reference](src/reference.ts) or [detailed help](src/help.ts).
    The `help` group captures folder recovery, fonts, the approval model and
    language servers independently of notification settings.
+   The `switcher` group opens the conversation switcher with T. The
+   `dictation` group shows recording controls using a synthetic audio
+   signal. It cancels the recording with transcription requests blocked.
+   The `calls` group captures Voice Chat settings, contacts, the dial dialog,
+   a live call, the board with the active call bar and the saved transcript.
+   It uses a silent synthetic input,
+   a local socket mock and translated sample messages. No microphone,
+   provider key or paid voice session is needed.
    The `pullRequest` group captures `github-pr` and `github-pr-compact`
    using the product's sample pull request #214. The controls follow the
    selected language and the sample pull request itself stays in English.

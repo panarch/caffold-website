@@ -167,12 +167,16 @@ export async function assets(){
   for(const language of languages) examples(language);
   const hashes=new Map();
   const master=Object.keys(frames).filter(k=>!k.includes("/"));
-  for(const id of ["github-pr","folder-recovery","settings-language-servers","settings-decision-model","settings-fonts"]){
+  for(const id of ["github-pr","folder-recovery","settings-language-servers","settings-decision-model","settings-fonts",
+    "switcher","voice-recording","settings-voice-chat","call-contacts","call-board","call-record"]){
     assert(frames[id] && frames[id+"-compact"],id+" needs a narrow capture");
   }
   const keys=languages.flatMap(l=>master.map(id=>l==="en"?id:l+"/"+id));
   assert.deepEqual(Object.keys(frames).sort(),keys.sort(),"Every language must have a complete set");
   const expected={bots:["bot-new","bot-delegate","bot-trace"],board:["board-map","pm-issue","board-review","closed"],
+    keyboard:["action-hints","switcher","keyboard-shortcuts"],
+    input:["settings-voice-input","voice-recording"],
+    "voice-chat":["settings-voice-chat","call-contacts","call-board","call-record"],
     schedules:["automation","history","calendar"],notes:["gathering-note","bot-files"],devices:["settings-remote-access","settings-notifications"],
     worktrees:["parallel","task-details"],agents:["settings-copilot","approval-card","settings-decision-model"],updates:["about"],
     host:["settings-fonts"],development:["settings-language-servers"],troubleshooting:["folder-recovery"]};
@@ -225,7 +229,7 @@ export async function assets(){
       for(const link of feature.links)assert(targets.has(link),label+" missing "+link);
       for(const id of featureShots[feature.id])assert(frames[id],label+" missing "+id);
     }
-    for(const id of ["server","remote","pwa","agent","muse","board-location","no-report","stuck","folder","restore","notifications","voice","report"]){
+    for(const id of ["server","remote","pwa","agent","muse","board-location","no-report","stuck","folder","restore","notifications","voice","voice-chat","report"]){
       assert(targets.has("troubleshooting#"+id),lang+" missing troubleshooting#"+id);
     }
     assert.equal(new Set(docs.map(d=>d.group)).size,10);
@@ -399,7 +403,10 @@ export async function walkthroughs(browser,base,save) {
 }
 
 export async function fragments(browser,base){
-  const paths=[...Object.values(destinations),"troubleshooting#folder","updates#runtime"];
+  const paths=new Set([...Object.values(destinations),"troubleshooting#folder","updates#runtime","troubleshooting#voice-chat"]);
+  for(const doc of manual("en").filter(d=>["keyboard","input","voice-chat"].includes(d.id))){
+    for(const section of doc.sections) paths.add(doc.id+"#"+section.id);
+  }
   const p=await browser.newPage({viewport:browser.browserType().name()==="webkit"?{width:390,height:844}:{width:1440,height:900}});
   p.setDefaultTimeout(4000);
   for(const lang of languages){
@@ -424,9 +431,17 @@ export async function fragments(browser,base){
       const {top,bottom,bar,height}=result;
       assert(top>=bar-1 && bottom<=height,`${url} heading [${top}, ${bottom}], visible [${bar}, ${height}]`);
     }
+    // The old combined article is still a valid entry point for saved links.
+    for(const [section,page] of [["keyboard","keyboard"],["voice","input"],["call-history","voice-chat"]]){
+      const root=base+"/"+lang+"/docs/";
+      const suffix="/?from=bookmark#"+section;
+      await p.goto(root+"input"+suffix);
+      await p.waitForSelector(".manual #"+section);
+      assert.equal(p.url(),root+page+suffix);
+    }
   }
   await p.close();
-  console.log(browser.browserType().name(),paths.length,"×",languages.length,"docs deep links, active section, heading position and answer text OK");
+  console.log(browser.browserType().name(),paths.size,"×",languages.length,"docs deep links, active section, heading position and answer text OK");
 }
 
 export async function switching(browser,base){

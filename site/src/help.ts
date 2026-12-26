@@ -1,4 +1,5 @@
 import { copy as localeCopy } from "./help.locale.js";
+import { copy as call } from "./voice-chat.locale.js";
 import { translator } from "./locales.js";
 import type {Locale} from "./content.js";
 import type {Article, Section} from "./reference.js";
@@ -23,7 +24,7 @@ export function extendManual(locale:Locale, articles:Article[]) {
   expand("host","local",{related:["troubleshooting#server","troubleshooting#remote"]});
   expand("devices","connect",{details:[
     t(localeCopy.hostNames),
-  ],related:["troubleshooting#remote"]});
+  ],related:["troubleshooting#remote","voice-chat#voice-chat"]});
   expand("devices","push",{details:[
     t(localeCopy.iosInstall),
     t(localeCopy.notificationTypes),
@@ -31,7 +32,7 @@ export function extendManual(locale:Locale, articles:Article[]) {
   expand("agents","permissions",{details:[
     t(localeCopy.allowAlways),
     t(localeCopy.antigravityPermissions),
-  ]});
+  ],related:["voice-chat#call-approval"]});
   expand("agents","missing",{details:[
     t(localeCopy.updateCheck),
   ],related:["updates#runtime","troubleshooting#agent","troubleshooting#muse"]});
@@ -45,7 +46,7 @@ export function extendManual(locale:Locale, articles:Article[]) {
 
   expand("bots","role",{details:[
     t(localeCopy.createBot),
-  ]});
+  ],related:["voice-chat#call"]});
   expand("bots","manage",{details:[
     t(localeCopy.deleteBot), t(localeCopy.deleteWorkspace),
   ],related:["schedules#cancel","notes#files"]});
@@ -70,6 +71,7 @@ export function extendManual(locale:Locale, articles:Article[]) {
   ],related:["troubleshooting#stuck"]});
   expand("tasks","organize",{details:[
     t(localeCopy.collapseSection),
+    t(localeCopy.archivedSection),
   ],related:["troubleshooting#folder"]});
   expand("tasks","existing",{details:[
     t(localeCopy.codexThread),
@@ -106,13 +108,6 @@ export function extendManual(locale:Locale, articles:Article[]) {
   expand("development","terminal",{details:[
     t(localeCopy.terminalSession),
   ]});
-  expand("input","keyboard",{details:[
-    t(localeCopy.keyboardNavigation),
-  ]});
-  expand("input","voice",{details:[
-    t(localeCopy.removeKey),
-  ]});
-
   expand("updates","backup",{details:[
     t(localeCopy.backupScope),
   ]});
@@ -128,7 +123,7 @@ export function extendManual(locale:Locale, articles:Article[]) {
     t(localeCopy.promptHistory),
     t(localeCopy.savedKeys),
   ],
-    related:["devices#push","agents#decides","input#voice"]});
+    related:["devices#push","agents#decides","input#voice","voice-chat#call-data"]});
   expand("updates","uninstall",{details:[
     t(localeCopy.linuxData),
   ]});
@@ -185,6 +180,9 @@ export function extendManual(locale:Locale, articles:Article[]) {
     {id:"notifications",title:t(localeCopy.missingNotifications),
       body:t(localeCopy.notificationChecks),
       related:["devices#push"]},
+    {id:"voice-chat",title:t(call.trouble),
+      body:t(call.troubleBody),details:[t(call.window)],
+      related:["voice-chat#voice-chat","devices#connect"]},
     {id:"voice",title:t(localeCopy.voiceSetup),
       body:t(localeCopy.downloadModel),
       related:["input#voice"]},

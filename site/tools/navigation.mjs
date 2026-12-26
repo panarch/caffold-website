@@ -136,6 +136,15 @@ export async function navigation(browser, base, shots) {
         }
       }
       await visit("");
+      const homeSections=await page.locator("section[data-section]").evaluateAll(nodes=>nodes.map(n=>n.id));
+      assert.deepEqual(homeSections.slice(0,3),["workspace","voice-chat","anywhere"]);
+      assert.deepEqual(await page.locator(".home-index a").evaluateAll(links=>links.map(a=>a.hash.slice(1))),homeSections);
+      await click(".intro .call-link");
+      await wait("article#voice-chat .call-detail");
+      assert.equal(new URL(page.url()).hash,"#voice-chat");
+      await click("article a[href$='/voice-chat/#voice-chat']");
+      await wait(".manual #voice-chat");
+      await click(".brand");
       await click(".home-index a[href$='#anywhere']");
       await settle();
       assert.equal(await el(".home-index [aria-current=location]").getAttribute("href"),root+"#anywhere");

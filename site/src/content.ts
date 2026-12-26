@@ -1,4 +1,5 @@
 import { copy as indexCopy } from "./explore.locale.js";
+import { copy as call } from "./voice-chat.locale.js";
 import { copy as localeCopy } from "./content.locale.js";
 import { displayLanguages, translator, type DisplayLocale } from "./locales.js";
 
@@ -93,6 +94,13 @@ export function content(locale: Locale) {
       ],
     },
     {
+      id: "voice-chat", group: t(indexCopy.coordinate), icon: "phone",
+      name: t(call.name), title: t(call.title), intro: t(call.intro),
+      headings: [t(call.delegate),t(call.approval),t(call.controls)],
+      points: [t(call.delegateBody),t(call.approvalBody),t(call.controlsBody)],
+      links: ["voice-chat#call-approval","troubleshooting#voice-chat"],
+    },
+    {
       id: "board", group: t(indexCopy.coordinate), icon: "layout-list",
       name: t(indexCopy.board), title: t(indexCopy.boardPitch), intro: t(indexCopy.boardBody),
       links: ["board#layout","board#labels","board#close"],
@@ -179,12 +187,12 @@ export function content(locale: Locale) {
     {
       id: "keyboard", group: t(indexCopy.control), icon: "keyboard",
       name: t(indexCopy.keyboard), title: t(indexCopy.keyboardPitch), intro: t(indexCopy.keyboardBody),
-      links: ["input#keyboard","input#scroll"],
+      links: ["keyboard#keyboard","keyboard#scroll","keyboard#switch"],
     },
     {
       id: "voice", group: t(indexCopy.control), icon: "mic",
       name: t(indexCopy.voice), title: t(indexCopy.voicePitch), intro: t(indexCopy.voiceBody),
-      links: ["input#voice"],
+      links: ["input#voice","input#record"],
     },
     {
       id: "anywhere", icon: "smartphone", name: featureNames.anywhere, use: "mobile", group: t(indexCopy.control),

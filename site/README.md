@@ -3,8 +3,8 @@
 [Open the site](https://caffold.dev/) · [Repository guide](../README.md) · [Capture product screens](CAPTURES.md)
 
 This directory builds the public website as a static, client-rendered
-TypeScript and Lit application. The homepage, getting started guide, six
-feature areas, five use cases, reference and changelog share one shell.
+TypeScript and Lit application. The homepage, getting started guide,
+feature catalog, five use cases, reference and changelog share one shell.
 Visitors can explore a fictional project in 12 languages and two themes
 without connecting to a Caffold server.
 
@@ -90,6 +90,7 @@ the responsibility of the product release.
 | --- | --- |
 | Home, getting started, changelog, navigation or player | [Lit shell and routing](src/main.ts), [site styles](public/site.css) |
 | Feature or use case | [Feature groups and links](src/content.ts), [directory copy and story decisions](src/explore.locale.ts), [requests and longer guides](src/content.locale.ts), [scene order and follow-ups](src/paths.ts) |
+| Keyboard controls, Voice Input and Voice Chat | [Manuals](src/controls.ts), [instructions](src/controls.locale.ts), [shared call text](src/voice-chat.locale.ts), [call examples](tools/capture.locale.ts) |
 | Reference article or section link | [Articles](src/docs.ts), [section definitions and 34 question destinations](src/reference.ts), [detailed procedures and troubleshooting](src/help.ts) |
 | Screenshot, caption or alternative text | [Capture guide](CAPTURES.md), [scene descriptions](src/scenes.ts) |
 | Language or translation | [Supported languages and translator](src/locales.ts), the feature's matching `*.locale.ts` file, [capture text](CAPTURES.md#change-a-scene) |
@@ -109,6 +110,9 @@ Keep page slugs and section IDs stable across languages. For example, the
 board creation section uses `#create` in both `/en/docs/board/` and
 `/ko/docs/board/`. When moving a section, check incoming links and the
 destination table as well as the visible navigation.
+Voice Input keeps the `docs/input/` path. The router carries earlier
+keyboard and call bookmarks on that path to `docs/keyboard/` and
+`docs/voice-chat/`, keeping the language, query and section ID.
 
 Describe the visitor's goal, who receives the request, and what the visitor
 can inspect afterward. Keep the recipient outside the copyable text.

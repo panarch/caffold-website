@@ -1,4 +1,5 @@
 import { copy as indexCopy } from "./explore.locale.js";
+import { copy as call } from "./voice-chat.locale.js";
 import { copy as workspaceNotes, latest } from "./releases/v0.38.0.locale.js";
 import { copy as notes, latest as previous } from "./releases/v0.37.0.locale.js";
 import { copy as localeCopy } from "./main.locale.js";
@@ -144,6 +145,15 @@ class CaffoldSite extends LitElement {
     this.filter = "";
     this.copy = content(this.locale);
     this.docs = manual(this.locale);
+    // Old bookmarks use /docs/input/ for all three articles.
+    if (this.path === "docs/input" && this.section) {
+      const moved = this.docs.find(doc => (doc.id === "keyboard" || doc.id === "voice-chat")
+        && doc.sections.some(section => section.id === this.section));
+      if (moved) {
+        this.path = "docs/" + moved.id;
+        history.replaceState(history.state, "", this.url(this.path) + location.search + location.hash);
+      }
+    }
     document.documentElement.lang = this.locale;
     loadTypeface(this.locale);
     document.querySelector(".action-hint-dialog")!.ariaLabel = this.copy.t(localeCopy.actionHints);
@@ -449,6 +459,9 @@ class CaffoldSite extends LitElement {
           <h1>${t(localeCopy.heroDelegate)} <span>${t(localeCopy.heroDecide)}</span></h1>
           <p><span class="host-intro">${t(localeCopy.heroHost)}</span>
           ${t(localeCopy.heroDescription)}</p>
+          <a data-hint class="call-link" href=${this.url("features")+"#voice-chat"}>
+            ${icon("phone")}<span>${t(call.link)}</span>${icon("arrow-right")}
+          </a>
           <div class="buttons">
             ${this.anchor("get-started", nav["get-started"], "primary")}
             ${this.anchor("features", t(localeCopy.exploreFeatures), "secondary")}
@@ -483,6 +496,15 @@ class CaffoldSite extends LitElement {
           ${this.anchor("features", t(localeCopy.pmWorkflow), "inline", "#workspace")}
         </div>
         ${this.scene("board-map")}
+      </section>
+      <section data-section tabindex="-1" id="voice-chat" class="spotlight call-spotlight">
+        <div>
+          <p class="eyebrow">${t(call.name)}</p>
+          <h2>${t(call.headline)}</h2>
+          <p>${t(call.landing)}</p>
+          ${this.anchor("features",t(call.title),"inline","#voice-chat")}
+        </div>
+        ${this.scene("phone-call")}
       </section>
       <section data-section tabindex="-1" id="anywhere" class="spotlight mobile-feature">
         <div><p class="eyebrow">${this.copy.featureNames.anywhere}</p>
@@ -734,7 +756,8 @@ class CaffoldSite extends LitElement {
       ["evidence", t(localeCopy.verifySource)],
       ["optional", t(localeCopy.exercise)],
     ] : [
-      ["workspace",this.copy.featureNames.workspace],["anywhere",this.copy.featureNames.anywhere],["agents",this.copy.featureNames.agents],
+      ["workspace",this.copy.featureNames.workspace],["voice-chat",t(call.name)],
+      ["anywhere",this.copy.featureNames.anywhere],["agents",this.copy.featureNames.agents],
       ["keyboard",t(localeCopy.keyboard)],["next",t(localeCopy.nextSteps)],
     ];
     const active = items.find(([id])=>id === this.section) ?? items[0];
@@ -786,7 +809,7 @@ class CaffoldSite extends LitElement {
     const { features, t, nav } = this.copy;
     const query = this.filter.trim().toLocaleLowerCase(this.locale);
     const matches = features.filter(f => [f.name, f.title, f.intro, f.group, f.id,
-      ...(f.points ?? []), ...(f.id === "agents" ? agents : [])]
+      ...(f.headings ?? []), ...(f.points ?? []), ...(f.id === "agents" ? agents : [])]
       .some(s => s.toLocaleLowerCase(this.locale).includes(query)));
     const groups = [...new Set(matches.map(f => f.group))];
     return html`<div class="shell directory" data-index="features">
@@ -906,6 +929,36 @@ class CaffoldSite extends LitElement {
   }
 
 
+  private voiceChat([live,board,dial,history]:string[], headings:string[], points:string[]) {
+    const {t}=this.copy;
+    const topic=(i:number)=>html`<h2>${headings[i]}</h2><p>${points[i]}</p>`;
+    return html`
+      <div class="links">${this.docLink("voice-chat#voice-chat")}${this.docLink("voice-chat#call-data")}</div>
+      <div class="call-detail">
+        <div>${topic(0)}${topic(1)}</div>
+        ${this.scene(live)}
+      </div>
+      ${topic(2)}
+      ${this.scene(board)}
+      <div class="links">${this.docLink("voice-chat#call-pip")}${this.docLink("voice-chat#call-device")}</div>
+      <div class="call-detail">
+        <div>
+          <h2>${t(call.dial)}</h2>
+          <p>${t(call.setupBody)}</p>
+          <p>${t(call.dialBody)}</p>
+          <p>${t(call.start)}</p>
+          <div class="links">${this.docLink("devices#connect")}</div>
+        </div>
+        ${this.scene(dial)}
+      </div>
+      <h2>${t(call.history)}</h2>
+      <p>${t(call.historyBody)}</p>
+      ${this.scene(history)}
+      ${this.docLink("voice-chat#call-history")}
+      <p>${t(call.distinction)}</p>
+      ${this.anchor("features",t(indexCopy.voicePitch),"inline","#voice")}`;
+  }
+
   private featurePage() {
     const {features, cases: stories, nav, t} = this.copy;
     const current = features.find(f => "#"+f.id === location.hash);
@@ -918,13 +971,9 @@ class CaffoldSite extends LitElement {
       development:[this.copy.cases[0].to,context(this.locale).setup.parallel],
     };
     const request = current.id==="automation" && story ? [story.to,story.prompt] : opening[current.id];
-    return html`<div class="shell layout">
-      ${this.rail("features")}
-      <article class="feature" id=${current.id} tabindex="-1">
-        <div class="trail">${this.anchor("features",t(indexCopy.allTopics))}${icon("chevron-right")}${current.name}</div>
-        <h1>${current.title}</h1>
-        <p class="lead">${current.intro}</p>
-        ${request ? this.ask(request[0],request[1]) : nothing}
+    const body = current.id==="voice-chat" && current.points
+      ? this.voiceChat(shots,current.headings,current.points)
+      : html`
         ${current.id==="anywhere" ? this.devices() : this.scene(shots[0])}
         ${current.id==="agents"?html`<div class="agent-list">${agents.map(a=>html`<bdi>${a}</bdi>`)}</div>`:nothing}
         ${current.points ? current.points.map((point,i)=>html`
@@ -938,6 +987,16 @@ class CaffoldSite extends LitElement {
           : html`${current.id==="keyboard" ? this.keyboardFeature() : nothing}
               ${shots.slice(1).map(id=>this.scene(id))}`}
         ${current.id==="host" ? this.privateServer() : nothing}
+      `;
+    return html`<div class="shell layout">
+      ${this.rail("features")}
+      <article class="feature" id=${current.id} tabindex="-1">
+        <div class="trail">${this.anchor("features",t(indexCopy.allTopics))}${icon("chevron-right")}${current.name}</div>
+        <h1>${current.title}</h1>
+        <p class="lead">${current.intro}</p>
+        ${request ? this.ask(request[0],request[1]) : nothing}
+        ${body}
+        ${current.id==="voice" ? this.anchor("features",t(call.link),"inline","#voice-chat") : nothing}
         <div class="next">
           ${story ? this.anchor("use-cases/"+story.id, nav["use-cases"]+" · "+story.title, "primary") : nothing}
           <div class="links">${current.links.map(doc=>this.docLink(doc))}</div></div>
@@ -1098,7 +1157,7 @@ class CaffoldSite extends LitElement {
     const doc = this.docs.find(item => item.id === id) ?? this.docs[0];
     const prev = this.docs[this.docs.indexOf(doc)-1];
     const next = this.docs[this.docs.indexOf(doc)+1];
-    const related:Record<string,string>={schedules:"weekly",notes:"gathering",devices:"mobile",worktrees:"parallel",development:"mobile",agents:"parallel",input:"mobile",tasks:"parallel"};
+    const related:Record<string,string>={schedules:"weekly",notes:"gathering",devices:"mobile",worktrees:"parallel",development:"mobile",agents:"parallel",keyboard:"parallel",input:"mobile","voice-chat":"mobile",tasks:"parallel"};
     const example=this.copy.cases.find(s=>s.id===(related[doc.id]??"pm"))!;
     return html`<div class="shell layout manual">
       ${this.rail("docs")}
