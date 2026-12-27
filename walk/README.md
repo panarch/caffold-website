@@ -16,6 +16,7 @@ on-screen dialogue, and WebVTT track.
 | How to reproduce the film or refresh the interface | [Production guide](PRODUCTION.md) |
 | How to review or replace a performance | [Voice review](VOICE-REVIEW.md) |
 | Which media files to keep | [Source inventory and hashes](assets/manifest.json) |
+| Which parts you can reuse under Apache 2.0 | [Credits and licenses](#credits-and-licenses) |
 
 ## Rebuild and watch
 
@@ -40,3 +41,22 @@ microphone, earlier export, or running review server.
 
 After final approval, [package the reviewed preview for the PM](PRODUCTION.md#package-an-approved-version)
 with a new version number. Rebuilding the preview leaves previous deliveries intact.
+
+## Credits and licenses
+
+We license our original contributions to *The Third Star* under the
+[Apache License 2.0](../LICENSE). These include the script, translations,
+editing, animation, compositing, sound mixing and production code.
+See [NOTICE](../NOTICE) for attribution.
+
+- **Stills and sound.** We used OpenAI ImageGen for the [stills](assets/plates/)
+  and OpenAI Sound for the synthetic voices, music and effects in the
+  [twelve mixes](assets/audio/). We grant our rights in these files under
+  Apache 2.0 to the extent permitted by applicable law and
+  [OpenAI's terms](https://openai.com/policies/terms-of-use/).
+- **Footage.** We used Kling AI for the [five video takes](assets/footage/).
+  We do not offer the underlying footage under Apache 2.0. See the
+  [Kling AI terms](https://kling.ai/docs/user-policy) and section 3.1.2
+  of the [paid service terms](https://kling.ai/docs/payment-policy) for
+  the scope of commercial use and the exception for competing products
+  and services.

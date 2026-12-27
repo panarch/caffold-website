@@ -86,8 +86,14 @@ its [CDN mapping](site/src/media.ts), reopen website review and clear
 
 ## Credits and licenses
 
+We license our original work on the website, both films, the score *Flow*
+and the production tools under the [Apache License 2.0](LICENSE).
+See [NOTICE](NOTICE) for attribution.
+
 - [Site credits](site/README.md#credits-and-licenses) cover Caffold code,
   brand assets and dependencies.
 - [Font sources and licenses](fonts/README.md) apply to the site and both films.
-- [The Third Star source inventory](walk/assets/manifest.json) records the
-  origins and hashes of the footage, stills and audio mixes.
+- [Media credits for *The Third Star*](walk/README.md#credits-and-licenses)
+  explain how the license applies to each type of media. The
+  [source inventory](walk/assets/manifest.json) lists the footage, stills
+  and audio mixes with their hashes.

@@ -2,10 +2,15 @@ Caffold Website
 Copyright 2026 Taehoon Moon (panarch)
 https://caffold.dev/
 
-The original work in this project includes the Caffold website, the
-introduction film, the original score "Flow" and the code used to
-produce them. These works are licensed under the Apache License,
-Version 2.0 (see LICENSE).
+The contributors license their original work under the Apache License,
+Version 2.0 (see LICENSE). This includes the Caffold website, the
+introduction film and its original score "Flow", the short film
+"The Third Star" and the code used to produce both films.
+
+"The Third Star" features footage generated with Kling AI, stills
+generated with OpenAI ImageGen and synthetic voices, music and sound
+effects generated with OpenAI Sound. See walk/assets/manifest.json for
+the source inventory and walk/README.md for media licensing details.
 
 This project incorporates code and assets from Caffold.
 https://github.com/panarch/caffold
