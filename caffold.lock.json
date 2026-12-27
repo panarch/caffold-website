@@ -2,7 +2,7 @@
   "repository": "https://github.com/panarch/caffold.git",
   "commits": {
     "site": "d1ce4dadb33c87f76bea2f4e56e800a83eb7eb8b",
-    "video": "d1ce4dadb33c87f76bea2f4e56e800a83eb7eb8b",
+    "intro": "d1ce4dadb33c87f76bea2f4e56e800a83eb7eb8b",
     "walk": "d1ce4dadb33c87f76bea2f4e56e800a83eb7eb8b"
   },
   "readyFor": "v0.39.0"

@@ -8,11 +8,11 @@ directory belongs to one set of picture and music inputs.
 ## Production inputs
 
 Use the [macOS development setup](../README.md#development). Prepare
-the shared fonts and the introduction's [`commits.video` revision](../caffold.lock.json).
+the shared fonts and the introduction's [`commits.intro` revision](../caffold.lock.json).
 
 ```sh
 node fonts/prepare.mjs
-node tools/product.mjs video
+node tools/product.mjs intro
 ```
 
 If you already have the packed boards and all captured screens, you can
@@ -27,8 +27,8 @@ These include Playwright and Sharp in `frontend/node_modules/`.
 | Artwork | The [Caffold mark](fixtures/caffold.png) comes from the product's `frontend/assets/icons/caffold.png`. [homepage.ts](film-locales/homepage.ts) draws the sample page, poster and layout choices. The capture script creates the design PDF locally. |
 | Typography | [Shared typefaces](../fonts/README.md) supply Geist Sans, Pretendard and language-specific Noto Sans. The captured app retains its own UI and code faces with a local regional fallback. |
 | Languages | [Site locale order](../site/src/locales.ts), [dialogue and documents](film-locales/story.txt), [board vocabulary](film-locales/board.txt) and [player and titles](film-locales/player.txt). |
-| Timing | [cues.mjs](film-locales/cues.mjs) defines 15 chapters and 87 detailed cues. [cues.csv](film-locales/cues.csv) and [the score input](../music/flow/source.csv) describe the same edit. |
-| Sound | [Flow](../music/flow/README.md) generates a shared WAV with music, gestures and a single alert. |
+| Timing | [cues.mjs](film-locales/cues.mjs) defines 15 chapters and 87 detailed cues. [cues.csv](film-locales/cues.csv) and [the score input](music/flow/source.csv) describe the same edit. |
+| Sound | [Flow](music/flow/README.md) generates a shared WAV with music, gestures and a single alert. |
 
 ## Capture the picture
 
@@ -46,14 +46,14 @@ The default capture concurrency is two workers. Set `JOBS=1` for a serial run.
 
 ```sh
 set -e
-node video/film-locales/batch.mjs all
-node video/film-locales/pack.mjs all
-FILM_THEME=dark node video/film-locales/batch.mjs all
-FILM_THEME=dark node video/film-locales/pack.mjs all
-node video/film-locales/build.mjs
+node intro/film-locales/batch.mjs all
+node intro/film-locales/pack.mjs all
+FILM_THEME=dark node intro/film-locales/batch.mjs all
+FILM_THEME=dark node intro/film-locales/pack.mjs all
+node intro/film-locales/build.mjs
 ```
 
-Light captures live in `video/.captures/film-locales/{locale}/`. Dark
+Light captures live in `intro/.captures/film-locales/{locale}/`. Dark
 captures use `dark/{locale}/` inside the same directory. Each group saves
 PNGs and a JSON record with the product commit, build ID, browser version
 and viewport measurements. The seven board groups feed [pack.mjs](film-locales/pack.mjs).
@@ -113,7 +113,7 @@ system between visits. Spinner centers, text bounds and control targets
 come from capture measurements. The renderer clips highlights to the
 glass, places the status area above the app and keeps the app's bottom padding.
 
-For a title or camera edit, run `node video/film-locales/build.mjs` to
+For a title or camera edit, run `node intro/film-locales/build.mjs` to
 reuse the captures. If a font changes, recapture screens and artwork
 that use it, then check line breaks and control positions.
 
@@ -126,9 +126,9 @@ With the same build, you can refresh individual groups. For example,
 to update the Arabic documents and conversations in both themes, run
 
 ```sh
-node video/film-locales/batch.mjs ar notes exchange finale
-FILM_THEME=dark node video/film-locales/batch.mjs ar notes exchange finale
-node video/film-locales/build.mjs
+node intro/film-locales/batch.mjs ar notes exchange finale
+FILM_THEME=dark node intro/film-locales/batch.mjs ar notes exchange finale
+node intro/film-locales/build.mjs
 ```
 
 For board changes, recapture the affected board groups and pack them
@@ -174,8 +174,8 @@ changes, update the timeline and the cue definitions together. To write
 the picture cue sheet and compare it with the score input, run
 
 ```sh
-node video/film-locales/cues.mjs
-cmp video/film-locales/cues.csv music/flow/source.csv
+node intro/film-locales/cues.mjs
+cmp intro/film-locales/cues.csv intro/music/flow/source.csv
 ```
 
 Resolve timing differences with the composer before exporting. Keep the
@@ -189,8 +189,8 @@ mix at frame 0 with no offset, speed or gain adjustment. PCM is stereo,
 69.7, re-entry at 71 and the string opening at frame 3086.
 
 To test switching and restoration in a temporary directory after rendering,
-run `node video/film-locales/check-music.mjs`. To select another mix, run
-`node video/film-locales/music.mjs /path/to/master.wav`. An optional second
+run `node intro/film-locales/check-music.mjs`. To select another mix, run
+`node intro/film-locales/music.mjs /path/to/master.wav`. An optional second
 argument supplies the expected SHA-256. The selector validates the WAV,
 writes a content-addressed copy and atomically replaces `music.json`.
 Reload the preview to hear it. Existing MP4s keep their embedded audio.
@@ -204,11 +204,11 @@ The full playback test measures the browser audio clock through the loop.
 
 ```sh
 for width in 1440 390; do
-  node video/film-locales/review.mjs "$width"
-  FILM_THEME=dark node video/film-locales/review.mjs "$width"
+  node intro/film-locales/review.mjs "$width"
+  FILM_THEME=dark node intro/film-locales/review.mjs "$width"
 done
-node video/film-locales/full.mjs 1440 'http://127.0.0.1:41783/film-locales/?lang=ko'
-node video/film-locales/full.mjs 390 'http://127.0.0.1:41783/film-locales/?lang=ar&theme=dark'
+node intro/film-locales/full.mjs 1440 'http://127.0.0.1:41783/film-locales/?lang=ko'
+node intro/film-locales/full.mjs 390 'http://127.0.0.1:41783/film-locales/?lang=ar&theme=dark'
 ```
 
 The 390-pixel viewport emulates touch. Browser timing does not measure
@@ -224,7 +224,7 @@ use Google Chrome. Keep the preview and master unchanged during export.
 
 [batch.mjs](film-locales/mp4/batch.mjs) records SHA-256 hashes for the
 player HTML, WAV and 24 JSON packs in
-`video/.captures/film-locales/export-mp4/source.json`. To resume an
+`intro/.captures/film-locales/export-mp4/source.json`. To resume an
 interrupted export, rerun the batch with the same inputs. It checks
 existing files and encodes missing ones. If it reports `Inputs changed`,
 keep the movies with their records and start a new export in a separate
@@ -236,7 +236,7 @@ With the preview served locally, run
 ```sh
 set -e
 (
-  cd video/film-locales/mp4
+  cd intro/film-locales/mp4
   tmp=../../.captures/film-locales/export-mp4
   mkdir -p "$tmp"
   for tool in movie check decode; do
@@ -265,7 +265,7 @@ AVFoundation writes H.264 High at a 5 Mbps target with stereo AAC at a
   The browser check can reuse successful records for the same URL and hash.
 - [catalog.mjs](film-locales/mp4/catalog.mjs) checks the recorded results,
   input hashes and 24 unique file hashes. It produces `mp4.json`, `mp4.csv`
-  and `mp4.html` under `video/preview/film-locales/`.
+  and `mp4.html` under `intro/preview/film-locales/`.
 - [check-player.mjs](film-locales/mp4/check-player.mjs) checks playback,
   theme and language switches, preserved position and mute state, and
   the downloaded file at both review widths.

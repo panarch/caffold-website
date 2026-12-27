@@ -1,4 +1,4 @@
-// Uses the same isolation approach as video/film-locales/capture.mjs. Product e2e helpers, Apache-2.0.
+// Uses the same isolation approach as intro/film-locales/capture.mjs. Product e2e helpers, Apache-2.0.
 // Only synthetic records from this file and tools/fixtures.mjs enter the UI.
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'

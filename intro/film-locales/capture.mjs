@@ -15,7 +15,7 @@ import {theme,dark,root} from './mode.mjs'
 import { productFor } from '../../tools/product.mjs'
 import { embeddedFont, locales as regional } from '../../fonts/prepare.mjs'
 import { captureFonts } from '../../fonts/capture.mjs'
-const { product: release, commit, checkProduct, checkBuild } = productFor('video')
+const { product: release, commit, checkProduct, checkBuild } = productFor('intro')
 checkProduct()
 const dirText=rtl(lang)?'rtl':'ltr'
 const englishLight=lang==='en'&&!dark
@@ -38,7 +38,7 @@ const { selectPlaywrightServerPort } = await frontend('tests/playwright-server-p
 const { installBrowserDefaults } = await frontend('tests/e2e/support/browser-defaults.js')
 const {
   activeListTask, activeTaskProjection, canonicalTaskState, emitTaskDetailBootstrap,
-  installEventSourceMock, 
+  installEventSourceMock,
 } = await frontend('tests/e2e/support/task-fixtures.js')
 
 const {AGENT_MODELS_ROUTE,fulfillAgentModels}=await frontend('tests/e2e/support/agent-catalog-fixture.js')

@@ -1,5 +1,5 @@
 #!/bin/sh
-# From video/film-locales/mp4. Inspect the decoded frames of each finished movie.
+# From intro/film-locales/mp4. Inspect the decoded frames of each finished movie.
 set -eu
 tmp=../../.captures/film-locales/export-mp4
 for p in ../../preview/film-locales/caffold-*.mp4; do

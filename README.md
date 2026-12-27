@@ -2,9 +2,10 @@
 
 [Visit caffold.dev](https://caffold.dev/) · [Explore the Caffold app](https://github.com/panarch/caffold)
 
-This repository contains the website, two short films and the original
-score for the homepage introduction. Each project has its own build and
-review instructions.
+This repository contains the Caffold website and the two films it plays.
+Each project has its own build, review process and pinned Caffold revision.
+The site streams the approved films from the CDN, so you can build the
+website without rendering either film.
 
 ## Explore the projects
 
@@ -16,15 +17,21 @@ selects the [published films](site/src/media.ts) when a visitor presses play.
 
 [Run the site](site/README.md#local-setup) · [Capture product screens](site/CAPTURES.md#first-capture) · [Verify a build](site/README.md#verification)
 
-### [Video](video/README.md)
+### [Caffold introduction](intro/README.md)
 
 The 117-second homepage introduction follows a project from seven scheduled
 checks to a decision that needs a person. A shared timeline moves the camera
 across the board in all 24 editions, one for each language and theme.
 
-[Creative brief](video/CONCEPT.md) · [Scene guide](video/SCENES.md) · [Produce the introduction](video/PRODUCTION.md)
+[Creative brief](intro/CONCEPT.md) · [Scene guide](intro/SCENES.md) · [Produce the introduction](intro/PRODUCTION.md)
 
-### [Walk](walk/README.md)
+**[Flow](intro/music/README.md)** is the introduction's original score.
+The music, interface sounds and phone alert at 69.7 seconds share one
+stereo master. You can render it independently with Node.js.
+
+[Listen to Flow](intro/music/flow/flow.m4a) · [Read the composer's notes](intro/music/flow/CONCEPT.md) · [Render the master](intro/music/flow/README.md#render-the-master)
+
+### [The Third Star](walk/README.md)
 
 In *The Third Star*, a game developer starts a conversation with a PM bot
 at their desk and continues it through Voice Chat on a walk. All 12 editions
@@ -33,20 +40,10 @@ dialogue and captions.
 
 [Creative brief](walk/CONCEPT.md) · [Scene guide](walk/SCENES.md) · [Produce the film](walk/PRODUCTION.md) · [Review the dialogue](walk/VOICE-REVIEW.md)
 
-### [Music](music/README.md)
-
-*Flow* is the score for the homepage introduction. The music, interface
-sounds and phone alert at 69.7 seconds share one stereo master.
-The [score's cue sheet](music/flow/source.csv) tracks the timing of
-the [picture edit](video/film-locales/cues.csv).
-
-[Listen to Flow](music/flow/flow.m4a) · [Creative brief](music/flow/CONCEPT.md) · [Render the master](music/flow/README.md#render-the-master)
-
 ## Development
 
-Use Node.js 26.13.0. The website and each film can capture a different
-revision of Caffold. They share the same fonts. *Flow* follows the
-introduction's cue sheet and needs no Caffold checkout.
+Use Node.js 26.13.0. All three projects share the [fonts](fonts/README.md)
+and the [product setup tool](tools/product.mjs).
 
 ### Shared capture setup
 
@@ -58,9 +55,9 @@ with `node fonts/prepare.mjs`, then run the command for your project.
 
 | Project | Product revision in [caffold.lock.json](caffold.lock.json) | Prepare the checkout |
 | --- | --- | --- |
-| Website | `commits.site` | `node tools/product.mjs site` |
-| Introduction | `commits.video` | `node tools/product.mjs video` |
-| The Third Star | `commits.walk` | `node tools/product.mjs walk` |
+| Website (`site/`) | `commits.site` | `node tools/product.mjs site` |
+| Caffold introduction (`intro/`) | `commits.intro` | `node tools/product.mjs intro` |
+| The Third Star (`walk/`) | `commits.walk` | `node tools/product.mjs walk` |
 
 Each project's tools select its own revision automatically. Running
 `node tools/product.mjs` without a project prepares the website. To check

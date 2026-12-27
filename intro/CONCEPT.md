@@ -55,7 +55,7 @@ opening group on the final board? Try the same pass in Arabic. Follow
 the checks and the two card moves from right to left. Look for the
 opening group on the right of the final board.
 
-Then listen with [Flow](../music/flow/CONCEPT.md). The opening rows,
+Then listen with [Flow](music/flow/CONCEPT.md). The opening rows,
 the silence before the alert and the last pullback tie the score to the
-picture. Consult the [scene guide](SCENES.md) and [score cues](../music/flow/source.csv)
+picture. Consult the [scene guide](SCENES.md) and [score cues](music/flow/source.csv)
 before moving one of those moments.

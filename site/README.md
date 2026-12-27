@@ -29,7 +29,7 @@ and their JSON capture records under `tools/`.
 | --- | --- |
 | A fresh checkout or missing scenes | Follow [First capture](CAPTURES.md#first-capture) to prepare the pinned product build and capture all scenes. |
 | All WebP scenes and records, but no sharing images | With the pinned product prepared, run `npm run capture -- share` to [capture the social cards](CAPTURES.md#social-cards). |
-| A complete, matching set of images and records | Go straight to the build below. You can leave the product, video and music projects closed. |
+| A complete, matching set of images and records | Go straight to the build below. The site needs no local product build or film exports. |
 
 Full captures run languages in parallel. See [parallel capture](CAPTURES.md#parallel-capture)
 to limit browser concurrency or rerun one language.
@@ -95,7 +95,8 @@ the responsibility of the product release.
 | Screenshot, caption or alternative text | [Capture guide](CAPTURES.md), [scene descriptions](src/scenes.ts) |
 | Language or translation | [Supported languages and translator](src/locales.ts), the feature's matching `*.locale.ts` file, [capture text](CAPTURES.md#change-a-scene) |
 | Keyboard interaction | [Action hints](src/hints.ts), [hint geometry](src/hint-model.ts), [scroll mode](src/scroll.ts) |
-| Intro film | [Playback mapping](src/media.ts), [video handoff](../video/README.md#website-handoff) |
+| Caffold introduction | [Playback mapping](src/media.ts), [introduction handoff](../intro/README.md#website-handoff) |
+| The Third Star | [Playback mapping](src/media.ts), [film handoff](../walk/PRODUCTION.md#package-an-approved-version) |
 
 ### Editing a guide
 
@@ -144,11 +145,13 @@ under that key. Keep placeholders such as `{os}` in every translation.
 
 Run `npm run build` and `node tools/content-check.mjs` to check message
 coverage, placeholders and the [capture inputs](CAPTURES.md#change-a-scene).
-The video tools share the language list and maintain their own script.
+The [introduction](../intro/README.md) shares the site's language list
+and keeps its own script. [The Third Star](../walk/README.md) includes
+its own dialogue and audio mixes.
 
 ### Updating the home film
 
-The [video production guide](../video/PRODUCTION.md#encode-and-verify-the-mp4s)
+The [introduction production guide](../intro/PRODUCTION.md#encode-and-verify-the-mp4s)
 describes the local exports. Use the approved `mp4.json` for the target
 version. The v4 manifest has SHA-256
 `33880c434f35343462bcf79226b7912cc6b79fd2ccfe71581ccd6fddd3e9dfc9`.
@@ -199,8 +202,9 @@ physical devices, assistive technology and OS input methods separately.
 ### GitHub Actions
 
 The [Website workflow](../.github/workflows/website.yml) runs on pushes to
-`main` and manually from Actions. Pushes confined to `music/` and `video/`
-are skipped. A newer run on the same ref cancels the previous run.
+`main` and manually from Actions. It skips pushes confined to `intro/`,
+including the score in `intro/music/`. A newer run on the same ref cancels
+the previous run.
 
 1. **Prepare.** Read the matrix from [the site's languages](src/locales.ts),
    verify the locked fonts and run `node tools/product.mjs --build-only` once.

@@ -1,6 +1,6 @@
 import {productFor} from '../../../tools/product.mjs'
 // One worker per language/theme. Reuse the approved preview's exact renderer.
-const {checkBuild,productRequire}=productFor('video')
+const {checkBuild,productRequire}=productFor('intro')
 const {chromium}=productRequire('playwright')
 import {readFile,writeFile,stat,mkdir,rename,link,unlink} from 'node:fs/promises'
 import {createHash} from 'node:crypto'

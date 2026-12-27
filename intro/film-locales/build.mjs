@@ -10,7 +10,7 @@ import {languages,locales,dictionary,botNames,rtl} from './strings.mjs'
 import {chapterList,frames,makeCues} from './cues.mjs'
 import {surfaces} from './mode.mjs'
 import {productFor} from '../../tools/product.mjs'
-const {commit,checkBuild}=productFor('video')
+const {commit,checkBuild}=productFor('intro')
 const file=p=>new URL(p,import.meta.url)
 const read=p=>readFile(file(p),'utf8')
 const hash=s=>createHash('sha256').update(s).digest('hex')

@@ -4,8 +4,7 @@ on:
   push:
     branches: [main]
     paths-ignore:
-      - 'music/**'
-      - 'video/**'
+      - 'intro/**'
   workflow_dispatch:
 
 permissions:

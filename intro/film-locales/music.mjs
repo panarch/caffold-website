@@ -4,10 +4,10 @@ import {readFile,writeFile,rename,mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const out=new URL('../preview/film-locales/',import.meta.url)
 const tmp=new URL('../.captures/film-locales/',import.meta.url)
-const input=process.argv[2]??new URL('../../music/flow/renders/flow.wav',import.meta.url)
+const input=process.argv[2]??new URL('../music/flow/renders/flow.wav',import.meta.url)
 const wav=await readFile(input).catch(error=>{
   if(process.argv[2]!==undefined||error.code!=='ENOENT')throw error
-  throw new Error('Missing music/flow/renders/flow.wav. From the repository root run (cd music/flow && node render.mjs && node verify.mjs), then retry.',{cause:error})
+  throw new Error('Missing intro/music/flow/renders/flow.wav. From the repository root run (cd intro/music/flow && node render.mjs && node verify.mjs), then retry.',{cause:error})
 })
 assert(wav.toString('ascii',0,4)==='RIFF'&&wav.toString('ascii',8,12)==='WAVE','Expected a RIFF WAV')
 const chunks={}

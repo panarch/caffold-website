@@ -7,11 +7,11 @@ import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 const dir=await mkdtemp(join(tmpdir(),'film-score-'))
-const slot=join(dir,'video','preview','film-locales')
-const tool=join(dir,'video','film-locales','music.mjs')
+const slot=join(dir,'preview','film-locales')
+const tool=join(dir,'film-locales','music.mjs')
 const renders=join(dir,'music','flow','renders')
 const master=join(renders,'flow.wav')
-const flow=new URL('../../music/flow/',import.meta.url)
+const flow=new URL('../music/flow/',import.meta.url)
 const hash=s=>createHash('sha256').update(s).digest('hex')
 const select=async (input,ok=true)=>{
  const t=performance.now()
@@ -29,7 +29,7 @@ const select=async (input,ok=true)=>{
  return current.file
 }
 try{
- await mkdir(join(dir,'video','film-locales'),{recursive:true})
+ await mkdir(join(dir,'film-locales'),{recursive:true})
  await copyFile(new URL('music.mjs',import.meta.url),tool)
  const missing=spawnSync(process.execPath,[tool],{encoding:'utf8'})
  assert.notEqual(missing.status,0)

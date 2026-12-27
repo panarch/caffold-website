@@ -3,7 +3,7 @@ import {productFor} from '../../tools/product.mjs'
 // This is an offline step. No running product, storage or API is used by the player.
 import { readFile, writeFile } from 'node:fs/promises'
 import { strict as assert } from 'node:assert'
-const {commit,productRequire}=productFor('video')
+const {commit,productRequire}=productFor('intro')
 const sharp=productRequire('sharp')
 import {locales,rtl} from './strings.mjs'
 import {dark,root,theme,surfaces} from './mode.mjs'

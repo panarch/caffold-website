@@ -1,5 +1,5 @@
 import {productFor} from '../../tools/product.mjs'
-const {productRequire}=productFor('video')
+const {productRequire}=productFor('intro')
 const {chromium}=productRequire('playwright')
 import {writeFile,readFile} from 'node:fs/promises'
 import {fileURLToPath} from 'node:url'

@@ -13,7 +13,7 @@ rebuilding the mix from those stems. The WAV and M4A already include it.
 
 ## Listen
 
-Paths below are relative to `music/flow/`. The listening copy ships with
+Paths below are relative to `intro/music/flow/`. The listening copy ships with
 the score. Generated files in `renders/` and `.cache/` stay local.
 
 | File | Use |
@@ -29,7 +29,7 @@ and the pause, or 99 seconds for the pullback and logo.
 
 ## Render the master
 
-Use the [repository's Node.js version](../../README.md#development).
+Use the [repository's Node.js version](../../../README.md#development).
 The renderer runs offline with Node.js built-ins and the local
 [synthesis](../lib/studio.mjs) and [metering](../lib/meter.mjs) modules.
 
@@ -37,7 +37,7 @@ Run from the repository root. The renderer replaces the generated WAVs
 and CSVs in `renders/`. It leaves the listening copy untouched.
 
 ```sh
-cd music/flow
+cd intro/music/flow
 node render.mjs
 node verify.mjs
 ```

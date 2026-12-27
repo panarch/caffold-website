@@ -6,7 +6,8 @@ The site shows the Caffold application running a fictional project.
 A complete set has 81 scenes and 47 additional narrow versions. Each
 comes in 12 languages and two themes, for a total of 3,072 WebP files.
 The same run captures 12 localized PNGs for link previews.
-The film has its own [production process](../video/PRODUCTION.md).
+The [Caffold introduction](../intro/PRODUCTION.md) and
+[*The Third Star*](../walk/PRODUCTION.md) capture their own scenes.
 
 ## Release snapshots
 

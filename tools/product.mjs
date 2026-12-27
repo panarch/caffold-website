@@ -35,8 +35,8 @@ if (import.meta.main) {
   const args = process.argv.slice(2);
   const project = args.length && !args[0].startsWith("--") ? args.shift() : "site";
   const [mode, ...extra] = args;
-  if (!["site", "video", "walk"].includes(project) || extra.length || ![undefined, "--build-only", "--use-prebuilt"].includes(mode)) {
-    throw Error("Usage: node tools/product.mjs [site | video | walk] [--build-only | --use-prebuilt]");
+  if (!["site", "intro", "walk"].includes(project) || extra.length || ![undefined, "--build-only", "--use-prebuilt"].includes(mode)) {
+    throw Error("Usage: node tools/product.mjs [site | intro | walk] [--build-only | --use-prebuilt]");
   }
   const { commit, product, checkProduct } = productFor(project);
   if (mode === "--use-prebuilt" && !existsSync(join(product, "target/debug/caffold"))) {

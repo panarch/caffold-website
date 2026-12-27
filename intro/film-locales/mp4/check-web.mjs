@@ -1,6 +1,6 @@
 import {productFor} from '../../../tools/product.mjs'
 // Verify MP4s as received over the private review server, independent of the live Canvas preview.
-const {productRequire}=productFor('video')
+const {productRequire}=productFor('intro')
 const {chromium}=productRequire('playwright')
 import {readFile,writeFile,stat} from 'node:fs/promises'
 import {resolve} from 'node:path'
