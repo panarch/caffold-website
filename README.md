@@ -1,82 +1,68 @@
 # Caffold Website
 
-[Visit caffold.dev](https://caffold.dev/) · [Listen to Flow](music/flow/flow.m4a) · [Explore the Caffold app](https://github.com/panarch/caffold)
+[Visit caffold.dev](https://caffold.dev/) · [Explore the Caffold app](https://github.com/panarch/caffold)
 
-This repository contains the Caffold website, its introduction film and
-the original score, *Flow*. The film follows a project from seven scheduled
-checks to a decision only a person can make. Play it from the board on the
-homepage, or follow the same project through the site's examples.
+This repository contains the website, two short films and the original
+score for the homepage introduction. Each project has its own build and
+review instructions.
 
 ## Explore the projects
 
-| Project | What you can do here |
-| --- | --- |
-| [Website](site/README.md) | Run the site, edit a guide or compare product screenshots across 12 languages and two themes. |
-| [Video](video/README.md) | Read the [15-scene guide](video/SCENES.md), explore the fictional board or reproduce a cut. |
-| [Music](music/README.md) | Hear the [listening copy](music/flow/flow.m4a), read the [creative brief](music/flow/CONCEPT.md) or render the stereo master. |
+### [Website](site/README.md)
 
-## From the edit to the homepage
+The site lets visitors explore a fictional Caffold project through guides,
+use cases and product screenshots in 12 languages and two themes. It
+selects the [published films](site/src/media.ts) when a visitor presses play.
 
-At 69.7 seconds, a phone interrupts the silence. The film sets the timing
-at frame 2,091. The score places the sound there once, and every language
-edition uses that same mix.
+[Run the site](site/README.md#local-setup) · [Capture product screens](site/CAPTURES.md#first-capture) · [Verify a build](site/README.md#verification)
 
-1. **Time the picture.** The video team keeps the [timeline](video/film-locales/timeline.ts)
-   and [cue definitions](video/film-locales/cues.mjs) in sync. The definitions
-   generate the [picture cue sheet](video/film-locales/cues.csv).
-2. **Score the edit.** The composer works from an [agreed copy of the cues](music/flow/source.csv).
-   The [score](music/flow/README.md) renders music, interface sounds and the
-   alert into one WAV. A recut also calls for reviewing gestures placed
-   at specific frames or times.
-3. **Finish the film.** The [video build](video/PRODUCTION.md#timing-and-sound)
-   takes the WAV from frame zero and exports 24 MP4s with audio, one per
-   language and theme. The edit lasts 117 seconds at 30 fps.
-4. **Connect playback.** After the files are published to the CDN, the
-   [site's video table](site/src/media.ts) maps each language and theme to
-   a filename. The browser requests one edition when the visitor presses play.
+### [Video](video/README.md)
 
-The site also supplies the [language list](site/src/locales.ts) used by
-the video tools. The production sequence above describes how a new cut
-comes together. You can work on one project without rebuilding all three.
+The 117-second homepage introduction follows a project from seven scheduled
+checks to a decision that needs a person. A shared timeline moves the camera
+across the board in all 24 editions, one for each language and theme.
+
+[Creative brief](video/CONCEPT.md) · [Scene guide](video/SCENES.md) · [Produce the introduction](video/PRODUCTION.md)
+
+### [Walk](walk/README.md)
+
+In *The Third Star*, a game developer starts a conversation with a PM bot
+at their desk and continues it through Voice Chat on a walk. All 12 editions
+share the same 49-second edit, each with its own Caffold screens, spoken
+dialogue and captions.
+
+[Creative brief](walk/CONCEPT.md) · [Scene guide](walk/SCENES.md) · [Produce the film](walk/PRODUCTION.md) · [Review the dialogue](walk/VOICE-REVIEW.md)
+
+### [Music](music/README.md)
+
+*Flow* is the score for the homepage introduction. The music, interface
+sounds and phone alert at 69.7 seconds share one stereo master.
+The [score's cue sheet](music/flow/source.csv) tracks the timing of
+the [picture edit](video/film-locales/cues.csv).
+
+[Listen to Flow](music/flow/flow.m4a) · [Creative brief](music/flow/CONCEPT.md) · [Render the master](music/flow/README.md#render-the-master)
 
 ## Development
 
-For local production on Apple silicon, use Node.js 26.13.0, npm, Git,
-tar, rustup and Xcode Command Line Tools. The product checkout specifies
-its Rust toolchain. The first run needs network access and several GB
-of free space for the debug build. Run these commands from the repository
-root to capture a sample.
+Use Node.js 26.13.0. You can build each project independently. The site
+and both films share the same Caffold revision and fonts. Rendering
+*Flow* requires only Node.js and the files in `music/`.
+
+### Shared capture setup
+
+To capture the product on Apple silicon, install npm, Git, tar, rustup
+and Xcode Command Line Tools. The product checkout specifies its Rust
+toolchain. The first run needs network access and several GB of free
+space for the debug build. Run these commands from the repository root.
 
 ```sh
 node fonts/prepare.mjs
 node tools/product.mjs
-(cd site && npm ci && npx playwright install chromium webkit)
-node site/tools/capture.mjs --sample --locale=ko
 ```
 
-Open `site/review/fonts/ko/board-review.webp` and `pm-issue.webp` in that
-directory. This small check runs the real product with fictional data.
-It leaves all regular captures and film exports in place. See the
-[font guide](fonts/README.md) for language comparisons and cache details.
-
-- **Website** — Follow [local setup](site/README.md#local-setup). A fresh
-  checkout needs a [full capture](site/CAPTURES.md#first-capture). With
-  existing captures, only the fonts and site dependencies are needed.
-- **Video** — Check the [production inputs](video/PRODUCTION.md#production-inputs)
-  before recording. Captures, previews, exported movies and their manifest
-  stay local.
-- **Music** — [Render Flow](music/flow/README.md#render-the-master) with
-  Node.js and the included score. The M4A is for listening. Video production
-  uses the generated WAV.
-
-When the edit changes, compare the two cue sheets before handing off the mix.
-
-```sh
-cmp video/film-locales/cues.csv music/flow/source.csv
-```
-
-If they differ, review the changed timings with the composer before updating
-the score's copy. The site build and the film exporter do not publish files.
+To check the setup, [install the site dependencies](site/README.md#local-setup)
+and [capture a sample](fonts/README.md#review-a-change). The sample uses
+fictional data and leaves regular captures and film exports in place.
 
 ### Product revision and release readiness
 
@@ -97,12 +83,11 @@ the score's copy. The site build and the film exporter do not publish files.
 
 The [font lock](fonts/fonts.lock.json) pins typefaces independently of
 the product commit. Updating either lock affects future builds and captures.
-The site selects published films through its [playback mapping](site/src/media.ts).
 
 ## Credits and licenses
 
-See the [site credits](site/README.md#credits-and-licenses) for Caffold
-code, brand assets and dependencies. The site and film share
-[font sources and licenses](fonts/README.md).
-The [film brief](video/CONCEPT.md) and [score brief](music/flow/CONCEPT.md)
-document the creative decisions behind the introduction.
+- [Site credits](site/README.md#credits-and-licenses) cover Caffold code,
+  brand assets and dependencies.
+- [Font sources and licenses](fonts/README.md) apply to the site and both films.
+- [The Third Star source inventory](walk/assets/manifest.json) records the
+  origins and hashes of the footage, stills and audio mixes.
