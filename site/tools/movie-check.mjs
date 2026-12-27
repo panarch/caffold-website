@@ -54,7 +54,7 @@ export async function checkFilmSelection(browser, base) {
       await page.goto(root);
       await checkPoster(page,lang);
       for(const theme of ["light","dark"]){
-        const expected="https://cdn.caffold.dev/intro/v3/caffold-"+lang+"-"+theme+".mp4";
+        const expected="https://cdn.caffold.dev/intro/v4/caffold-"+lang+"-"+theme+".mp4";
         assert.equal(film.src(lang,theme),expected);
         await checkPlayback(expected,theme);
       }

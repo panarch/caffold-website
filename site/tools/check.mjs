@@ -95,7 +95,7 @@ async function verify(browser, phone) {
   await hint("#play");
   const player = page.locator("#movie video");
   await el("#movie [role=alert]").waitFor();
-  assert.deepEqual([...new Set(films)],["https://cdn.caffold.dev/intro/v3/caffold-ko-light.mp4"]);
+  assert.deepEqual([...new Set(films)],["https://cdn.caffold.dev/intro/v4/caffold-ko-light.mp4"]);
   await checkFullscreen(page);
   await player.focus();
   await key("Escape");
@@ -178,8 +178,8 @@ async function verify(browser, phone) {
   await capture("dark-"+name);
   await click("#play");
   await el("#movie [role=alert]").waitFor();
-  assert.deepEqual([...new Set(films)],["https://cdn.caffold.dev/intro/v3/caffold-ko-light.mp4",
-    "https://cdn.caffold.dev/intro/v3/caffold-en-dark.mp4"]);
+  assert.deepEqual([...new Set(films)],["https://cdn.caffold.dev/intro/v4/caffold-ko-light.mp4",
+    "https://cdn.caffold.dev/intro/v4/caffold-en-dark.mp4"]);
   await click("#movie .tool:last-child");
   await focused("#play");
   await click(settings);
