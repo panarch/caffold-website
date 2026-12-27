@@ -19,6 +19,11 @@ Regular captures leave these files alone. The build copies them as-is,
 so older releases keep the screens they shipped with.
 The four v0.38.0 scenes (planning, shared board, conversation switcher,
 and calendar) add 96 snapshots outside the regular capture set.
+The seven v0.39.0 scenes add 168 snapshots. Keep the approved English
+workspace in dark mode and the other six English originals in light mode.
+For the other variants, use the same Moonwater conversation and call
+controls. Keep all six turns visible, allowing a taller call window
+when translations wrap.
 
 ## First capture
 

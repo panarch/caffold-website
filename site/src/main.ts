@@ -1,7 +1,8 @@
 import { copy as walk } from "./walk.locale.js";
 import { copy as indexCopy } from "./explore.locale.js";
 import { copy as call } from "./voice-chat.locale.js";
-import { copy as workspaceNotes, latest } from "./releases/v0.38.0.locale.js";
+import { copy as voiceNotes, latest } from "./releases/v0.39.0.locale.js";
+import { copy as workspaceNotes, latest as workspaceRelease } from "./releases/v0.38.0.locale.js";
 import { copy as notes, latest as previous } from "./releases/v0.37.0.locale.js";
 import { copy as localeCopy } from "./main.locale.js";
 import {context, entry, featureShots, instructions, outcome, sequences} from "./paths.js";
@@ -453,7 +454,7 @@ class CaffoldSite extends LitElement {
       <div class="home-hero">
         <section class="intro">
           <a data-hint class="release" href=${this.url("changelog")}><bdi>${latest.version}</bdi>
-            ${t(localeCopy.releaseBadge)} ${icon("chevron-right")}</a>
+            ${t(call.name)} ${icon("chevron-right")}</a>
           <h1>${t(localeCopy.heroDelegate)} <span>${t(localeCopy.heroDecide)}</span></h1>
           <p><span class="host-intro">${t(localeCopy.heroHost)}</span>
           ${t(localeCopy.heroDescription)}</p>
@@ -628,7 +629,7 @@ class CaffoldSite extends LitElement {
 
   private illustration(id:string, description:string, width:number, height:number, source:()=>string, note?:string) {
     const {t}=this.copy;
-    return html`<figure class="scene" data-scene=${id}>
+    return html`<figure class="scene" data-scene=${id} style=${"--capture-width:"+width+"px"}>
       <button class="scene-open" data-hint aria-haspopup="dialog" aria-controls="preview"
         aria-label=${t(localeCopy.viewLarger)+" · "+description}
         @click=${(event:Event)=>{
@@ -1260,14 +1261,51 @@ class CaffoldSite extends LitElement {
 
   private release() {
     const {t, nav} = this.copy;
-    const picture = (scene: string, alt: string, width: number, height: number) =>
+    const pictureFor = (version: string) => (scene: string, alt: string, width: number, height: number) =>
       this.illustration(scene, alt, width, height, () =>
-        `${assetRoot}releases/${latest.version}/${scene}/${this.locale}-${this.palette}.webp`);
+        `${assetRoot}releases/${version}/${scene}/${this.locale}-${this.palette}.webp`);
+    const voicePicture = pictureFor(latest.version);
+    const workspacePicture = pictureFor(workspaceRelease.version);
+    // Leave room for all six turns when the translated transcript wraps.
+    const callHeight = ["en","ko","zh-Hans","zh-Hant"].includes(this.locale) ? 795 : 910;
     // Longer card titles need one more row in the shared board snapshot.
     const boardHeight = ["en","ko","ja","zh-Hans","zh-Hant"].includes(this.locale) ? 1332 : 1668;
     const releases = [
       {
-        ...latest, title:t(workspaceNotes.title), summary:t(workspaceNotes.summary),
+        ...latest, title:t(voiceNotes.title), summary:t(voiceNotes.summary),
+        notice:nothing,
+        sections: [
+          {id:"call-a-bot", label:t(voiceNotes.call), body:html`
+            <p>${inlineNotes(t(voiceNotes.chooseBot))}</p>
+            ${noteList(t(voiceNotes.manage),t(voiceNotes.schedule),t(voiceNotes.edit),t(voiceNotes.delegate),t(voiceNotes.approvals))}
+            ${voicePicture("voice-call",t(voiceNotes.callAlt),414,callHeight)}`},
+          {id:"choose-a-voice", label:t(voiceNotes.setup), body:html`
+            <p>${inlineNotes(t(voiceNotes.providers))}</p>
+            <p>${inlineNotes(t(voiceNotes.choose))}</p>
+            ${voicePicture("choose-voice",t(voiceNotes.pickerAlt),680,629)}
+            <p>${t(voiceNotes.samples)}</p>`},
+          {id:"during-a-call", label:t(voiceNotes.during), body:html`
+            <p>${inlineNotes(t(voiceNotes.bar))}</p>
+            ${voicePicture("call-bar",t(voiceNotes.barAlt),546,552)}
+            ${noteList(t(voiceNotes.chat),t(voiceNotes.audio),t(voiceNotes.pip))}
+            ${voicePicture("picture-in-picture",t(voiceNotes.pipAlt),320,180)}`},
+          {id:"revisit-a-call", label:t(voiceNotes.history), body:html`
+            <p>${inlineNotes(t(voiceNotes.recent))}</p>
+            ${voicePicture("recent-calls",t(voiceNotes.recentAlt),584,694)}
+            <p>${inlineNotes(t(voiceNotes.deleteCalls))}</p>
+            <p>${inlineNotes(t(voiceNotes.privacy))}</p>`},
+          {id:"workspace-redesign", label:t(voiceNotes.redesign), body:html`
+            <p>${t(voiceNotes.appearance)}</p>
+            ${voicePicture("workspace",t(voiceNotes.workspaceAlt),2048,1240)}
+            <p>${t(voiceNotes.scrolling)}</p>
+            ${voicePicture("mobile-tabs",t(voiceNotes.tabsAlt),390,768)}`},
+          {id:"v0-39-0-improvements", label:t(voiceNotes.improvements), body:html`
+            ${noteList(t(voiceNotes.focus),t(voiceNotes.names),t(voiceNotes.sections),t(voiceNotes.boards),
+              t(voiceNotes.models),t(voiceNotes.calendar),t(voiceNotes.claude))}`},
+        ],
+      },
+      {
+        ...workspaceRelease, title:t(workspaceNotes.title), summary:t(workspaceNotes.summary),
         notice:nothing,
         sections: [
           {id:"shared-workspace", label:t(workspaceNotes.workspace), body:html`
@@ -1275,21 +1313,21 @@ class CaffoldSite extends LitElement {
             <p>${t(workspaceNotes.roles)}</p>
             <p>${inlineNotes(t(workspaceNotes.lumen))}</p>
             <blockquote>${this.snippet(t(workspaceNotes.delegate))}</blockquote>
-            ${picture("planning",t(workspaceNotes.planningAlt),2160,1340)}
+            ${workspacePicture("planning",t(workspaceNotes.planningAlt),2160,1340)}
             <p>${inlineNotes(t(workspaceNotes.continuePlanning))}</p>`},
           {id:"assign-issues", label:t(workspaceNotes.assign), body:html`
             <p>${t(workspaceNotes.responsibility)}</p>
             <blockquote>${this.snippet(t(workspaceNotes.assignPrompt))}</blockquote>
-            ${picture("shared-board",t(workspaceNotes.boardAlt),1436,boardHeight)}
+            ${workspacePicture("shared-board",t(workspaceNotes.boardAlt),1436,boardHeight)}
             <p>${inlineNotes(t(workspaceNotes.openIssue))}</p>
             ${noteList(t(workspaceNotes.assigned),t(workspaceNotes.linked))}
             <p>${inlineNotes(t(workspaceNotes.move))}</p>`},
           {id:"switch-conversation", label:t(workspaceNotes.switcher), body:html`
             <p>${inlineNotes(t(workspaceNotes.switching))}</p>
-            ${picture("switcher",t(workspaceNotes.switcherAlt),1436,984)}`},
+            ${workspacePicture("switcher",t(workspaceNotes.switcherAlt),1436,984)}`},
           {id:"calendar", label:t(workspaceNotes.calendar), body:html`
             <p>${inlineNotes(t(workspaceNotes.month))}</p>
-            ${picture("calendar",t(workspaceNotes.calendarAlt),2200,1360)}
+            ${workspacePicture("calendar",t(workspaceNotes.calendarAlt),2200,1360)}
             <p>${inlineNotes(t(workspaceNotes.run))}</p>`},
           {id:"v0-38-0-improvements", label:t(workspaceNotes.improvements), body:html`
             ${noteList(t(workspaceNotes.conversations),t(workspaceNotes.browser),t(workspaceNotes.claude),t(workspaceNotes.newTasks),
@@ -1310,8 +1348,7 @@ class CaffoldSite extends LitElement {
             ${noteList(t(notes.nesting), t(notes.arrows), t(notes.spacing))}
             <p>${t(notes.demo)}</p>
             <blockquote>${this.snippet(t(notes.boardPrompt))}</blockquote>
-            ${this.illustration("lumen-demo-workflow",t(notes.boardAlt),1864,1104,
-              () => `${assetRoot}releases/${previous.version}/lumen-demo-workflow/${this.locale}-${this.palette}.webp`)}
+            ${pictureFor(previous.version)("lumen-demo-workflow",t(notes.boardAlt),1864,1104)}
             <p>${inlineNotes(t(notes.checks))}</p>
             <p>${inlineNotes(t(notes.incoming))}</p>`},
           {id:"new-bot", label:t(notes.bots), body:html`

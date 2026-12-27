@@ -188,7 +188,8 @@ async function verify(browser, phone) {
   assert.equal(await el("html").getAttribute("data-theme"),"light");
   await click(".release");
   await route("/en/changelog/");
-  assert.equal(await el("article h1").textContent(),"Caffold v0.38.0");
+  assert.equal(await el("article h1").textContent(),"Caffold v0.39.0");
+  assert.equal(await el("article[aria-labelledby=v0-39-0] .inline").getAttribute("href"),"https://github.com/panarch/caffold/releases/tag/v0.39.0");
   assert.equal(await el("article[aria-labelledby=v0-38-0] .inline").getAttribute("href"),"https://github.com/panarch/caffold/releases/tag/v0.38.0");
   assert.equal(await el("article[aria-labelledby=v0-36-0] .inline").getAttribute("href"),"https://github.com/panarch/caffold/releases/tag/v0.36.0");
   assert.equal(new Set(films).size,2);

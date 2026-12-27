@@ -698,6 +698,8 @@ article.reading {
 .releases .notice p { margin: 0 }
 .releases strong { color: var(--text) }
 .releases code { display: inline; overflow-wrap: anywhere; color: var(--text) }
+/* Reserve space for lazy images above deep links and keep small captures at native size. */
+.releases figure.scene { max-width: calc(var(--capture-width) + 2px); margin-inline: auto }
 .chapters .subsections + .version { margin-top: 16px }
 
 /* The manual positions its own deep links after fonts load. A second,

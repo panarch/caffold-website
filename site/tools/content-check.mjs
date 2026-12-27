@@ -24,6 +24,8 @@ const root = "assets/"+manifest.assetId+"/";
 const lumen = root+"releases/v0.37.0/lumen-demo-workflow/";
 const workspace = root+"releases/v0.38.0/";
 const scenes038 = ["planning","shared-board","switcher","calendar"];
+const voice = root+"releases/v0.39.0/";
+const scenes039 = ["voice-call","choose-voice","call-bar","picture-in-picture","recent-calls","workspace","mobile-tabs"];
 
 async function checkOutput(){
   const files = fileHashes("dist");
@@ -34,10 +36,12 @@ async function checkOutput(){
   const boards = languages.flatMap(lang=>["light","dark"].map(theme=>lumen+lang+"-"+theme+".webp"));
   assert.deepEqual(assets.filter(name=>name.startsWith(lumen)).sort(),boards.sort());
   assert.equal(new Set(boards.map(name=>files[name])).size,boards.length,"Repeated Lumen screenshot");
-  const snapshots = scenes038.flatMap(scene=>languages.flatMap(lang=>
-    ["light","dark"].map(theme=>workspace+scene+"/"+lang+"-"+theme+".webp")));
-  assert.deepEqual(assets.filter(name=>name.startsWith(workspace)).sort(),snapshots.sort());
-  assert.equal(new Set(snapshots.map(name=>files[name])).size,snapshots.length,"Repeated v0.38.0 screenshot");
+  for(const [folder,scenes] of [[workspace,scenes038],[voice,scenes039]]){
+    const snapshots = scenes.flatMap(scene=>languages.flatMap(lang=>
+      ["light","dark"].map(theme=>folder+scene+"/"+lang+"-"+theme+".webp")));
+    assert.deepEqual(assets.filter(name=>name.startsWith(folder)).sort(),snapshots.sort());
+    assert.equal(new Set(snapshots.map(name=>files[name])).size,snapshots.length,"Repeated screenshot in "+folder);
+  }
   assert.equal(assetId(Object.fromEntries(assets.map(name=>[name.slice(root.length),files[name]]))),manifest.assetId);
   assert.deepEqual(names.filter(name=>/\.(?:m?js|css)$/.test(name)),[root+"site.css",root+"site.js"]);
   await checkPages(files, root);
@@ -364,18 +368,27 @@ export async function walkthroughs(browser,base,save) {
       if(lang==="ko")await snap("pager-"+device);
       await p.goto(root+"changelog/#board");await p.waitForSelector("h1");
       const articles=p.locator(".releases article");
-      const versions=["v0.38.0","v0.37.0","v0.36.0"];
+      const versions=["v0.39.0","v0.38.0","v0.37.0","v0.36.0"];
       assert.deepEqual(await articles.locator(".eyebrow").allTextContents(),
         versions.map(()=>content(lang).nav.changelog),lang);
       assert.deepEqual(await articles.locator(".lead + a").evaluateAll(links=>links.map(a=>a.href)),
         versions.map(version=>"https://github.com/panarch/caffold/releases/tag/"+version),lang);
-      const current=p.locator("article[aria-labelledby=v0-38-0]");
-      assert.equal(await current.locator("h2").count(),5,lang);
-      assert.deepEqual(await current.locator("ul").evaluateAll(lists=>lists.map(list=>list.children.length)),[2,7],lang);
-      assert.equal(await current.locator("blockquote").count(),3,lang);
-      assert.deepEqual(await current.locator("figure img").evaluateAll(images=>
-        images.map(img=>img.alt.trim() && img.getAttribute("src"))),
-        scenes038.map(scene=>"/"+workspace+scene+"/"+lang+"-light.webp"),lang);
+      const current=p.locator("article[aria-labelledby=v0-39-0]");
+      assert.equal(await current.locator("h2").count(),6,lang);
+      assert.deepEqual(await current.locator("ul").evaluateAll(lists=>lists.map(list=>list.children.length)),[5,3,7],lang);
+      assert.equal(await current.locator("code").textContent(),"Esc",lang);
+      const shared=p.locator("article[aria-labelledby=v0-38-0]");
+      assert.equal(await shared.locator("h3").count(),5,lang);
+      assert.deepEqual(await shared.locator("ul").evaluateAll(lists=>lists.map(list=>list.children.length)),[2,7],lang);
+      assert.equal(await shared.locator("blockquote").count(),3,lang);
+      for(const [article,folder,scenes] of [[current,voice,scenes039],[shared,workspace,scenes038]]){
+        assert.deepEqual(await article.locator("figure img").evaluateAll(images=>
+          images.map(img=>img.alt.trim() && img.getAttribute("src"))),
+          scenes.map(scene=>"/"+folder+scene+"/"+lang+"-light.webp"),lang);
+        // The old #board anchor lands below these lazy images. Reserve their space before they load.
+        assert(await article.locator("figure img").evaluateAll(images=>images.every(img=>
+          img.clientWidth>0 && img.clientWidth<=Number(img.getAttribute("width")) && img.clientHeight>0)),lang);
+      }
       const release=p.locator("article[aria-labelledby=v0-37-0]");
       assert.deepEqual(await release.locator("ul").evaluateAll(lists=>lists.map(list=>list.children.length)),[2,3,5,11,2],lang);
       assert.equal(await release.locator("blockquote").count(),4,lang);
