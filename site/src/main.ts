@@ -41,6 +41,7 @@ const themes = ["system", "light", "dark"] as const;
 type Theme = typeof themes[number];
 const system = matchMedia("(prefers-color-scheme: dark)");
 const repo = "https://github.com/panarch/caffold";
+const websiteRepo = "https://github.com/panarch/caffold-website";
 const icon = (name: string) => html`<svg aria-hidden="true" class="icon ${name}"><use href="#icon-${name}"></use></svg>`;
 
 // The release manuscript uses bold text for UI labels and code for MCP field names.
@@ -1437,6 +1438,29 @@ class CaffoldSite extends LitElement {
     </div>`;
   }
 
+  private footer() {
+    const { t } = this.copy;
+    const view = t(localeCopy.viewOnGitHub);
+    const project = (href: string, title: string, description: string) => html`
+      <div class="footer-project">
+        <a data-hint class="github" href=${href} target="_blank" rel="noopener"
+          aria-label=${title+" · "+view} title=${view}>
+          <img src=${assetRoot+"github.svg"} alt="" width="16" height="16">
+          ${title} ${icon("arrow-up-right")}
+        </a>
+        <a data-hint href=${href+"/blob/main/LICENSE"} target="_blank" rel="noopener"
+          aria-label=${"Apache 2.0 · "+title}>Apache 2.0</a>
+        <p>${description}</p>
+      </div>`;
+    return html`<footer class="shell" id="footer" tabindex="-1">
+      <div class="footer-links">
+        ${project(repo, "Caffold", t(localeCopy.footerProductDescription))}
+        ${project(websiteRepo, t(localeCopy.footerWebsite), t(localeCopy.footerWebsiteDescription))}
+      </div>
+      <button data-hint aria-haspopup="dialog" aria-controls="shortcuts" @click=${this.toggleHelp}>${icon("keyboard")} ${t(localeCopy.shortcuts)} ${this.hints ? html`<kbd>?</kbd>` : nothing}</button>
+    </footer>`;
+  }
+
   protected render() {
     const [page, id] = this.path.split("/");
     const { t } = this.copy;
@@ -1450,11 +1474,7 @@ class CaffoldSite extends LitElement {
       default: body = this.home();
     }
     return html`${this.header()}<main tabindex="-1" data-scroll=${t(localeCopy.page)}>${body}</main>
-      <footer class="shell">
-        <a data-hint href=${repo} target="_blank" rel="noopener">GitHub ${icon("arrow-up-right")}</a>
-        <a data-hint href=${repo+"/blob/main/LICENSE"}>Apache 2.0</a>
-        <button data-hint aria-haspopup="dialog" aria-controls="shortcuts" @click=${this.toggleHelp}>${icon("keyboard")} ${t(localeCopy.shortcuts)} ${this.hints ? html`<kbd>?</kbd>` : nothing}</button>
-      </footer>
+      ${this.footer()}
       ${this.narrow.matches ? this.panel("pages",t(localeCopy.pages),this.pages()) : nothing}
       ${this.options()}${this.imageViewer()}${this.shortcutHelp()}`;
   }

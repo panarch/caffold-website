@@ -61,6 +61,17 @@ export async function navigation(browser, base, shots) {
       assert.equal(await github.getAttribute("target"),"_blank");
       assert.equal(await github.getAttribute("rel"),"noopener");
       await github.locator("img").evaluate(img=>img.decode());
+      const descriptions = await page.locator(".footer-project p").allTextContents();
+      assert.equal(descriptions.length,2);
+      assert(descriptions.every(text=>text.trim()));
+      const footer = await page.locator("footer a").evaluateAll(links=>links.map(a=>({
+        href:a.href, external:a.target==="_blank" && a.relList.contains("noopener"),
+        name:a.getAttribute("aria-label")
+      })));
+      const repos = ["https://github.com/panarch/caffold","https://github.com/panarch/caffold-website"];
+      assert.deepEqual(footer.map(link=>link.href),repos.flatMap(url=>[url,url+"/blob/main/LICENSE"]));
+      assert(footer.every(link=>link.external && link.name));
+      assert.equal(new Set(footer.map(link=>link.name)).size,footer.length);
       await visit("get-started");
       if (lang==="ko") await capture("guide-"+size);
       if (compact) {

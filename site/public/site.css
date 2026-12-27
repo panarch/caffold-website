@@ -204,7 +204,7 @@ header {
   font-weight: 540;
 }
 
-.brand,.bar nav,.tool,.preferences,.primary,.secondary,.inline,.release,footer>*,.segments>*,.snippet button,.crumb,.search-field,:is(aside,.rail) a,:is(aside,.rail) h3,.overview a {
+.brand,.bar nav,.tool,.preferences,.primary,.secondary,.inline,.release,footer :is(a,button),.segments>*,.snippet button,.crumb,.search-field,:is(aside,.rail) a,:is(aside,.rail) h3,.overview a {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -344,22 +344,45 @@ header {
   gap: 6px;
 }
 
-.inline:hover,.toc a:hover,h2 a:hover,footer>*:hover {
+.inline:hover,.toc a:hover,h2 a:hover,footer :is(a,button):hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
 footer {
   border-top: 1px solid var(--border-subtle);
-  font-size: 13px;
+  padding-block: 12px 30px;
+  align-items: flex-start;
+  font-size: 14px;
   color: var(--muted);
-  min-height: 92px;
-  justify-content: start;
-  flex-wrap: wrap;
+  gap: 18px 32px;
 }
 
-footer button {
-  margin-inline-start: auto;
+.footer-links {
+  display: grid;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.footer-project {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 16px;
+}
+
+.footer-project p { flex-basis: 100%; text-wrap: pretty }
+/* Keep the tap area above the label so its description sits close below. */
+footer :is(a,button) { min-height: 44px; padding-block-start: 14px }
+footer .github { color: var(--control-fg); font-size: 14px; font-weight: 580 }
+footer .github img { width: 16px }
+footer .arrow-up-right { width: 13px; height: 13px; color: var(--muted) }
+footer button { flex: none }
+
+@media(max-width:710px) {
+  footer { flex-direction: column; padding-block: 9px 16px }
+  footer button { padding-block-start: 0 }
+  .footer-project p { text-wrap: balance }
 }
 
 kbd,code,bdi {
@@ -1287,15 +1310,6 @@ body:has(.panel[open],.player[open],#preview[open]) {
   .segments>* {
     gap: 4px;
     font-size: 13px;
-  }
-
-  footer {
-    font-size: 12px;
-    gap: 10px;
-  }
-
-  footer .icon {
-    display: none;
   }
 
 }
