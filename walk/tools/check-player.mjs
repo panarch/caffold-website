@@ -5,8 +5,9 @@ import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { once } from "node:events";
 import { resolve, extname } from "node:path";
-import { productRequire } from "../../tools/product.mjs";
+import { productFor } from "../../tools/product.mjs";
 
+const { productRequire } = productFor("walk");
 const dir = resolve(import.meta.dirname, "../preview");
 const rows = JSON.parse(await readFile(resolve(dir, "mp4.json"), "utf8"));
 assert.equal(rows.length, 12);

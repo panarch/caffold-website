@@ -1,11 +1,12 @@
 // Local, deterministic frame server. No calls to product or generation services.
-import { productRequire, commit } from "../../tools/product.mjs";
+import { productFor } from "../../tools/product.mjs";
 import { readFile, writeFile, mkdir, rename, access } from "node:fs/promises";
 import { createServer } from "node:http";
 import { join, resolve, extname } from "node:path";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { createReadStream } from "node:fs";
+const { productRequire, commit } = productFor("walk");
 const root = resolve(import.meta.dirname, "..");
 const out = join(root, ".captures/render"),
   dest = join(root, ".captures/encoded");

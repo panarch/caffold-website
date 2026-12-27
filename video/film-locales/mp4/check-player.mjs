@@ -1,4 +1,5 @@
-import {productRequire} from '../../../tools/product.mjs'
+import {productFor} from '../../../tools/product.mjs'
+const {productRequire}=productFor('video')
 const {chromium}=productRequire('playwright')
 import {readFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'

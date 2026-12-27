@@ -1,6 +1,7 @@
 // Pre-project the glass inserts in photographic coordinates. The camera can
 // move freely afterwards without introducing a new resampling seam per frame.
-import { productRequire } from "../../tools/product.mjs";
+import { productFor } from "../../tools/product.mjs";
+const { productRequire } = productFor("walk");
 const sharp = productRequire("sharp");
 const scale = 2;
 // Map the unit square to the measured TL, TR, BR, BL corners.

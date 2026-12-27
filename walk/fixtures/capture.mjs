@@ -7,12 +7,13 @@ import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { product as release, commit, checkBuild, checkProduct } from "../../tools/product.mjs";
+import { productFor } from "../../tools/product.mjs";
 import { captureFonts } from "../../fonts/capture.mjs";
 import { studioBoard } from "./board.mjs";
 import labels from "../locales/board.json" with { type: "json" };
 import productText from "../locales/product.json" with { type: "json" };
 
+const { product: release, commit, checkProduct, checkBuild } = productFor("walk");
 checkProduct();
 const locale = process.argv[2];
 assert(Object.hasOwn(labels, locale), "Pass one Walk locale");

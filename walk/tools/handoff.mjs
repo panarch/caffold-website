@@ -5,10 +5,11 @@ import {
   copyFileSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync,
 } from "node:fs";
 import { join, resolve } from "node:path";
-import product from "../../caffold.lock.json" with { type: "json" };
+import { productFor } from "../../tools/product.mjs";
 import masters from "../assets/manifest.json" with { type: "json" };
 import dialogue from "../locales/dialogue.json" with { type: "json" };
 
+const { commit } = productFor("walk");
 const version = process.argv[2];
 if (process.argv.length !== 3 || !/^v[1-9]\d*$/.test(version)) {
   throw Error("Usage: node walk/tools/handoff.mjs v<number> (for example v3)");
@@ -31,7 +32,7 @@ for (const row of rows) {
   const lang = row.locale;
   assert.equal(row.file, `the-third-star-${lang}.mp4`);
   assert.equal(row.vtt, `${lang}.vtt`);
-  assert.equal(row.productCommit, product.commit, `Product pin changed for ${lang}`);
+  assert.equal(row.productCommit, commit, `Product pin changed for ${lang}`);
   assert.equal(row.sourceWavSha256, masters.files[`audio/${lang}.wav`].sha256, `Mix changed for ${lang}`);
 }
 

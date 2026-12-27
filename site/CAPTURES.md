@@ -29,10 +29,10 @@ when translations wrap.
 
 Complete [local setup](README.md#local-setup) through the dependency
 installation. Run the following commands from `site/`. The first command
-prepares the [pinned product](../caffold.lock.json) if needed.
+prepares the website's [`commits.site` revision](../caffold.lock.json) if needed.
 
 ```sh
-node ../tools/product.mjs
+node ../tools/product.mjs site
 node tools/capture.mjs --sample --locale=ko
 ```
 

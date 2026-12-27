@@ -18,7 +18,9 @@ import {assetId,fileHashes} from "./output.mjs";
 import {waitForFonts} from "./offline-fonts.mjs";
 import {checkPages} from "./page-check.mjs";
 
-import product from "../../caffold.lock.json" with {type:"json"};
+import {productFor} from "../../tools/product.mjs";
+
+const {commit} = productFor("site");
 
 const root = "assets/"+manifest.assetId+"/";
 const lumen = root+"releases/v0.37.0/lumen-demo-workflow/";
@@ -200,7 +202,7 @@ export async function assets(){
     const other=dark?id.replace(/-dark(?=-compact$|$)/,""):id.replace(/(-compact)?$/,"-dark$1");
     assert.equal(frame.file,name+".webp");
     assert.equal(frame.locale,locale);
-    assert.equal(frame.commit,product.commit,id+" product version");
+    assert.equal(frame.commit,commit,id+" product version");
     assert.equal(frame.theme,dark?"dark":"light",id);
     if (/^(diff-homepage|desktop-request)(-dark)?$/.test(name)) {
       assert.equal(frame.width*10,frame.height*16,id+" laptop screen");

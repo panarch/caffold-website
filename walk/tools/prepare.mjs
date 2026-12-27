@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFile, writeFile, mkdir, copyFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { checkBuild, checkProduct, commit, productRequire } from "../../tools/product.mjs";
+import { productFor } from "../../tools/product.mjs";
 import { localFont } from "../../fonts/prepare.mjs";
 import { deskPanel, handset } from "../composition/optics.mjs";
 import edit from "../composition/edit.json" with { type: "json" };
@@ -13,6 +13,7 @@ import timing from "../locales/timing.json" with { type: "json" };
 import levels from "../locales/levels.json" with { type: "json" };
 import manifest from "../assets/manifest.json" with { type: "json" };
 
+const { checkBuild, checkProduct, commit, productRequire } = productFor("walk");
 const sharp = productRequire("sharp");
 const root = resolve(import.meta.dirname, "..");
 const out = join(root, ".captures/render");

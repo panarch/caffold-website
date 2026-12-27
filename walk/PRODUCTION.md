@@ -14,12 +14,12 @@ The packaged Chromium from the locked product handles capture and rendering.
 
 ```sh
 node fonts/prepare.mjs
-node tools/product.mjs
+node tools/product.mjs walk
 ```
 
 These shared setup commands download the pinned fonts and product dependencies
 and build Caffold. See the [font lock](../fonts/fonts.lock.json), the
-[product pin](../caffold.lock.json), and the [workspace setup](../README.md#development).
+[`commits.walk` pin](../caffold.lock.json), and the [workspace setup](../README.md#development).
 Once provisioned, the film build uses local files and loopback connections.
 Keep several GB free for the checkout, decoded PNG frames and video copies.
 
@@ -96,7 +96,7 @@ build never publish to a CDN or edit the website.
 
 ## Update one part
 
-**Product design.** Use the repository's approved product pin. Prepare the
+**Product design.** Update only `commits.walk` for a new capture. Prepare the
 corresponding build, then run the full command. Check the call button, the
 moving list item, the incoming QA card, and the dusk report. The reference
 used `d1ce4dadb33c87f76bea2f4e56e800a83eb7eb8b`. A later pin may change

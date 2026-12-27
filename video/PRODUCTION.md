@@ -8,11 +8,11 @@ directory belongs to one set of picture and music inputs.
 ## Production inputs
 
 Use the [macOS development setup](../README.md#development). Prepare
-the shared fonts and the Caffold build for recording.
+the shared fonts and the introduction's [`commits.video` revision](../caffold.lock.json).
 
 ```sh
 node fonts/prepare.mjs
-node tools/product.mjs
+node tools/product.mjs video
 ```
 
 If you already have the packed boards and all captured screens, you can

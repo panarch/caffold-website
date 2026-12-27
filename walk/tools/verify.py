@@ -121,7 +121,7 @@ def main():
     media = read_json(CACHE / "media.json")
     scripts = read_json(ROOT / "locales/dialogue.json")
     manifest = read_json(ROOT / "assets/manifest.json")
-    require(media["commit"] == read_json(ROOT.parent / "caffold.lock.json")["commit"], "Product pin changed")
+    require(media["commit"] == read_json(ROOT.parent / "caffold.lock.json")["commits"]["walk"], "Product pin changed")
     require(len(scripts) == 12 and set(scripts) == set(media["meta"]), "Missing language")
     expected = {f"the-third-star-{lang}.mp4" for lang in scripts}
     require({p.name for p in ENCODED.glob("*.mp4")} == expected, "Wrong export set")

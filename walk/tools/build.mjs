@@ -2,9 +2,10 @@
 import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
 import { resolve } from "node:path";
-import { checkProduct } from "../../tools/product.mjs";
+import { productFor } from "../../tools/product.mjs";
 import dialogue from "../locales/dialogue.json" with { type: "json" };
 
+const { checkProduct } = productFor("walk");
 const smoke = process.argv[2] === "--smoke";
 if (process.argv.length !== (smoke ? 3 : 2)) throw Error("Usage: node walk/tools/build.mjs [--smoke]");
 const cwd = resolve(import.meta.dirname, "..");

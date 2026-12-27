@@ -1,5 +1,6 @@
-import {productRequire} from '../../../tools/product.mjs'
+import {productFor} from '../../../tools/product.mjs'
 // One worker per language/theme. Reuse the approved preview's exact renderer.
+const {checkBuild,productRequire}=productFor('video')
 const {chromium}=productRequire('playwright')
 import {readFile,writeFile,stat,mkdir,rename,link,unlink} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
@@ -27,6 +28,7 @@ assert.equal(score.frames,3510);assert.equal(score.fps,30)
 const movie=root+name+'.mp4',temp=job+'pending-'+process.pid+'.mp4'
 const pack=(dark?'dark/':'')+lang+'.json'
 const asset=JSON.parse(await readFile(cache+'/'+(dark?'dark/':'')+'assets.json'))[lang]
+checkBuild(asset.build)
 const pins=JSON.parse(await readFile(cache+'/export-mp4/source.json'))
 const source=await readFile(root+'index.html','utf8')
 assert.equal(sha(source),pins.player)

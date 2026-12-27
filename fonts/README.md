@@ -16,7 +16,7 @@ offline. No fonts are installed in macOS.
 | Arabic | Noto Sans Arabic | Fontsource Variable 5.3.1 | jsDelivr |
 
 The Geist entries pin the Caffold commit that supplies the font files.
-They stay fixed when the [product revision](../caffold.lock.json) changes.
+They stay fixed when any [project's product revision](../caffold.lock.json) changes.
 The other versions identify a Pretendard release or a Fontsource npm package.
 Keep the [OFL notices](licenses/) with the lock. When updating a face,
 check its source, digest, web URL, family name and license together.

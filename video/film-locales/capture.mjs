@@ -12,9 +12,10 @@ import { pathToFileURL } from 'node:url'
 import {lang,dict,tr,frameData,lanes,states,id,roster,spaces} from './fixture.mjs'
 import {rtl} from './strings.mjs'
 import {theme,dark,root} from './mode.mjs'
-import { product as release, commit, checkProduct, checkBuild } from '../../tools/product.mjs'
+import { productFor } from '../../tools/product.mjs'
 import { embeddedFont, locales as regional } from '../../fonts/prepare.mjs'
 import { captureFonts } from '../../fonts/capture.mjs'
+const { product: release, commit, checkProduct, checkBuild } = productFor('video')
 checkProduct()
 const dirText=rtl(lang)?'rtl':'ltr'
 const englishLight=lang==='en'&&!dark

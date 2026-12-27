@@ -9,7 +9,8 @@ import fonts from '../../fonts/fonts.lock.json' with { type:'json' }
 import {languages,locales,dictionary,botNames,rtl} from './strings.mjs'
 import {chapterList,frames,makeCues} from './cues.mjs'
 import {surfaces} from './mode.mjs'
-import {checkBuild} from '../../tools/product.mjs'
+import {productFor} from '../../tools/product.mjs'
+const {commit,checkBuild}=productFor('video')
 const file=p=>new URL(p,import.meta.url)
 const read=p=>readFile(file(p),'utf8')
 const hash=s=>createHash('sha256').update(s).digest('hex')
@@ -86,6 +87,7 @@ async function localized(lang,theme){
  if(lang!=='ko' && regional.includes(lang))scene.font=await embeddedFont(lang)
  for(const [key,names] of Object.entries(group)){
    const state=JSON.parse(await read(folder+key+'.json'))
+   assert.equal(state.commit,commit)
    assert.equal(state.lang,lang)
    assert.equal(state.theme??"light",theme)
    assert.equal(state.build,world.build)

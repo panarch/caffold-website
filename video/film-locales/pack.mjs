@@ -1,8 +1,9 @@
-import {productRequire} from '../../tools/product.mjs'
+import {productFor} from '../../tools/product.mjs'
 // Pack only captured Caffold pixels. All clips refer to the first list's top row.
 // This is an offline step. No running product, storage or API is used by the player.
 import { readFile, writeFile } from 'node:fs/promises'
 import { strict as assert } from 'node:assert'
+const {commit,productRequire}=productFor('video')
 const sharp=productRequire('sharp')
 import {locales,rtl} from './strings.mjs'
 import {dark,root,theme,surfaces} from './mode.mjs'
@@ -21,6 +22,7 @@ let inputs,build,browser
 for (const folder of ['overview','west','north','center','releaseArea','follow']){
   const data=JSON.parse(await readFile(path(folder+'.json'),'utf8'))
   assert.equal(data.theme??'light',theme)
+  assert.equal(data.commit,commit)
   assert.equal(data.lang,lang)
   if(!inputs){inputs=data;build=data.build;browser=data.browser}
   assert.equal(data.build,build)
@@ -181,6 +183,7 @@ const json=async key=>JSON.parse(await readFile(path(key+'.json'),'utf8'))
 const fan=await json('fan'),follow=await json('follow')
 for(const layer of [fan,follow]){
  assert.equal(layer.theme??'light',theme)
+ assert.equal(layer.commit,commit)
  assert.equal(layer.lang,lang)
 }
 assert.equal(v.build,fan.build)

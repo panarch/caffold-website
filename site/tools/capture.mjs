@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { product as release, commit, checkProduct, checkBuild } from '../../tools/product.mjs'
+import { productFor } from '../../tools/product.mjs'
 import { captureFonts, renderedFonts } from '../../fonts/capture.mjs'
 import {locale,tr} from './sample.mjs'
 import { copy as fixtureCopy } from './fixtures.locale.ts'
@@ -18,6 +18,7 @@ import { copy as contentCopy } from '../src/content.locale.ts'
 import { copy as localeCopy } from './capture.locale.ts'
 import { captureShare } from './share.mjs'
 
+const { product: release, commit, checkProduct, checkBuild } = productFor('site')
 checkProduct()
 const here = resolve(import.meta.dirname, '..')
 const sample=process.argv.includes("--sample")
