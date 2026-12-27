@@ -1,0 +1,51 @@
+{
+  "duration": 49,
+  "shots": [
+    0,
+    141,
+    299,
+    421,
+    465,
+    870,
+    1005,
+    1176,
+    1336
+  ],
+  "boardDelay": 3,
+  "lakeDelay": 4,
+  "desk": {
+    "name": "desk",
+    "first": 16,
+    "speed": 1,
+    "start": 0,
+    "end": 75
+  },
+  "lane": {
+    "name": "lane",
+    "first": 0,
+    "speed": 1,
+    "start": 299,
+    "end": 421
+  },
+  "wide": {
+    "name": "wide",
+    "first": 4,
+    "speed": 1.5,
+    "start": 421,
+    "end": 465
+  },
+  "profile": {
+    "name": "profile",
+    "first": 19,
+    "speed": 1.25,
+    "start": 870,
+    "end": 948
+  },
+  "return": {
+    "name": "return",
+    "first": 39,
+    "speed": 1,
+    "start": 1410,
+    "end": 1470
+  }
+}

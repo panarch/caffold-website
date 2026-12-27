@@ -1,0 +1,98 @@
+{
+  "ko": {
+    "hide": "다음 빌드엔 밤에 물고기를 숨겨 보자.",
+    "shadow": "그림자는 남겨둘까요?",
+    "report": "QA 봇이 두 번 재접속했어요. 보상은 한 번만 지급됐어요.",
+    "noteTitle": "밤낚시 · 세 번째 별",
+    "saved": "아이디어는 [{title}]({note}) 노트에 남겼어요.",
+    "rule": "물고기는 보이지 않는다. 물에 비친 별을 하나씩 먹는다. 세 번째 별에 낚싯줄을 던져 보자."
+  },
+  "en": {
+    "hide": "Next build, let’s hide the fish at night.",
+    "shadow": "Would you keep its shadow?",
+    "report": "QA reconnected twice. Just one reward.",
+    "noteTitle": "Night fishing · The third star",
+    "saved": "Saved the idea in [{title}]({note}).",
+    "rule": "Keep the fish invisible. Let it eat the reflected stars, one at a time. Cast at the third."
+  },
+  "ja": {
+    "hide": "次のビルドでは夜になると魚が見えなくなるようにしよう。",
+    "shadow": "影は残しますか？",
+    "report": "QA ボットが2回再接続しました。報酬は1回だけ付与されました。",
+    "noteTitle": "夜釣り・三つ目の星",
+    "saved": "アイデアをノート「[{title}]({note})」に残しました。",
+    "rule": "夜は魚も影も隠す。魚が湖面に映る三つの星を順番に食べる。"
+  },
+  "es": {
+    "hide": "En la próxima versión, ocultemos el pez de noche.",
+    "shadow": "¿Dejamos la sombra?",
+    "report": "El bot de QA se reconectó dos veces. Solo recibió una recompensa.",
+    "noteTitle": "Pesca nocturna · La tercera estrella",
+    "saved": "Guardé la idea en [{title}]({note}).",
+    "rule": "De noche no se ven el pez ni su sombra. El pez se come uno a uno los reflejos de tres estrellas en el lago."
+  },
+  "zh-Hans": {
+    "hide": "下个版本里，晚上把鱼藏起来吧。",
+    "shadow": "要保留鱼的影子吗？",
+    "report": "QA 机器人重连了两次，只收到一次奖励。",
+    "noteTitle": "夜钓 · 第三颗星",
+    "saved": "想法已记在笔记[{title}]({note})里。",
+    "rule": "夜里隐藏鱼和影子。鱼会依次吃掉湖面上三颗星星的倒影。"
+  },
+  "zh-Hant": {
+    "hide": "下個版本裡，晚上把魚藏起來吧。",
+    "shadow": "要保留魚的影子嗎？",
+    "report": "QA 機器人重新連線兩次，只收到一次獎勵。",
+    "noteTitle": "夜釣 · 第三顆星",
+    "saved": "點子已記在筆記[{title}]({note})裡。",
+    "rule": "夜裡隱藏魚和影子。魚會依序吃掉湖面上三顆星星的倒影。"
+  },
+  "pt": {
+    "hide": "Na próxima versão, vamos esconder o peixe à noite.",
+    "shadow": "E a sombra dele, fica?",
+    "report": "O bot de QA se reconectou duas vezes. Recebeu a recompensa só uma vez.",
+    "noteTitle": "Pesca noturna · A terceira estrela",
+    "saved": "Registrei a ideia em [{title}]({note}).",
+    "rule": "À noite, esconder o peixe e sua sombra. O peixe come um a um os reflexos de três estrelas no lago."
+  },
+  "fr": {
+    "hide": "Dans la prochaine version, on pourrait cacher le poisson la nuit.",
+    "shadow": "On garde son ombre ?",
+    "report": "Le bot QA s’est reconnecté deux fois. Une seule récompense a été attribuée.",
+    "noteTitle": "Pêche de nuit · La troisième étoile",
+    "saved": "J’ai noté l’idée dans [{title}]({note}).",
+    "rule": "La nuit, masquer le poisson et son ombre. Le poisson avale un à un les reflets de trois étoiles sur le lac."
+  },
+  "de": {
+    "hide": "Blenden wir im nächsten Build nachts den Fisch aus.",
+    "shadow": "Soll der Schatten bleiben?",
+    "report": "Der QA-Bot hat sich zweimal neu verbunden. Die Belohnung gab es nur einmal.",
+    "noteTitle": "Nachtangeln · Der dritte Stern",
+    "saved": "Die Idee steht in der Notiz [{title}]({note}).",
+    "rule": "Nachts sind Fisch und Schatten unsichtbar. Der Fisch frisst nacheinander die Spiegelbilder von drei Sternen auf dem See."
+  },
+  "it": {
+    "hide": "Nella prossima versione, nascondiamo il pesce di notte.",
+    "shadow": "Lasciamo l’ombra?",
+    "report": "Il bot QA si è riconnesso due volte. Ha ricevuto una sola ricompensa.",
+    "noteTitle": "Pesca notturna · La terza stella",
+    "saved": "Ho annotato l’idea in [{title}]({note}).",
+    "rule": "Di notte nascondere il pesce e la sua ombra. Il pesce mangia uno alla volta i riflessi di tre stelle sul lago."
+  },
+  "ru": {
+    "hide": "Давай в следующей сборке спрячем рыбу по ночам.",
+    "shadow": "А тень оставить?",
+    "report": "Бот QA дважды переподключился. Награду выдали только один раз.",
+    "noteTitle": "Ночная рыбалка · Третья звезда",
+    "saved": "Идея в заметке [{title}]({note}).",
+    "rule": "Ночью рыба и её тень не видны. Рыба по очереди съедает отражения трёх звёзд на воде."
+  },
+  "ar": {
+    "hide": "خلّينا نخفي السمكة بالليل في الإصدار الجاي.",
+    "shadow": "ونترك ظلّها؟",
+    "report": "أعاد بوت QA الاتصال مرتين وحصل على المكافأة مرة واحدة فقط.",
+    "noteTitle": "صيد ليلي · النجمة الثالثة",
+    "saved": "دوّنت الفكرة في [{title}]({note}).",
+    "rule": "نخفي السمكة وظلّها ليلًا. تلتهم السمكة انعكاسات ثلاث نجمات على سطح البحيرة واحدًا تلو الآخر."
+  }
+}

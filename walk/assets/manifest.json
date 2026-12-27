@@ -1,0 +1,97 @@
+{
+  "sources": {
+    "footage": "Kling kling-video-v4_5_preview, final 1916x1080 takes at 24 fps. Use only the video stream.",
+    "plates": "ImageGen, 1672x941 reference frames for screen projection and the river transition.",
+    "audio": "OpenAI Sound synthetic cast, score and effects, mixed per language. Stereo PCM16 at 48000 Hz."
+  },
+  "files": {
+    "footage/desk.mp4": {
+      "bytes": 1811858,
+      "sha256": "0b26355e00f45445251773b9fd5fd874b269ba414f2ffb04b96b1e30c5f994db"
+    },
+    "footage/lane.mp4": {
+      "bytes": 13677808,
+      "sha256": "548dd85e0307d6f25f177e3c392de61ddfec81cc5d480dc0b976cc28cbd481e5"
+    },
+    "footage/wide.mp4": {
+      "bytes": 3429403,
+      "sha256": "305236592d8d81db3e1ba9a0d9796d01a41d68f58807849bb0ec166e6f1014b8"
+    },
+    "footage/profile.mp4": {
+      "bytes": 8952143,
+      "sha256": "d6eb4b7e2b2ed91e2ad973892b8aeaaafaf48aba38c8f588bb631e722f2af37f"
+    },
+    "footage/back.mp4": {
+      "bytes": 1715875,
+      "sha256": "5eb7a394f2ebec6b0bacff542e595a4a832a5dcaa8531819a30c796991898531"
+    },
+    "plates/desk.png": {
+      "bytes": 1843495,
+      "sha256": "3192e45e564f698a8b922a9df49c25f1dbbdc7d8a9b52c7000c1815b21cc3eaa"
+    },
+    "plates/phone.png": {
+      "bytes": 1966055,
+      "sha256": "5805fdc6014515eb9836bad8b5c7b7e220f8b36ca6b75932127ff9c024bdaa7b"
+    },
+    "plates/studio.png": {
+      "bytes": 2336912,
+      "sha256": "3f28a3c10484787c39d98853f0d892e1d2f0aab5006726f4b607bc9213827e44"
+    },
+    "plates/stream.png": {
+      "bytes": 2011007,
+      "sha256": "dd918e9a517458bdbf983f9a986a76fe76a9ae0cbbc6f37828fd4d43c0557f35"
+    },
+    "plates/return.png": {
+      "bytes": 1802658,
+      "sha256": "2854387d3ece11ba87ad99eabb2743c8194e2156838dc4a84bb017d682a7e5db"
+    },
+    "audio/ko.wav": {
+      "bytes": 9408044,
+      "sha256": "5799844c46bc5eaff0e457301898eba63c682389b3803f175c1cb05e2efd21f1"
+    },
+    "audio/en.wav": {
+      "bytes": 9408044,
+      "sha256": "320a6eee71de2047b5825624098ac234894c0a083c03b68a853c623d5c024aa2"
+    },
+    "audio/ja.wav": {
+      "bytes": 9408044,
+      "sha256": "5b7904254c47172d64893faed35b9aeecb5205f715644bc51cd0f7e272e41011"
+    },
+    "audio/es.wav": {
+      "bytes": 9408044,
+      "sha256": "fe60f40ce25fe5d710c48d5c534accdd6bc99398dc9316750ab6fb42adc6b780"
+    },
+    "audio/zh-Hans.wav": {
+      "bytes": 9408044,
+      "sha256": "17787608465083e71ad216435ccbedad9da029f10c2ae6736cfb3ce2fb405cf1"
+    },
+    "audio/zh-Hant.wav": {
+      "bytes": 9408044,
+      "sha256": "b2f5fd47a793e73cb0010b37421159206133cf97bd1b1c4ea48ee84a35f014d5"
+    },
+    "audio/pt.wav": {
+      "bytes": 9408044,
+      "sha256": "21847b34ed6a0634d2ac03fbfe9ffb976e844d49cbea5b06cff397996cac9d5c"
+    },
+    "audio/fr.wav": {
+      "bytes": 9408044,
+      "sha256": "7bd09f2089a2e5d2c99f8a86e9172996566b8ebcb193450c9ac24fa62bca4666"
+    },
+    "audio/de.wav": {
+      "bytes": 9408044,
+      "sha256": "4a0c0d9601a6116d182101ae0ece493d042c45091ce1a18c15bfaceff2886518"
+    },
+    "audio/it.wav": {
+      "bytes": 9408044,
+      "sha256": "cc372e927b361c74cd0d8d427395b087e6e23479a550d30d45b5aeb6c2d1ba1a"
+    },
+    "audio/ru.wav": {
+      "bytes": 9408044,
+      "sha256": "cb7f1c61aa37da9bd8d1a936664acb0935043102167d95db0cc57b29e68269a8"
+    },
+    "audio/ar.wav": {
+      "bytes": 9408044,
+      "sha256": "793ee0525376bcf374a80d7dd9ad60c8266ac2d04ba19fc491595f6b5b8c7f8a"
+    }
+  }
+}

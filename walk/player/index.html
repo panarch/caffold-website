@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>세 번째 별 · Caffold</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #101419;
+        color: #eff2ef;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        width: min(calc(100% - 56px), 1520px, calc((100svh - 190px) * 16 / 9));
+        margin: 3vh auto;
+      }
+      header,
+      footer,
+      nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      b {
+        color: #f8d798;
+        font-size: 13px;
+        letter-spacing: 0.07em;
+      }
+      h1 {
+        font-size: clamp(22px, 2.5vw, 32px);
+        margin: 0;
+        letter-spacing: -0.03em;
+      }
+      select,
+      button {
+        font: inherit;
+        cursor: pointer;
+        border: 1px solid #424751;
+        color: inherit;
+        background: #1c2229;
+        border-radius: 9px;
+        padding: 8px 13px;
+      }
+      button {
+        background: transparent;
+        font-size: 14px;
+      }
+      select:focus-visible,
+      a:focus-visible,
+      button:focus-visible {
+        outline: 2px solid #ffda94;
+      }
+      video {
+        width: 100%;
+        background: #070a0d;
+        display: block;
+        aspect-ratio: 16/9;
+        margin: 16px 0;
+        border-radius: 8px;
+      }
+      nav {
+        justify-content: flex-start;
+        gap: 6px;
+      }
+      a {
+        color: #c8e3df;
+        text-underline-offset: 4px;
+      }
+      footer {
+        margin: 10px 0;
+        color: #b4b9bf;
+        font-size: 13px;
+      }
+      #status {
+        margin-inline-end: auto;
+      }
+      @media (max-width: 760px), (max-height: 520px) {
+        main {
+          width: calc(100% - 24px);
+          margin: 16px auto;
+        }
+        button {
+          padding: 7px 9px;
+          font-size: 13px;
+        }
+        header {
+          gap: 8px;
+        }
+        nav {
+          gap: 5px;
+        }
+        select {
+          max-width: 45%;
+        }
+      }
+      @media (orientation: landscape) and (max-height: 520px) {
+        video {
+          height: 94svh;
+        }
+        main {
+          margin-top: 2px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <b>CAFFOLD　 /　 WALK</b>
+          <h1 id="title" dir="auto">세 번째 별</h1>
+        </div>
+        <select id="lang" aria-label="영상 언어"></select>
+      </header>
+      <video id="film" controls playsinline preload="auto" aria-label="세 번째 별"></video>
+      <nav aria-label="장면 이동">
+        <button data-t="0">처음</button><button data-t="4.7">통화</button><button data-t="15.5">보드</button
+        ><button data-t="22.6">QA</button><button data-t="29">아이디어</button
+        ><button data-t="39">세 번째 별</button><button data-t="44.5">회신</button
+        ><button id="loop" aria-pressed="false">반복 끔</button>
+      </nav>
+      <footer>
+        <span id="status" role="status"></span><a id="mp4" download>MP4</a><a id="vtt" download>VTT</a
+        ><a href="mp4.json">목록과 SHA-256</a>
+      </footer>
+    </main>
+    <script type="module">
+      const el = (id) => document.getElementById(id),
+        video = el("film"),
+        select = el("lang"),
+        status = el("status");
+      const names = {
+        ko: "한국어",
+        en: "English",
+        ja: "日本語",
+        es: "Español",
+        "zh-Hans": "简体中文",
+        "zh-Hant": "繁體中文",
+        pt: "Português",
+        fr: "Français",
+        de: "Deutsch",
+        it: "Italiano",
+        ru: "Русский",
+        ar: "العربية",
+      };
+      const url = new URL(location.href);
+      const data = await (await fetch("mp4.json")).json();
+      for (const row of data) select.add(new Option(names[row.locale], row.locale));
+      let source,
+        controller,
+        target = Math.min(48.96, Math.max(0, Number(url.searchParams.get("t")) || 0)),
+        resume = false;
+      function address() {
+        url.searchParams.set("lang", select.value);
+        url.searchParams.set("t", target.toFixed(2));
+        history.replaceState(null, "", url);
+      }
+      function seek(t) {
+        target = t;
+        address();
+        if (video.readyState) video.currentTime = t;
+      }
+      async function change() {
+        const d = data.find((d) => d.locale === select.value);
+        if (video.readyState) {
+          target = video.ended ? 0 : video.currentTime;
+          resume = !video.paused;
+        }
+        controller?.abort();
+        controller = new AbortController();
+        const { signal } = controller;
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+        if (source) URL.revokeObjectURL(source);
+        address();
+        document.title = d.title + " · Caffold";
+        el("title").textContent = d.title;
+        video.lang = el("title").lang = d.locale;
+        video.setAttribute("aria-label", d.title);
+        for (const [id, file] of [
+          ["mp4", d.file],
+          ["vtt", d.vtt],
+        ]) {
+          el(id).href = file;
+          el(id).download = file;
+        }
+        status.textContent = "영상을 불러오는 중 · " + (d.bytes / 1e6).toFixed(1) + " MB";
+        try {
+          const res = await fetch(d.file, { signal });
+          if (!res.ok) throw Error(res.status);
+          const blob = await res.blob();
+          if (signal.aborted) return;
+          if (blob.size !== d.bytes) throw Error("size");
+          video.onloadedmetadata = async () => {
+            if (signal.aborted) return;
+            video.currentTime = target;
+            status.textContent = "49초　·　1080p　·　30 fps　·　" + (d.bytes / 1e6).toFixed(1) + " MB";
+            if (resume)
+              try {
+                await video.play();
+              } catch {
+                resume = false;
+              }
+          };
+          source = URL.createObjectURL(blob);
+          video.src = source;
+        } catch (e) {
+          if (!signal.aborted) status.textContent = "불러오지 못했어요. MP4 링크로 열어 주세요.";
+        }
+      }
+      select.value = data.some((d) => d.locale === url.searchParams.get("lang"))
+        ? url.searchParams.get("lang")
+        : "ko";
+      select.onchange = change;
+      document.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => seek(+b.dataset.t)));
+      el("loop").onclick = (e) => {
+        video.loop = !video.loop;
+        e.target.setAttribute("aria-pressed", String(video.loop));
+        e.target.textContent = video.loop ? "반복 켬" : "반복 끔";
+      };
+      change();
+    </script>
+  </body>
+</html>

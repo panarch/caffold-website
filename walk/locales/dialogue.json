@@ -1,0 +1,362 @@
+{
+  "ko": {
+    "title": "세 번째 별",
+    "heading": [
+      "내 AI 봇에게",
+      "전화 걸기"
+    ],
+    "developer": "개발자",
+    "lines": [
+      "아, 그냥 그것도 빼자.",
+      "그림자요?",
+      "응.",
+      "그럼 어디다 던져요?",
+      "그러게…",
+      "아, 맞다.",
+      "보드 좀 봐줘.",
+      "주말 이벤트 준비는 어떻게 됐어?",
+      "번역은 끝났고요.",
+      "보상 두 번 나가던 것도 고쳤어요.",
+      "QA 봇한테 재접속 테스트도 부탁해 줘.",
+      "결과는 채팅에 남겨 주고.",
+      "네, 맡겼어요.",
+      "아까 그 낚시 게임 기획 말인데.",
+      "그 물고기가 별을 먹으면 어떨까?",
+      "물에 비친 별을요?",
+      "응. 하나씩.",
+      "그럼 전 세 번째에 던져 볼래요.",
+      "좋다.",
+      "그거 기획 노트에 남겨 줘."
+    ]
+  },
+  "en": {
+    "title": "The Third Star",
+    "heading": [
+      "Call your",
+      "AI agent."
+    ],
+    "developer": "Developer",
+    "lines": [
+      "You know what? Let’s lose that too.",
+      "The shadow?",
+      "Yeah.",
+      "Then where do I cast?",
+      "Good question…",
+      "Oh, hey.",
+      "Can you check the board?",
+      "How’s Saturday’s event looking?",
+      "Translations are in.",
+      "We’ve got a fix for the double rewards.",
+      "Can you ask the QA bot to try reconnecting?",
+      "Send me the result in chat.",
+      "They’re on it.",
+      "Hey, about that fishing game…",
+      "What if that fish ate the stars?",
+      "The ones in the water?",
+      "Yeah. One at a time.",
+      "I’d cast at the third one.",
+      "I like that.",
+      "Put it in the design notes."
+    ]
+  },
+  "ja": {
+    "title": "三つ目の星",
+    "heading": [
+      "AIボットに",
+      "電話する"
+    ],
+    "developer": "開発者",
+    "lines": [
+      "じゃ、それも消そう。",
+      "影も？",
+      "うん。",
+      "じゃあ、どこに投げます？",
+      "そっか…",
+      "あ、そうだ。",
+      "ボード見て。",
+      "週末のイベント、どう？",
+      "翻訳は完了。",
+      "報酬が二重に出るのも直りました。",
+      "QAボットに再接続のテストを頼んで。",
+      "結果はチャットに。",
+      "はい、頼みました。",
+      "さっきの釣りゲームだけど、",
+      "魚が星を食べたら？",
+      "水面の星を？",
+      "うん、一つずつ。",
+      "私なら三つ目に投げます。",
+      "いいね。",
+      "企画メモに残して。"
+    ]
+  },
+  "es": {
+    "title": "La tercera estrella",
+    "heading": [
+      "Llama a tu",
+      "agente de IA"
+    ],
+    "developer": "Desarrollador",
+    "lines": [
+      "¿Sabes qué? Quítala también.",
+      "¿La sombra?",
+      "Sí.",
+      "¿Y dónde lanzo el anzuelo?",
+      "Buena pregunta…",
+      "Ah, oye.",
+      "¿Ves el tablero?",
+      "¿Cómo va lo del sábado?",
+      "Ya se tradujo todo.",
+      "Y arreglamos lo del premio doble.",
+      "Que el bot de QA pruebe a reconectar.",
+      "Me avisas por el chat.",
+      "Ya se lo pedí.",
+      "Oye, lo del juego de pesca…",
+      "¿Y si el pez se come las estrellas?",
+      "¿Las del agua?",
+      "Sí, una por una.",
+      "Yo lanzaría a la tercera.",
+      "Me gusta.",
+      "Anótalo en el diseño."
+    ]
+  },
+  "zh-Hans": {
+    "title": "第三颗星",
+    "heading": [
+      "给 AI 助手",
+      "打个电话"
+    ],
+    "developer": "开发者",
+    "lines": [
+      "算了，那个也去掉吧。",
+      "影子吗？",
+      "嗯。",
+      "那我往哪儿抛竿啊？",
+      "也是啊…",
+      "哎，对了。",
+      "帮我看下看板。",
+      "周末的活动准备得怎么样了？",
+      "都翻译好了。",
+      "奖励发两次的问题也修好了。",
+      "让 QA 机器人再测一下断线重连。",
+      "结果发到聊天里。",
+      "已经交给它了。",
+      "刚才说的钓鱼游戏啊，",
+      "让鱼把星星吃掉怎么样？",
+      "水里的倒影吗？",
+      "对，一颗一颗地吃。",
+      "那我就往第三颗那儿抛。",
+      "不错。",
+      "记到策划笔记里吧。"
+    ]
+  },
+  "zh-Hant": {
+    "title": "第三顆星",
+    "heading": [
+      "打給你的",
+      "AI 助手"
+    ],
+    "developer": "開發者",
+    "lines": [
+      "那就把它也拿掉吧。",
+      "影子嗎？",
+      "嗯。",
+      "那我要往哪裡拋竿？",
+      "也是喔…",
+      "欸，對了。",
+      "幫我看看板。",
+      "週末的活動準備得怎麼樣？",
+      "翻譯都好了。",
+      "重複發獎勵的問題也修好了。",
+      "請 QA 機器人測一下斷線重連。",
+      "結果留在聊天室。",
+      "已經交給它了。",
+      "剛剛說的釣魚遊戲啊，",
+      "讓魚把星星吃掉好不好？",
+      "水裡的倒影嗎？",
+      "對，一顆一顆吃。",
+      "那我就往第三顆那邊拋。",
+      "不錯。",
+      "幫我記在企劃筆記裡。"
+    ]
+  },
+  "pt": {
+    "title": "A terceira estrela",
+    "heading": [
+      "Ligue para seu",
+      "agente de IA."
+    ],
+    "developer": "Desenvolvedor",
+    "lines": [
+      "Quer saber? Tira também.",
+      "A sombra?",
+      "É.",
+      "E onde eu jogo a linha?",
+      "Boa pergunta…",
+      "Ah, lembrei.",
+      "Olha o quadro.",
+      "Como tá o evento de sábado?",
+      "Tudo traduzido.",
+      "E já corrigimos o prêmio em dobro.",
+      "Pede pro bot de QA testar a reconexão.",
+      "Me avisa pelo chat.",
+      "Já pedi.",
+      "Sobre aquele jogo de pesca…",
+      "E se o peixe comer as estrelas?",
+      "As da água?",
+      "É, uma de cada vez.",
+      "Eu jogaria na terceira.",
+      "Gostei.",
+      "Anota isso no projeto."
+    ]
+  },
+  "fr": {
+    "title": "La troisième étoile",
+    "heading": [
+      "Appelez votre",
+      "agent IA."
+    ],
+    "developer": "Développeur",
+    "lines": [
+      "Tu sais quoi ? Enlève-la aussi.",
+      "L’ombre ?",
+      "Oui.",
+      "Alors, je lance où ?",
+      "Bonne question…",
+      "Ah, tiens.",
+      "Regarde le tableau.",
+      "On en est où pour samedi ?",
+      "Tout est traduit.",
+      "Et on a réglé le souci de la double récompense.",
+      "Demande au bot QA de tester la reconnexion.",
+      "Dis-moi ça dans le chat.",
+      "C’est lancé.",
+      "Au fait, pour le jeu de pêche…",
+      "Et si le poisson mangeait les étoiles ?",
+      "Celles dans l’eau ?",
+      "Oui, une par une.",
+      "Moi, je viserais la troisième.",
+      "J’aime bien.",
+      "Note ça dans le projet."
+    ]
+  },
+  "de": {
+    "title": "Der dritte Stern",
+    "heading": [
+      "Ruf deinen",
+      "KI-Agenten an."
+    ],
+    "developer": "Entwickler",
+    "lines": [
+      "Weißt du was? Den auch weg.",
+      "Den Schatten?",
+      "Ja.",
+      "Und wohin werf ich dann?",
+      "Gute Frage…",
+      "Ach ja.",
+      "Schau mal aufs Board.",
+      "Wie läuft’s fürs Wochenende?",
+      "Alles übersetzt.",
+      "Und die Belohnung gibt’s jetzt nur einmal.",
+      "Lass den QA-Bot die Verbindung neu aufbauen.",
+      "Schreib mir dann im Chat.",
+      "Läuft schon.",
+      "Noch mal zum Angelspiel…",
+      "Was, wenn der Fisch Sterne frisst?",
+      "Die im Wasser?",
+      "Ja, einen nach dem anderen.",
+      "Ich würd’s beim dritten versuchen.",
+      "Gefällt mir.",
+      "Halt das im Konzept fest."
+    ]
+  },
+  "it": {
+    "title": "La terza stella",
+    "heading": [
+      "Chiama il tuo",
+      "agente IA."
+    ],
+    "developer": "Sviluppatore",
+    "lines": [
+      "Sai cosa? Togli anche quella.",
+      "L’ombra?",
+      "Sì.",
+      "E dove lancio la lenza?",
+      "Bella domanda…",
+      "Ah, senti.",
+      "Guarda la bacheca.",
+      "Come va l’evento di sabato?",
+      "Traduzioni finite.",
+      "E abbiamo risolto il problema del doppio premio.",
+      "Fai provare la riconnessione al bot QA.",
+      "Scrivimi in chat com’è andata.",
+      "Gliel’ho chiesto.",
+      "A proposito del gioco di pesca…",
+      "E se il pesce mangiasse le stelle?",
+      "Quelle nell’acqua?",
+      "Sì, una alla volta.",
+      "Io lancerei sulla terza.",
+      "Mi piace.",
+      "Scrivilo negli appunti."
+    ]
+  },
+  "ru": {
+    "title": "Третья звезда",
+    "heading": [
+      "Позвоните",
+      "ИИ-агенту."
+    ],
+    "developer": "Разработчик",
+    "lines": [
+      "Знаешь, давай и её уберём.",
+      "Тень?",
+      "Да.",
+      "А куда тогда забрасывать?",
+      "И правда…",
+      "Кстати.",
+      "Глянь на доску.",
+      "К субботе всё готово?",
+      "Перевод готов.",
+      "И награду теперь дают только один раз.",
+      "Пусть QA-бот проверит переподключение.",
+      "Результат пришли в чат.",
+      "Уже поручила.",
+      "Насчёт нашей игры про рыбалку…",
+      "А если рыба съест звёзды?",
+      "Те, что в воде?",
+      "Да, по одной.",
+      "Я бы забросила на третью.",
+      "Здорово.",
+      "Запиши это в план игры."
+    ]
+  },
+  "ar": {
+    "title": "النجمة الثالثة",
+    "heading": [
+      "اتصل بوكيلك",
+      "الذكي."
+    ],
+    "developer": "المطوّر",
+    "lines": [
+      "تعرفي؟ خلّينا نشيله كمان.",
+      "الظلّ؟",
+      "آه.",
+      "طيب، وين أرمي السنّارة؟",
+      "معِك حقّ…",
+      "آه، صحّ.",
+      "شوفي اللوحة.",
+      "كيف تحضيرات السبت؟",
+      "الترجمة خلصت.",
+      "وحلّينا مشكلة تكرار المكافأة.",
+      "خلّي بوت الفحص يجرّب يعيد الاتصال.",
+      "ابعتيلي النتيجة عالدردشة.",
+      "كلّفته بالمهمّة.",
+      "بالنسبة للعبة الصيد…",
+      "شو لو السمكة بتاكل النجوم؟",
+      "اللي بالميّ؟",
+      "آه، وحدة وحدة.",
+      "أنا برمي عند النجمة الثالثة.",
+      "حلو.",
+      "سجّليها بملاحظات اللعبة."
+    ]
+  }
+}
