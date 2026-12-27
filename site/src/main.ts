@@ -575,7 +575,7 @@ class CaffoldSite extends LitElement {
   }
 
   private player() {
-    const {t} = this.copy;
+    const {t, nav} = this.copy;
     const intro = this.movie === "intro";
     const title = intro ? t(localeCopy.videoTitle) : t(walk.film);
     const play = intro ? t(localeCopy.playIntro) : t(walk.play);
@@ -623,7 +623,20 @@ class CaffoldSite extends LitElement {
             this.movieFailed = true;
             this.requestUpdate();
           }}></video>
-        ${this.movieFailed ? html`<p role="alert">${t(localeCopy.videoUnavailable)}</p>` : nothing}</div>
+        ${this.movieFailed ? html`<p role="alert">${t(localeCopy.videoUnavailable)}</p>` : nothing}
+        ${intro || this.movieExpanded ? nothing : html`
+          <div class="movie-links">
+            ${this.path === "use-cases/walk" ? nothing : html`
+              <a href=${this.url("use-cases/walk")+"#project"}>
+                <small>${nav["use-cases"]}</small>
+                <span>${t(walk.title)}&NoBreak;${icon("arrow-right")}</span>
+              </a>`}
+            <a href=${this.url("features")+"#voice-chat"}>
+              <small>${nav.features}</small>
+              <span>${t(call.name)}&NoBreak;${icon("arrow-right")}</span>
+            </a>
+          </div>`}
+      </div>
     </dialog>`;
   }
 
@@ -1094,7 +1107,7 @@ class CaffoldSite extends LitElement {
         </span>
       </button>
       ${this.player()}
-      <p>${t(walk.project)}</p>
+      <p data-section id="project" tabindex="-1">${t(walk.project)}</p>
       ${this.scene(entry.walk)}
 
       ${this.heading("call",t(walk.callTitle))}

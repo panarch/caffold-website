@@ -33,7 +33,7 @@ export async function checkFilmSelection(browser, base) {
     if (r.url().startsWith("http") && (!r.url().startsWith(base+"/") || /\.(?:mp4|json)$/.test(r.url()))) requests.push(r.url());
   });
   const video=page.locator("#movie video");
-  async function checkPlayback(expected,theme,title,trigger="#play") {
+  async function checkPlayback(expected,theme,title,trigger="#play",destinations=[]) {
     await page.emulateMedia({colorScheme:theme});
     await page.waitForFunction(mode=>document.documentElement.dataset.theme===mode,theme);
     assert.equal(await video.getAttribute("preload"),"none");
@@ -42,6 +42,21 @@ export async function checkFilmSelection(browser, base) {
     await page.click(trigger);
     await page.waitForSelector("#movie [role=alert]");
     assert.equal(await page.locator("#movie strong").innerText(),title);
+    assert.deepEqual(await page.locator("#movie a").evaluateAll(links=>links.map(a=>a.href)),destinations);
+    if (destinations.length) {
+      // The arrow belongs to the last line of text, even when the title wraps.
+      const aligned=await page.locator(".movie-links .icon").evaluateAll(icons=>icons.map(icon=>{
+        const text=document.createRange();
+        text.selectNodeContents(icon.parentElement);
+        text.setEndBefore(icon);
+        const last=[...text.getClientRects()].filter(r=>r.width).at(-1);
+        const arrow=icon.getBoundingClientRect();
+        const gap=document.dir==="rtl" ? last.left-arrow.right : arrow.left-last.right;
+        const center=arrow.top+arrow.height/2;
+        return gap>=0 && gap<=12 && center>=last.top && center<=last.bottom;
+      }));
+      assert.deepEqual(aligned,destinations.map(()=>true),page.url()+" movie link arrows");
+    }
     assert.equal(await video.getAttribute("src"),expected);
     await page.emulateMedia({colorScheme:theme==="light"?"dark":"light"});
     await page.waitForFunction(mode=>document.documentElement.dataset.theme!==mode,theme);
@@ -58,9 +73,12 @@ export async function checkFilmSelection(browser, base) {
       await page.goto(root);
       await checkPoster(page,lang);
       const story="https://cdn.caffold.dev/walk/v2/the-third-star-"+lang+".mp4";
+      const project=root+"use-cases/walk/#project";
+      const feature=root+"features/#voice-chat";
       assert.equal(film.walk(lang),story);
       for(const theme of ["light","dark"]){
-        await checkPlayback(story,theme,walk.film[lang],"#play-walk");
+        if(theme==="dark") await page.setViewportSize({width:480,height:758});
+        await checkPlayback(story,theme,walk.film[lang],"#play-walk",[project,feature]);
         const expected="https://cdn.caffold.dev/intro/v4/caffold-"+lang+"-"+theme+".mp4";
         assert.equal(film.src(lang,theme),expected);
         await checkPlayback(expected,theme,home.videoTitle[lang]);
@@ -68,7 +86,7 @@ export async function checkFilmSelection(browser, base) {
       await page.goto(root+"use-cases/walk/");
       assert.equal(await video.getAttribute("crossorigin"),null);
       assert.equal(await video.locator("track").count(),0);
-      for(const theme of ["light","dark"]) await checkPlayback(story,theme,walk.film[lang]);
+      for(const theme of ["light","dark"]) await checkPlayback(story,theme,walk.film[lang],"#play",[feature]);
     }
     console.log(browser.browserType().name(),languages.length,"languages, intro and walk playback URLs, lazy selection, theme lock and cleanup OK");
   } finally { await page.close(); }
@@ -79,6 +97,8 @@ export async function checkFullscreen(page, capture=async()=>{}) {
   const movie = page.locator("#movie");
   const button = movie.locator(".fullscreen");
   const video = movie.locator("video");
+  const links = () => movie.locator("a:visible").evaluateAll(nodes=>nodes.map(a=>a.href));
+  const destinations = await links();
   const position=()=>video.evaluate(v=>[v.src,v.currentTime,v.paused]);
   const initial=await position();
   const original = await button.getAttribute("aria-label");
@@ -86,6 +106,7 @@ export async function checkFullscreen(page, capture=async()=>{}) {
     await page.waitForFunction(() => !document.fullscreenElement &&
       document.querySelector("#movie[open]:not([data-expanded])") !== null);
     assert.equal(await button.getAttribute("aria-label"),original);
+    assert.deepEqual(await links(),destinations);
     assert.deepEqual(await position(),initial);
   };
   await button.click();
@@ -94,6 +115,7 @@ export async function checkFullscreen(page, capture=async()=>{}) {
     return content && content.clientWidth >= innerWidth-1 && content.clientHeight >= innerHeight-1;
   });
   assert.notEqual(await button.getAttribute("aria-label"),original);
+  assert.deepEqual(await links(),[]);
   assert.deepEqual(await position(),initial);
   await capture();
   await button.click();
