@@ -1,9 +1,15 @@
+import { copy as walk } from "./walk.locale.js";
 import { copy as localeCopy } from "./scenes.locale.js";
 import { translator, type DisplayLocale as Locale } from "./locales.js";
 
 export function scenes(locale:Locale):Record<string,string> {
   const t = translator(locale);
   return {
+    "walk-chat":t(walk.chatAlt),
+    "phone-walk-call":t(walk.callAlt),
+    "walk-board":t(walk.boardAlt),
+    "walk-report":t(walk.reportAlt),
+    "walk-note":t(walk.noteAlt),
     "folder-recovery":t(localeCopy.folderRecovery),
     "settings-decision-model":t(localeCopy.decisionModel),
     "settings-language-servers":t(localeCopy.languageServers),

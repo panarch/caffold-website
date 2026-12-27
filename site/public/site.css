@@ -1647,6 +1647,35 @@ html { scrollbar-gutter:stable }
 .story-steps a { display:flex; gap:8px; align-items:baseline; font-size:14px; font-weight:600 }
 .story-steps a::before { counter-increment:story; content: counter(story, decimal-leading-zero); font:13px var(--font-code); color:var(--muted) }
 .story-steps a:hover { text-decoration:underline }
+
+.walk-cover {
+  position:relative;
+  display:block;
+  width:100%;
+  border-radius:12px;
+  overflow:hidden;
+}
+.walk-cover img { display:block; width:100%; height:auto }
+.walk-caption {
+  position:absolute;
+  inset-inline-start:4%;
+  bottom:7%;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  color:white;
+  background:#101115e6;
+  border-radius:36px;
+  padding-block:7px;
+  padding-inline:7px 20px;
+  text-align:start;
+  font-weight:650;
+  line-height:1.35;
+}
+.walk-caption small { display:block; font-size:13px; font-weight:450; color:#e3e3e3 }
+.walk-cover .walk-caption .play-icon { width:44px; color:#161616; background:white; box-shadow:none }
+.walk-cover:hover .walk-caption { background:#101115 }
+.story .call-detail { padding-block: 6px 16px }
 .decision,.safety { padding:24px; background:var(--bg); border-radius:12px; margin-block:30px }
 .decision h2 { font-size:15px; color:var(--muted); margin:0 }
 .decision h3 { margin:12px 0; font-size:22px }

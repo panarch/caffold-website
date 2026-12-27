@@ -6,14 +6,12 @@ import {film} from "../.build/app/media.js";
 import {preview} from "./serve.mjs";
 import {checkFullscreen} from "./movie-check.mjs";
 
-export async function playIntro(browser, base, lang, theme, mobile) {
+async function playFilm(browser, url, src, duration, theme, mobile, name) {
   const page=await browser.newPage({
     viewport:mobile ? {width:390,height:844} : {width:1440,height:900},
     colorScheme:theme, hasTouch:mobile, isMobile:mobile,
   });
   const player=page.locator("#movie video");
-  const name=mobile?"phone":"desktop";
-  const src=film.src(lang,theme);
   const requests=[], responses=[];
   page.on("request",r=>{
     if (r.resourceType()==="media" || r.url().includes("cdn.caffold.dev")) requests.push(r.url());
@@ -24,7 +22,7 @@ export async function playIntro(browser, base, lang, theme, mobile) {
   page.on("response",r=>{ if(r.url()===src) responses.push(r.status()); });
   page.setDefaultTimeout(25000);
   try {
-    await page.goto(base+"/"+lang+"/");
+    await page.goto(url);
     await page.locator("#play").waitFor();
     await page.evaluate(()=>document.fonts.ready);
     assert.deepEqual(requests,[]);
@@ -43,14 +41,14 @@ export async function playIntro(browser, base, lang, theme, mobile) {
     });
     const info=await player.evaluate(v=>[v.error?.message??null,v.videoWidth,v.videoHeight,v.duration,v.currentSrc]);
     assert.deepEqual(info.slice(0,3),[null,1920,1080],JSON.stringify(info));
-    assert(Math.abs(info[3]-117)<0.1 && info[4]===src);
+    assert(Math.abs(info[3]-duration)<0.1 && info[4]===src);
     await page.keyboard.press("s");
     await page.keyboard.press("f");
     assert.equal(await page.locator(".scroll-outline,.action-hint-dialog[open]").count(),0);
-    await player.evaluate(v=>{v.currentTime=58.5});
+    await player.evaluate(v=>{v.currentTime=v.duration/2});
     await page.waitForFunction(()=>{
       const v=document.querySelector("#movie video");
-      return !v.seeking && v.readyState>=2 && v.currentTime>59 && v.currentTime<67;
+      return !v.seeking && v.readyState>=2 && v.currentTime>v.duration/2+.5 && v.currentTime<v.duration/2+8;
     });
     await player.evaluate(v=>v.pause());
     await page.screenshot({path:"review/movie-"+name+".png"});
@@ -72,6 +70,14 @@ export async function playIntro(browser, base, lang, theme, mobile) {
   } finally { await page.close(); }
 }
 
+export async function playIntro(browser, base, lang, theme, mobile) {
+  await playFilm(browser,base+"/"+lang+"/",film.src(lang,theme),117,theme,mobile,mobile?"phone":"desktop");
+}
+
+export async function playWalk(browser, base, lang, theme, mobile) {
+  await playFilm(browser,base+"/"+lang+"/use-cases/walk/",film.walk(lang),49,theme,mobile,"walk-"+lang);
+}
+
 if(import.meta.main){
   const server=preview();
   try {
@@ -80,8 +86,11 @@ if(import.meta.main){
     for(const engine of [chromium,webkit]){
       const b=await engine.launch();
       try {
-        if(engine===chromium) await playIntro(b,base,"ko","light",false);
-        else await playIntro(b,base,"zh-Hant","dark",true);
+        const mobile=engine===webkit;
+        const lang=mobile?"zh-Hant":"ko";
+        const theme=mobile?"dark":"light";
+        await playIntro(b,base,lang,theme,mobile);
+        await playWalk(b,base,lang,theme,mobile);
       } finally { await b.close(); }
     }
   } finally { server.close(); }

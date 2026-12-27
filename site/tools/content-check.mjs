@@ -57,6 +57,7 @@ async function checkOutput(){
 }
 
 export const required={
+  walk:"walk-chat phone-dial phone-walk-call walk-board walk-report walk-note",
   pm:"board-review bot-delegate pm-issue pm-choice subscriptions pm-report board-after",
   parallel:"board-parallel parallel branch-homepage branch-translation-de diff-homepage diff-translation board-parallel-done",
   mobile:"board-mobile phone-diff phone-menu phone-definition phone-request desktop-result board-mobile-done",
@@ -168,7 +169,7 @@ export async function assets(){
   const hashes=new Map();
   const master=Object.keys(frames).filter(k=>!k.includes("/"));
   for(const id of ["github-pr","folder-recovery","settings-language-servers","settings-decision-model","settings-fonts",
-    "switcher","voice-recording","settings-voice-chat","call-contacts","call-board","call-record"]){
+    "walk-chat","walk-board","walk-report","walk-note","switcher","voice-recording","settings-voice-chat","call-contacts","call-board","call-record"]){
     assert(frames[id] && frames[id+"-compact"],id+" needs a narrow capture");
   }
   const keys=languages.flatMap(l=>master.map(id=>l==="en"?id:l+"/"+id));
@@ -304,14 +305,20 @@ export async function walkthroughs(browser,base,save) {
         }));
         if(geometry)assert.deepEqual(shape,geometry,lang+slug);
         geometry=shape;
-        assert.equal(await p.locator("#request + .snippet p").textContent(),story.prompt);
+        if(slug==="walk"){
+          assert.equal(await p.locator("button.walk-cover img").count(),1);
+          assert.equal(await p.locator("#movie video[preload=none]:not([src])").count(),1);
+          assert.equal(await p.locator("#verify + p").textContent(),story.result);
+          assert.equal(await p.locator("#request + .call-detail .request p").textContent(),story.prompt);
+          await p.locator(".walk-cover img").evaluate(img=>img.decode());
+        }else assert.equal(await p.locator("#request + .snippet p").textContent(),story.prompt);
         if(story.reply)assert.equal(await p.locator("#follow-up ~ .request").first().locator("p").textContent(),story.reply);
         assert(await p.locator(".request").evaluateAll(nodes=>nodes.length>0 && nodes.every(el=>
           el.querySelector("strong")?.textContent.trim() && el.querySelector(".snippet p")?.textContent.trim() &&
           el.querySelector("button[data-hint]"))),lang+" "+slug+" addressed follow-up");
-        assert(await p.evaluate(()=>document.querySelector(".lead + .scene") &&
-          document.querySelector(".scene").getBoundingClientRect().top<document.querySelector(".snippet").getBoundingClientRect().top&&
-          document.documentElement.scrollWidth<=innerWidth));
+        assert(await p.evaluate(selector=>document.querySelector(selector).getBoundingClientRect().top <
+          document.querySelector(".snippet").getBoundingClientRect().top &&
+          document.documentElement.scrollWidth<=innerWidth,slug==="walk"?".lead + .walk-cover":".lead + .scene"));
         await p.keyboard.press("f");
         await p.waitForSelector(".action-hint-dialog[open]");
         await p.keyboard.press("Escape");
@@ -398,7 +405,7 @@ export async function walkthroughs(browser,base,save) {
     }
   }
   assert.deepEqual(errors,[]);
-  console.log(browser.browserType().name(),"5 case paths × 12 languages × 2 viewport sizes, geometry, lazy images, F/S and related docs OK");
+  console.log(browser.browserType().name(),Object.keys(required).length,"case paths ×",languages.length,"languages × 2 viewport sizes, geometry, lazy images, F/S and related docs OK");
   await p.close();
 }
 

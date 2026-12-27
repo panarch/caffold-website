@@ -1,3 +1,4 @@
+import { copy as walk } from "./walk.locale.js";
 import { copy as indexCopy } from "./explore.locale.js";
 import { copy as call } from "./voice-chat.locale.js";
 import { copy as workspaceNotes, latest } from "./releases/v0.38.0.locale.js";
@@ -267,7 +268,7 @@ class CaffoldSite extends LitElement {
     </a>`;
   }
 
-  private open(id: string, event: Event) {
+  private open(id: string, event: Event, source?: string) {
     (event.currentTarget as HTMLElement).focus({preventScroll:true});
     resetKeys();
     const dialog = this.querySelector<HTMLDialogElement>("#" + id)!;
@@ -277,7 +278,7 @@ class CaffoldSite extends LitElement {
       // Lock the applied theme for this viewing. Theme changes must not restart playback.
       this.movieFailed = false;
       this.requestUpdate();
-      video.src = film.src(this.locale, this.palette === "dark" ? "dark" : "light");
+      video.src = source ?? film.src(this.locale, this.palette === "dark" ? "dark" : "light");
       void video.play().catch(() => { /* Native controls are available if autoplay is blocked. */ });
     }
   }
@@ -448,9 +449,6 @@ class CaffoldSite extends LitElement {
   private home() {
     const { t, nav } = this.copy;
     const play = t(localeCopy.playIntro);
-    const fullscreen = this.movieExpanded
-      ? t(localeCopy.exitFullscreen)
-      : t(localeCopy.enterFullscreen);
     return html`<div class="shell home">
       <div class="home-hero">
         <section class="intro">
@@ -502,7 +500,10 @@ class CaffoldSite extends LitElement {
           <p class="eyebrow">${t(call.name)}</p>
           <h2>${t(call.headline)}</h2>
           <p>${t(call.landing)}</p>
-          ${this.anchor("features",t(call.title),"inline","#voice-chat")}
+          <div class="links">
+            ${this.anchor("features",t(call.title),"inline","#voice-chat")}
+            ${this.anchor("use-cases/walk",t(walk.title),"inline")}
+          </div>
         </div>
         ${this.scene("phone-call")}
       </section>
@@ -535,12 +536,20 @@ class CaffoldSite extends LitElement {
       </section>
       <section data-section tabindex="-1" id="next" class="agents">
         <h2>${t(localeCopy.nextHeadline)}</h2>
-        <div class="links">${this.copy.cases.slice(3).map(story=>this.anchor("use-cases/"+story.id,story.title,"inline"))}</div>
+        <div class="links">${this.copy.cases.filter(s=>s.id==="weekly" || s.id==="gathering").map(story=>this.anchor("use-cases/"+story.id,story.title,"inline"))}</div>
         <p>${t(localeCopy.nextDetail)}</p>
         <div class="buttons">${this.anchor("get-started", nav["get-started"], "primary")}${this.anchor("use-cases", nav["use-cases"], "secondary")}</div>
       </section>
     </div>
-    <dialog class="player" id="movie" aria-label=${play} ?data-expanded=${this.movieExpanded}
+    ${this.player(t(localeCopy.videoTitle),play,true)}`;
+  }
+
+  private player(title: string, play: string, intro = false) {
+    const {t} = this.copy;
+    const fullscreen = this.movieExpanded
+      ? t(localeCopy.exitFullscreen)
+      : t(localeCopy.enterFullscreen);
+    return html`<dialog class="player" id="movie" aria-label=${play} ?data-expanded=${this.movieExpanded}
       @fullscreenchange=${(e: Event) => {
         const dialog = e.currentTarget as HTMLDialogElement;
         this.setMovieExpanded(dialog.open && dialog.contains(document.fullscreenElement));
@@ -561,7 +570,7 @@ class CaffoldSite extends LitElement {
       }}
       @click=${(e: MouseEvent) => { if (e.target === e.currentTarget) (e.target as HTMLDialogElement).close(); }}>
       <div class="movie-inner"><div class="line">
-        <strong>${t(localeCopy.videoTitle)}</strong>
+        <strong>${title}</strong>
         <div class="actions">
           <button class="tool fullscreen" aria-label=${fullscreen} title=${fullscreen}
             @click=${this.toggleMovieFullscreen}>${icon(this.movieExpanded ? "minimize" : "maximize")}</button>
@@ -572,7 +581,7 @@ class CaffoldSite extends LitElement {
       </div>
         <video aria-label=${play} controls playsinline preload="none"
           @playing=${() => {
-            if (this.moviePlayed) return;
+            if (!intro || this.moviePlayed) return;
             this.moviePlayed = true;
             this.requestUpdate();
           }}
@@ -847,6 +856,7 @@ class CaffoldSite extends LitElement {
   private decisions() {
     const {t} = this.copy;
     return {
+      walk: [t(walk.question),t(walk.result)],
       pm: [t(indexCopy.pmChoice),t(localeCopy.pmDecision)],
       parallel: [t(indexCopy.parallelChoice),t(indexCopy.parallelAnswer)],
       mobile: [t(indexCopy.mobileChoice),t(indexCopy.mobileAnswer)],
@@ -869,7 +879,7 @@ class CaffoldSite extends LitElement {
       <div class="casebook">${cases.map((story, i) => html`
         <a data-hint href=${this.url("use-cases/"+story.id)}>
           <div class="case-cover"><img alt="" loading=${i===0?"eager":"lazy"}
-            src=${this.asset(this.shot(covers[story.id]))}></div>
+            src=${story.id==="walk" ? assetRoot+"walk/cover.webp" : this.asset(this.shot(covers[story.id]))}></div>
           <div>
             <p class="eyebrow"><bdi>0${i+1}</bdi> · ${labels[i]}</p>
             <h2>${decisions[story.id][0]}</h2>
@@ -1037,6 +1047,59 @@ class CaffoldSite extends LitElement {
     </div>`;
   }
 
+  private walkStory(story: ReturnType<typeof content>["cases"][number]) {
+    const {t} = this.copy;
+    const play = t(walk.play);
+    return html`
+      <button data-hint id="play" class="walk-cover" aria-haspopup="dialog" aria-label=${play}
+        @click=${(e:Event)=>this.open("movie",e,film.walk(this.locale))}>
+        <img src=${assetRoot+"walk/cover.webp"} width="1440" height="810" alt="">
+        <span class="walk-caption">
+          <span class="play-icon" aria-hidden="true">${icon("play")}</span>
+          <span>${t(walk.film)}<small>${displayLanguages[this.locale]} · <bdi dir="ltr">0:49</bdi></small></span>
+        </span>
+      </button>
+      ${this.player(t(walk.film),play)}
+      <p>${t(walk.project)}</p>
+      ${this.scene(entry.walk)}
+
+      ${this.heading("call",t(walk.callTitle))}
+      <div class="call-detail">
+        <div>
+          <p>${t(walk.dial)}</p>
+          <p>${t(walk.resume)}</p>
+          <div class="links">${this.anchor("docs/devices",t(walk.remoteSetup),"inline","#connect")}${this.docLink("voice-chat#voice-chat")}</div>
+        </div>
+        ${this.scene("phone-dial")}
+      </div>
+
+      ${this.heading("request",t(walk.requestTitle))}
+      <div class="call-detail">
+        <div>
+          <p>${t(walk.delegate)}</p>
+          ${this.ask(story.to,story.prompt)}
+          ${this.docLink("bots#delegate")}
+        </div>
+        ${this.scene("phone-walk-call")}
+      </div>
+
+      ${this.heading("board",t(walk.boardTitle))}
+      <p>${t(walk.board)}</p>
+      ${this.scene("walk-board")}
+
+      ${this.heading("decision",t(walk.saveTitle))}
+      <p>${t(walk.saveBody)}</p>
+      ${this.ask(story.to,t(walk.save))}
+
+      ${this.heading("verify",t(walk.returnTitle))}
+      <p>${story.result}</p>
+      ${this.scene("walk-report")}
+      <h3>${t(walk.noteTitle)}</h3>
+      ${this.scene(outcome.walk)}
+      ${this.docLink("voice-chat#call-history")}
+    `;
+  }
+
   private casePage(id: string) {
     const {cases: stories, nav, t} = this.copy;
     const story = stories.find(item => item.id === id) ?? stories[0];
@@ -1052,6 +1115,7 @@ class CaffoldSite extends LitElement {
         <div class="trail">${this.anchor("use-cases",nav["use-cases"])}${icon("chevron-right")}${context(this.locale).labels[stories.indexOf(story)]}</div>
         <h1>${story.title}</h1>
         <p class="lead">${story.lead}</p>
+        ${key==="walk" ? this.walkStory(story) : html`
         ${this.scene(entry[key])}
         <nav class="story-steps">
           ${this.anchor(this.path,story.to,"","#request")}
@@ -1078,7 +1142,7 @@ class CaffoldSite extends LitElement {
         <p>${story.result}</p>
         ${key==="pm" ? html`${this.scene("subscriptions")}${step(2)}<div class="links">${this.docLink("bots")}${this.docLink("board")}</div>`:
           key==="parallel"?html`${this.ask(prompts.agent,prompts.branch)}<p>${tips.parallel}</p><div class="pair">${this.scene("branch-homepage")}${this.scene("branch-translation-de")}</div><p>${tips.diff}</p>${step(1)}`:
-          key==="weekly"?html`<p>${tips.sample}</p>${this.ask(story.to,prompts.sample)}${step(1)}`:nothing}
+          key==="weekly"?html`${this.ask(story.to,prompts.sample)}${step(1)}`:nothing}
         ${key==="gathering"?this.ask(story.to,t(localeCopy.shoppingReply)):nothing}
         ${key==="gathering" || key==="weekly"?html`<p>${guide.finish[key]}</p>`:nothing}
         ${key==="mobile"?html`${this.scene("desktop-result")}<div class="links">${this.anchor("docs/development",t(localeCopy.definition),"inline","#symbols")}${this.anchor("docs/agents",t(localeCopy.browserSetup),"inline","#browser")}</div>`:nothing}
@@ -1088,7 +1152,7 @@ class CaffoldSite extends LitElement {
           ${this.heading("decision",t(indexCopy.decision))}
           <h3>${question}</h3><p>${answer}</p>
         </section>
-        ${key==="weekly"?this.ask(story.to,tips.reschedule):nothing}
+        ${key==="weekly"?this.ask(story.to,tips.reschedule):nothing}`}
         <div class="next">${this.anchor("get-started", t(localeCopy.firstTask), "primary")}${this.docLink(story.doc)}</div>
         <h2>${t(localeCopy.moreCases)}</h2>
         <div class="overview">${stories.filter(item => item !== story).map(item => html`
@@ -1157,7 +1221,7 @@ class CaffoldSite extends LitElement {
     const doc = this.docs.find(item => item.id === id) ?? this.docs[0];
     const prev = this.docs[this.docs.indexOf(doc)-1];
     const next = this.docs[this.docs.indexOf(doc)+1];
-    const related:Record<string,string>={schedules:"weekly",notes:"gathering",devices:"mobile",worktrees:"parallel",development:"mobile",agents:"parallel",keyboard:"parallel",input:"mobile","voice-chat":"mobile",tasks:"parallel"};
+    const related:Record<string,string>={schedules:"weekly",notes:"gathering",devices:"mobile",worktrees:"parallel",development:"mobile",agents:"parallel",keyboard:"parallel",input:"mobile","voice-chat":"walk",tasks:"parallel"};
     const example=this.copy.cases.find(s=>s.id===(related[doc.id]??"pm"))!;
     return html`<div class="shell layout manual">
       ${this.rail("docs")}

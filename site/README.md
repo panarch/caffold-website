@@ -4,7 +4,7 @@
 
 This directory builds the public website as a static, client-rendered
 TypeScript and Lit application. The homepage, getting started guide,
-feature catalog, five use cases, reference and changelog share one shell.
+feature catalog, six use cases, reference and changelog share one shell.
 Visitors can explore a fictional project in 12 languages and two themes
 without connecting to a Caffold server.
 
@@ -146,7 +146,7 @@ Run `npm run build` and `node tools/content-check.mjs` to check message
 coverage, placeholders and the [capture inputs](CAPTURES.md#change-a-scene).
 The video tools share the language list and maintain their own script.
 
-### Updating the film
+### Updating the home film
 
 The [video production guide](../video/PRODUCTION.md#encode-and-verify-the-mp4s)
 describes the local exports. Use the approved `mp4.json` for the target
@@ -163,6 +163,15 @@ and resolved light or dark theme. The file includes the full soundtrack.
 Playback keeps its selected file across theme changes. Closing the player
 releases the source. Neither the build nor the browser fetches a manifest.
 
+### The Third Star
+
+The [walk story](src/walk.locale.ts) at `/<locale>/use-cases/walk/` uses
+a shared poster and localized captures from the `walk` and `calls` groups.
+Pressing play loads `https://cdn.caffold.dev/walk/v2/the-third-star-<locale>.mp4`.
+Both themes use the same cut for each language. The picture includes
+the dialogue, so the player uses no separate caption track or
+`crossorigin` attribute. The site build needs no local film exports.
+
 ## Verification
 
 The browser checks use Playwright. If the binaries are missing, run
@@ -171,8 +180,8 @@ The browser checks use Playwright. If the binaries are missing, run
 | Command | Coverage |
 | --- | --- |
 | `node tools/content-check.mjs` | Checks file hashes, page metadata, language alternatives, sitemap, social images, bundle imports, local assets, captures, translations and guides. No browser is needed. |
-| `npm run check` | Rebuilds and checks every public HTTP response against the manifest, including separate checks for missing pages and assets. Chromium and WebKit test navigation, direct entry, reloads, mobile layouts, keyboard controls, image viewing and selection of all 24 film URLs. CDN requests are intercepted. |
-| `npm run check:video` | Rebuilds and streams from the actual CDN. Covers Korean light in Chromium and Traditional Chinese dark in mobile WebKit, including seeking, fullscreen and focus return. |
+| `npm run check` | Rebuilds and checks every public HTTP response against the manifest, including separate checks for missing pages and assets. Chromium and WebKit test navigation, direct entry, reloads, mobile layouts, keyboard controls, image viewing and selection of 24 home and 12 walk film URLs. CDN requests are intercepted. |
+| `npm run check:video` | Rebuilds and streams both films from the actual CDN. Covers Korean light in Chromium and Traditional Chinese dark in mobile WebKit, including seeking, fullscreen and focus return. |
 | `node tools/language-check.mjs` | Uses the current build to check language switching, saved choices, fragments and narrow layouts. |
 | `node tools/font-review.mjs` | Checks the actual heading fonts in Chromium and writes `review/fonts/index.html`. Add `--cdn` to use the live regional stylesheets. |
 | `node tools/review.mjs` | Generates a [local gallery](CAPTURES.md#compare-the-results) from the current build and captures. |

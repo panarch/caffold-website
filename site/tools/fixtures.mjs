@@ -1,4 +1,5 @@
 // Fictional project, no saved Caffold account, board export or live events.
+import { copy as walkCopy } from '../src/walk.locale.ts'
 import { copy as contentCopy } from '../src/content.locale.ts'
 import { copy as localeCopy } from './fixtures.locale.ts'
 import {tr} from './sample.mjs'
@@ -58,6 +59,11 @@ export function boardData(workspaceId,tasks,phase,pmId,reviewerId){
     link(50,6)
     link(6,7)
     link(7,4)
+  }else if(phase==='walk'){
+    group(tr(walkCopy.event),'indigo')
+    add(1,tr(walkCopy.fix),2,6,{column:0,row:0,boxId:key(35),labelIds:[labels[2].labelId]})
+    add(2,tr(walkCopy.reconnect),7,6,{column:1,row:0,boxId:key(35),labelIds:[labels[7].labelId],botId:reviewerId})
+    link(1,2)
   }else if(phase.startsWith('parallel')){
     group(tr(localeCopy.parallelBox))
     card(9,tr(localeCopy.implementLayout),done?8:7,4,0,0,tasks[0])

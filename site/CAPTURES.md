@@ -3,8 +3,8 @@
 [Website setup](README.md#local-setup) · [Capture script](tools/capture.mjs) · [Scene descriptions](src/scenes.ts)
 
 The site shows the Caffold application running a fictional project.
-A complete set has 76 scenes and 43 additional narrow versions. Each
-comes in 12 languages and two themes, for a total of 2,856 WebP files.
+A complete set has 81 scenes and 47 additional narrow versions. Each
+comes in 12 languages and two themes, for a total of 3,072 WebP files.
 The same run captures 12 localized PNGs for link previews.
 The film has its own [production process](../video/PRODUCTION.md).
 
@@ -124,6 +124,10 @@ file hash and headline before replacing the preview. Keep
    It uses a silent synthetic input,
    a local socket mock and translated sample messages. No microphone,
    provider key or paid voice session is needed.
+   The `walk` group uses [localized game data](src/walk.locale.ts) for the
+   opening chat, simulated call, event board and PM report. It follows
+   the report link to capture the design note. The dial screen comes
+   from `calls` and the poster lives in `public/assets/walk/` separately.
    The `pullRequest` group captures `github-pr` and `github-pr-compact`
    using the product's sample pull request #214. The controls follow the
    selected language and the sample pull request itself stays in English.

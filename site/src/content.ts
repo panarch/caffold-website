@@ -1,3 +1,4 @@
+import { copy as walk } from "./walk.locale.js";
 import { copy as indexCopy } from "./explore.locale.js";
 import { copy as call } from "./voice-chat.locale.js";
 import { copy as localeCopy } from "./content.locale.js";
@@ -94,7 +95,7 @@ export function content(locale: Locale) {
       ],
     },
     {
-      id: "voice-chat", group: t(indexCopy.coordinate), icon: "phone",
+      id: "voice-chat", use: "walk", group: t(indexCopy.coordinate), icon: "phone",
       name: t(call.name), title: t(call.title), intro: t(call.intro),
       headings: [t(call.delegate),t(call.approval),t(call.controls)],
       points: [t(call.delegateBody),t(call.approvalBody),t(call.controlsBody)],
@@ -248,6 +249,14 @@ export function content(locale: Locale) {
       step: t(localeCopy.pmOptions),
       reply: t(localeCopy.pmReply),
       result: t(localeCopy.pmOutcome),
+    },
+    {
+      id: "walk", doc: "voice-chat", icon: "phone",
+      title: t(walk.title),
+      lead: t(walk.lead),
+      to: t(localeCopy.askPm),
+      prompt: t(walk.prompt),
+      result: t(walk.result),
     },
     {
       id: "parallel", doc: "worktrees", icon: "git-branch",

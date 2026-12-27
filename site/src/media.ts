@@ -17,6 +17,9 @@ const files = {
 } satisfies Record<DisplayLocale, Record<"light" | "dark", string>>;
 
 export const film = {
+  walk(locale: DisplayLocale) {
+    return `https://cdn.caffold.dev/walk/v2/the-third-star-${locale}.mp4`;
+  },
   src(locale: DisplayLocale, theme: "light" | "dark") {
     return "https://cdn.caffold.dev/intro/v3/" + files[locale][theme];
   },

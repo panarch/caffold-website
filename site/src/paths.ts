@@ -1,3 +1,4 @@
+import { copy as walk } from "./walk.locale.js";
 import { copy as localeCopy } from "./paths.locale.js";
 import { translator, type DisplayLocale as Locale } from "./locales.js";
 
@@ -50,22 +51,22 @@ export function instructions(locale:Locale) {
   return {
     parallel:t(localeCopy.parallelPaths),
     diff:t(localeCopy.separateViews),
-    mobile:t(localeCopy.enableServer),
+    mobile:t(localeCopy.openDiff),
     definition:t(localeCopy.tapDefinition),
     weekly:t(localeCopy.weeklyIssue),
-    sample:t(localeCopy.weeklySample),
     gathering:t(localeCopy.openNote),
     reschedule:t(localeCopy.reschedulePrompt),
   };
 }
 
-export const entry:Record<string,string> = {pm:"board-review",parallel:"board-parallel",mobile:"board-mobile",weekly:"board-weekly-map",gathering:"board-gathering"};
-export const outcome:Record<string,string> = {pm:"board-after",parallel:"board-parallel-done",mobile:"board-mobile-done",weekly:"weekly-note",gathering:"board-gathering-done"};
+export const entry:Record<string,string> = {pm:"board-review",walk:"walk-chat",parallel:"board-parallel",mobile:"board-mobile",weekly:"board-weekly-map",gathering:"board-gathering"};
+export const outcome:Record<string,string> = {pm:"board-after",walk:"walk-note",parallel:"board-parallel-done",mobile:"board-mobile-done",weekly:"weekly-note",gathering:"board-gathering-done"};
 export function context(locale:Locale) {
   const t = translator(locale);
   return {
     labels:[
       t(localeCopy.pmTitle),
+      t(walk.label),
       t(localeCopy.parallelTitle),
       t(localeCopy.mobileTitle),
       t(localeCopy.weeklyTitle),

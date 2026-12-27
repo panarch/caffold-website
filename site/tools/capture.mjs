@@ -13,6 +13,7 @@ import { captureFonts, renderedFonts } from '../../fonts/capture.mjs'
 import {locale,tr} from './sample.mjs'
 import { copy as fixtureCopy } from './fixtures.locale.ts'
 import { copy as docsCopy } from '../src/docs.locale.ts'
+import { copy as walkCopy } from '../src/walk.locale.ts'
 import { copy as contentCopy } from '../src/content.locale.ts'
 import { copy as localeCopy } from './capture.locale.ts'
 import { captureShare } from './share.mjs'
@@ -281,6 +282,48 @@ async function board(browser,url,phase,small=false) {
   }
   await page.context().close()
 }
+async function walk(browser,url) {
+  const qa={...reviewer,title:'QA'}
+  const conversation=[user(tr(walkCopy.hide)),bot(tr(walkCopy.shadow))]
+  const lines=[tr(walkCopy.statusRequest),tr(walkCopy.progress),tr(walkCopy.prompt),tr(walkCopy.sent)]
+    .map((text,i)=>({speaker:i%2?'bot':'user',text,offsetMs:i*6100}))
+  const title=tr(walkCopy.noteTitle)
+  const body=tr(walkCopy.rule)+'\n\n## '+tr(walkCopy.test)+'\n\n'+tr(walkCopy.testQuestion)
+  for(const mobile of [false,true]) {
+    const suffix=mobile?'-compact':''
+    const {page,json}=await openPage(browser,url,mobile?{width:410,height:680}:{width:850,height:458},mobile)
+    await json(/\/api\/workspaces(?:\?|$)/,[{...workspaces[0],
+      bots:[pm,qa].map(b=>({...activeListTask(b),botId:b.botId,workspaceId:b.workspaceId}))}])
+    const session=await voiceSession(page,json,lines)
+    await openTask(page,json,detail(pm,conversation))
+    await still(page,'walk-chat'+suffix,tr(walkCopy.shadow))
+    if(mobile) {
+      await page.setViewportSize(phoneView)
+      await page.goto('/bots/voice-chat')
+      await page.locator('caffold-call-list .contact').filter({hasText:pm.title}).click()
+      await session.connect()
+      await still(page,'phone-walk-call',tr(walkCopy.sent))
+    }else{
+      await page.setViewportSize({width:1040,height:780})
+      await dialFromBot(page)
+      const panel=await session.connect()
+      const graph=boardData(pm.workspaceId,[],'walk',pm.botId,qa.botId)
+      await boardDuringCall(page,panel,graph,'walk-board')
+    }
+    await page.context().close()
+
+    // Follow the link in the PM's message to the saved design note.
+    const back=await openPage(browser,url,mobile?{width:410,height:540}:{width:850,height:380},mobile)
+    const note=await mockNote(back.page,back.json,pm,910,title,body)
+    const report=tr(walkCopy.report)
+    const link=tr(walkCopy.saved).replace('{title}',title).replace('{note}','/notes/'+note.id)
+    await openTask(back.page,back.json,detail(pm,[bot(report+'\n\n'+link)]))
+    await still(back.page,'walk-report'+suffix,report)
+    await back.page.getByRole('link',{name:title}).click()
+    await still(back.page,'walk-note'+suffix,tr(walkCopy.testQuestion))
+    await back.page.context().close()
+  }
+}
 async function projectScenes(browser,url){
   for (const phase of ['map','review','after']) await board(browser,url,phase)
   await chat(browser,url,'pm-choice',home,[
@@ -480,13 +523,12 @@ async function actions(browser,url){
   await page.context().close()
 }
 // Exercise the product's call UI with a silent local stream and synthetic events.
-async function boardDuringCall(page,panel) {
+async function boardDuringCall(page,panel,graph,name) {
   await page.keyboard.press('Escape')
   await expect(panel.locator('dialog').first()).toBeHidden()
-  const graph=boardData(pm.workspaceId,cast.map(task=>activeListTask(task)),'mobile',pm.botId,reviewer.botId)
   const card=await showBoard(page,graph)
   const bar=page.locator('caffold-voice-chat .bar[data-state=live]')
-  for(const [name,width,height,top] of [['call-board',880,540,230],['call-board-compact',540,610,305]]){
+  for(const [shot,width,height,top] of [[name,880,540,230],[name+'-compact',540,610,305]]){
     await page.setViewportSize({width,height})
     // Wait for the board to recenter before framing both columns below the call bar.
     await page.waitForTimeout(450)
@@ -496,19 +538,21 @@ async function boardDuringCall(page,panel) {
     for(const issue of graph.issues) {
       await expect(page.locator('caffold-issue-graph [data-issue="'+issue.issueId+'"]').first()).toBeInViewport({ratio:1})
     }
-    await still(page,name)
+    await still(page,shot)
   }
   await bar.locator('.info').click()
   await expect(panel.locator('dialog').first()).toBeVisible()
 }
 
+async function dialFromBot(page) {
+  const header=page.locator('caffold-bot-header')
+  await header.locator('[popovertarget=info]').click()
+  await header.locator('[aria-labelledby=call-label]').click()
+}
+
 // No microphone, preview generation, provider credentials or live call.
-async function calls(browser,url) {
+async function voiceSession(page,json,lines) {
   const callId=id(822)
-  const lines=[tr(localeCopy.callQuestion), tr(localeCopy.callStatus),
-    tr(localeCopy.callRequest), tr(localeCopy.callReply)].map((text,i)=>({
-    speaker:i%2?'bot':'user', text, offsetMs:i*6100,
-  }))
   const record={
     callId,botId:pm.botId,voiceProvider:'openai',voiceModel:'gpt-live-1.2',voiceName:'sandeul',
     createdAt:now-975000,connectedAt:now-972000,endedAt:now-941000,
@@ -520,54 +564,37 @@ async function calls(browser,url) {
     provider,models:[model],defaultVoice,configured:provider==='openai',
     inputRate:provider==='google'?16000:24000,languages:[...new Set([locale.split('-')[0],'en','ko','ja','es'])],
   }))
-  for (const mobile of [true,false]) {
-    const {page,json}=await openPage(browser,url,mobile?phoneView:{width:1040,height:780},mobile)
-    const capture=name=>still(page,name+(mobile?'-compact':''))
-    await json('**/api/voice-chat/settings',{visible:true,providers,previewHashes:{}})
-    await json('**/api/bots/*/last-voice',{provider:'openai',model:record.voiceModel,voice:record.voiceName})
-    await json('**/api/voice-chat/voices/*',[
-      {id:'noeul',name:'Noeul',language:'ko',gender:'f'},
-      {id:'sandeul',name:'Sandeul',language:'ko',gender:'m'},
-      {id:'pearl',name:'Pearl',language:'en',gender:'f'},
-      {id:'stone',name:'Stone',language:'en',gender:'m'},
-    ])
-    const active={callId,botId:pm.botId,status:'connecting',progress:'preparing',connectedAt:null,paused:false,muted:false}
-    let history=false
-    await page.route(/\/api\/calls(?:\?|$)/,route=>route.fulfill({json:route.request().method()==='POST'
-      ? {active,owner:'mock-owner'} : {calls:history?[record]:[],nextCursor:null}}))
-    const live={...record,createdAt:now-31000,connectedAt:now-27000,endedAt:null,result:null,summary:null}
-    await page.route('**/api/calls/'+callId,route=>route.fulfill({json:history
-      ? {call:record,lines} : {call:live,lines:[]}}))
-    await page.routeWebSocket('**/api/calls/*/socket',socket=>socket.onMessage(()=>{}))
-    await page.addInitScript(()=>{
-      const devices=new EventTarget()
-      devices.enumerateDevices=async()=>[]
-      devices.getUserMedia=async()=>new AudioContext().createMediaStreamDestination().stream
-      Object.defineProperty(navigator,'mediaDevices',{value:devices})
-      const start=AudioBufferSourceNode.prototype.start
-      AudioBufferSourceNode.prototype.start=function(...args){ this.disconnect(); return start.apply(this,args) }
-    })
-    await page.goto('/settings/voice-chat')
-    await expect(page.locator('caffold-settings-voice-chat-page')).toContainText('OpenAI')
-    await capture('settings-voice-chat')
-    await page.goto('/bots/voice-chat')
-    const list=page.locator('caffold-call-list')
-    const contact=list.locator('.contact').filter({hasText:pm.title})
-    await expect(contact).toBeVisible()
-    await capture('call-contacts')
-    const panel=page.locator('caffold-voice-chat caffold-content-dialog')
-    if(mobile)await contact.click()
-    else {
-      await openTask(page,json,{...detail(pm,[]),events:[]})
-      const header=page.locator('caffold-bot-header')
-      await header.locator('[popovertarget=info]').click()
-      await header.locator('[aria-labelledby=call-label]').click()
-    }
+  await json('**/api/voice-chat/settings',{visible:true,providers,previewHashes:{}})
+  await json('**/api/bots/*/last-voice',{provider:'openai',model:record.voiceModel,voice:record.voiceName})
+  await json('**/api/voice-chat/voices/*',[
+    {id:'noeul',name:'Noeul',language:'ko',gender:'f'},
+    {id:'sandeul',name:'Sandeul',language:'ko',gender:'m'},
+    {id:'pearl',name:'Pearl',language:'en',gender:'f'},
+    {id:'stone',name:'Stone',language:'en',gender:'m'},
+  ])
+  const active={callId,botId:pm.botId,status:'connecting',progress:'preparing',connectedAt:null,paused:false,muted:false}
+  let history=false
+  await page.route(/\/api\/calls(?:\?|$)/,route=>route.fulfill({json:route.request().method()==='POST'
+    ? {active,owner:'mock-owner'} : {calls:history?[record]:[],nextCursor:null}}))
+  const live={...record,createdAt:now-31000,connectedAt:now-27000,endedAt:null,result:null,summary:null}
+  await page.route('**/api/calls/'+callId,route=>route.fulfill({json:history
+    ? {call:record,lines} : {call:live,lines:[]}}))
+  await page.routeWebSocket('**/api/calls/*/socket',socket=>socket.onMessage(()=>{}))
+  await page.addInitScript(()=>{
+    const devices=new EventTarget()
+    devices.enumerateDevices=async()=>[]
+    devices.getUserMedia=async()=>new AudioContext().createMediaStreamDestination().stream
+    Object.defineProperty(navigator,'mediaDevices',{value:devices})
+    const start=AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start=function(...args){ this.disconnect(); return start.apply(this,args) }
+  })
+  const panel=page.locator('caffold-voice-chat caffold-content-dialog')
+  async function connect(captureDial=false) {
     const dial=page.locator('caffold-call-dial')
     const start=dial.locator('button[data-emphasis="primary"]')
     await expect(start).toBeEnabled()
     await expect(dial.locator('.choice')).toContainText('Sandeul')
-    if(mobile)await still(page,'phone-dial')
+    if(captureDial)await still(page,'phone-dial')
     await start.click()
     await page.waitForFunction(id=>window.__voiceSource?.context===id,callId)
     await page.evaluate(({active,lines})=>{
@@ -576,12 +603,41 @@ async function calls(browser,url) {
       lines.forEach((line,index)=>emit({type:'line',callId:active.callId,line:{...line,index}}))
     },{active:{...active,status:'live',progress:null,connectedAt:now-27000},lines})
     await expect(panel.locator('.lines p')).toHaveCount(lines.length)
+    return panel
+  }
+  return {connect,showHistory:()=>{history=true}}
+}
+
+async function calls(browser,url) {
+  const lines=[tr(localeCopy.callQuestion), tr(localeCopy.callStatus),
+    tr(localeCopy.callRequest), tr(localeCopy.callReply)].map((text,i)=>({
+    speaker:i%2?'bot':'user', text, offsetMs:i*6100,
+  }))
+  for (const mobile of [true,false]) {
+    const {page,json}=await openPage(browser,url,mobile?phoneView:{width:1040,height:780},mobile)
+    const capture=name=>still(page,name+(mobile?'-compact':''))
+    const session=await voiceSession(page,json,lines)
+    await page.goto('/settings/voice-chat')
+    await expect(page.locator('caffold-settings-voice-chat-page')).toContainText('OpenAI')
+    await capture('settings-voice-chat')
+    await page.goto('/bots/voice-chat')
+    const list=page.locator('caffold-call-list')
+    const contact=list.locator('.contact').filter({hasText:pm.title})
+    await expect(contact).toBeVisible()
+    await capture('call-contacts')
+    if(mobile)await contact.click()
+    else {
+      await openTask(page,json,{...detail(pm,[]),events:[]})
+      await dialFromBot(page)
+    }
+    const panel=await session.connect(mobile)
     if(mobile)await still(page,'phone-call')
     else {
-      await boardDuringCall(page,panel)
+      const graph=boardData(pm.workspaceId,cast.map(task=>activeListTask(task)),'mobile',pm.botId,reviewer.botId)
+      await boardDuringCall(page,panel,graph,'call-board')
       await page.setViewportSize({width:1040,height:780})
     }
-    history=true
+    session.showHistory()
     await page.goto('/bots/voice-chat')
     await list.locator('.record').first().click()
     await expect(panel.locator('.lines p')).toHaveCount(lines.length)
@@ -735,8 +791,7 @@ async function narrow(browser,url){
 async function boards(browser,url){
   for(const name of ['review','after','map','parallel','parallel-done','mobile','mobile-done','weekly-map','gathering','gathering-done'])await board(browser,url,name,true)
 }
-async function showNote(browser,url,owner,number,name,scene,text,content){
-  const {page,json}=await openPage(browser,url,{width:965,height:575})
+async function mockNote(page,json,owner,number,name,content){
   const dir={id:id(903),name:'Bots',parentId:null,updatedAtMs:now}
   const note={id:id(number),directoryId:dir.id,name,updatedAtMs:now}
   const author={taskId:owner.taskId,displayName:owner.title,state:'active'}
@@ -744,6 +799,11 @@ async function showNote(browser,url,owner,number,name,scene,text,content){
     ? {directories:[],notes:[note]} : {directories:[{...dir,directoryCount:0,noteCount:1}],notes:[]}}))
   await json('**/api/notes/'+note.id,{...note,createdAtMs:now,updatedBy:author,createdBy:author,version:1,location:[dir],
     content})
+  return note
+}
+async function showNote(browser,url,owner,number,name,scene,text,content){
+  const {page,json}=await openPage(browser,url,{width:965,height:575})
+  const note=await mockNote(page,json,owner,number,name,content)
   await page.goto('/notes/'+note.id)
   await still(page,scene,text)
   await page.context().close()
@@ -818,7 +878,7 @@ async function helpScreens(browser,url,small) {
 }
 import {manualGroups} from './manual.mjs'
 const extras=await manualGroups({emitTaskDetailBootstrap,frontend,openPage,openTask,still,detail,user,bot,home,project,cast,activeListTask,now,event,expect})
-const groups={...(locale==='en'?{manual:async (...args)=>{for(const run of Object.values(extras))await run(...args)}}:extras),calls,dictation,switcher,help,results,boards,menus,projectScenes,onboarding,delivery,planning,development,zones,calendar,actions,resources,evidence,closed,narrow,pullRequest,share:(browser,url)=>board(browser,url,'share')}
+const groups={...(locale==='en'?{manual:async (...args)=>{for(const run of Object.values(extras))await run(...args)}}:extras),walk,calls,dictation,switcher,help,results,boards,menus,projectScenes,onboarding,delivery,planning,development,zones,calendar,actions,resources,evidence,closed,narrow,pullRequest,share:(browser,url)=>board(browser,url,'share')}
 
 const port = await selectPlaywrightServerPort('PORT', {})
 const origin = 'http://127.0.0.1:' + port
