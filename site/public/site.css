@@ -750,6 +750,18 @@ aside .panel-heading { padding-block: 18px 12px }
   width: 16px;
 }
 
+/* Center the row in its tap target and the icon on the first line. */
+:is(aside,.rail) :is(a,h3):has(> .icon) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  align-items: start;
+}
+
+:is(aside,.rail) :is(a,h3) > .icon {
+  height: 1lh;
+}
+
 .manual aside a {
   padding-inline-start: 26px;
 }
@@ -1409,7 +1421,6 @@ body:has(.panel[open],.player[open],#preview[open]) {
   border-radius: 8px;
 }
 .rail { margin-top: 12px }
-.rail a, .rail h3 { display:flex; align-items:center }
 .rail a { min-height: 44px }
 .panel .rail nav { margin:0; border:none; padding:0 }
 .panel .pages a[aria-current=page], :is(aside,.rail) a:is([aria-current=page],[aria-current=location]) {
