@@ -6,7 +6,7 @@ import {film} from "../.build/app/media.js";
 import {preview} from "./serve.mjs";
 import {checkFullscreen} from "./movie-check.mjs";
 
-async function playFilm(browser, url, src, duration, theme, mobile, name) {
+async function playFilm(browser, url, src, duration, theme, mobile, name, trigger="#play") {
   const page=await browser.newPage({
     viewport:mobile ? {width:390,height:844} : {width:1440,height:900},
     colorScheme:theme, hasTouch:mobile, isMobile:mobile,
@@ -23,12 +23,12 @@ async function playFilm(browser, url, src, duration, theme, mobile, name) {
   page.setDefaultTimeout(25000);
   try {
     await page.goto(url);
-    await page.locator("#play").waitFor();
+    await page.locator(trigger).waitFor();
     await page.evaluate(()=>document.fonts.ready);
     assert.deepEqual(requests,[]);
-    if(mobile) await page.tap("#play");
+    if(mobile) await page.tap(trigger);
     else {
-      const label=await page.locator("#play").getAttribute("aria-label");
+      const label=await page.locator(trigger).getAttribute("aria-label");
       await page.keyboard.press("f");
       const key=await page.locator(".action-hint-badge").evaluateAll((items,label)=>
         items.find(el=>el.ariaLabel.endsWith(" · "+label))?.textContent,label);
@@ -58,12 +58,15 @@ async function playFilm(browser, url, src, duration, theme, mobile, name) {
     await page.waitForFunction(t=>document.querySelector("#movie video").currentTime>t+.15,time);
     if(mobile) await page.tap("#movie .tool:last-child");
     else await page.keyboard.press("Escape");
-    await page.waitForFunction(()=>{
+    await page.waitForFunction(selector=>{
       const v=document.querySelector("#movie video");
       // currentSrc can retain the previous URL even after the resource is unloaded.
       return !v.hasAttribute("src") && v.paused && v.readyState===v.HAVE_NOTHING &&
-        v.networkState===v.NETWORK_EMPTY && document.activeElement.id==="play";
-    });
+        v.networkState===v.NETWORK_EMPTY && document.activeElement.matches(selector);
+    },trigger);
+    if (await page.locator(".poster").count()) {
+      assert.equal(await page.locator(".poster").evaluate(p=>p.hasAttribute("data-played")),trigger==="#play");
+    }
     assert.deepEqual([...new Set(requests)],[src]);
     assert(responses.some(status=>status===206 || status===200));
     console.log(browser.browserType().name(),name,src,info[3]+"s",responses,"seek, fullscreen, resume, close OK");
@@ -90,6 +93,7 @@ if(import.meta.main){
         const lang=mobile?"zh-Hant":"ko";
         const theme=mobile?"dark":"light";
         await playIntro(b,base,lang,theme,mobile);
+        await playFilm(b,base+"/"+lang+"/",film.walk(lang),49,theme,mobile,"release-"+lang,"#play-walk");
         await playWalk(b,base,lang,theme,mobile);
       } finally { await b.close(); }
     }

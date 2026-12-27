@@ -167,7 +167,8 @@ releases the source. Neither the build nor the browser fetches a manifest.
 
 The [walk story](src/walk.locale.ts) at `/<locale>/use-cases/walk/` uses
 a shared poster and localized captures from the `walk` and `calls` groups.
-Pressing play loads `https://cdn.caffold.dev/walk/v2/the-third-star-<locale>.mp4`.
+The v0.39.0 announcement on the homepage and the walk story both play
+`https://cdn.caffold.dev/walk/v2/the-third-star-<locale>.mp4` on demand.
 Both themes use the same cut for each language. The picture includes
 the dialogue, so the player uses no separate caption track or
 `crossorigin` attribute. The site build needs no local film exports.
@@ -243,6 +244,8 @@ For the product revision behind a screenshot, see
   The [shared font guide](../fonts/README.md) lists the Geist files,
   Pretendard and the four Noto families. Their
   [licenses](../fonts/licenses/) ship in `dist/licenses/`.
+- The header uses the [GitHub mark from Octicons](https://github.com/primer/octicons/blob/29e4a4b83fd280f6bb05ac903e5ea36aa80001b7/icons/mark-github-24.svg)
+  under the [MIT license](public/licenses/Octicons.txt).
 - [Dependencies](package.json) include Lit and Lucide. The build copies
   their package license notices into `dist/licenses/` alongside the
   Caffold and font notices.

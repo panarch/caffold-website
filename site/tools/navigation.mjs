@@ -56,6 +56,11 @@ export async function navigation(browser, base, shots) {
       };
       await page.goto(base+root);
       await wait(".intro");
+      const github = el("header a.github");
+      assert.equal(await github.getAttribute("href"),"https://github.com/panarch/caffold");
+      assert.equal(await github.getAttribute("target"),"_blank");
+      assert.equal(await github.getAttribute("rel"),"noopener");
+      await github.locator("img").evaluate(img=>img.decode());
       await visit("get-started");
       if (lang==="ko") await capture("guide-"+size);
       if (compact) {
@@ -139,7 +144,10 @@ export async function navigation(browser, base, shots) {
       const homeSections=await page.locator("section[data-section]").evaluateAll(nodes=>nodes.map(n=>n.id));
       assert.deepEqual(homeSections.slice(0,3),["workspace","voice-chat","anywhere"]);
       assert.deepEqual(await page.locator(".home-index a").evaluateAll(links=>links.map(a=>a.hash.slice(1))),homeSections);
-      await click(".intro .call-link");
+      assert.equal(await page.locator(".home-index [aria-current=location]").count(),0);
+      assert.equal(await el("#workspace a[href$='/use-cases/pm/']").getAttribute("href"),root+"use-cases/pm/");
+      await click(".home-index a[href$='#voice-chat']");
+      await click("section#voice-chat a[href$='/features/#voice-chat']");
       await wait("article#voice-chat .call-detail");
       assert.equal(new URL(page.url()).hash,"#voice-chat");
       await click("article a[href$='/voice-chat/#voice-chat']");
@@ -151,6 +159,7 @@ export async function navigation(browser, base, shots) {
       await click(".brand");
       await settle();
       assert.equal(page.url(),base+root);
+      assert.equal(await page.locator(".home-index [aria-current=location]").count(),0);
       await key("s");
       await wait(hud);
       await key("j");
@@ -161,18 +170,41 @@ export async function navigation(browser, base, shots) {
     }
   }
 
-  for (const lang of ["ko","en","ar"]) {
+  for (const lang of ["ko","en","ar","es","ru"]) {
     await page.goto(base+"/"+lang+"/get-started/#first-task");
-    for (const width of [390,620,621,950,951,1024,949]) {
+    for (const width of [320,360,390,620,621,950,951,1024,949]) {
       await page.setViewportSize({width,height:740});
       await page.waitForFunction(w=>!!document.querySelector(".page-button")===(w<=950),width);
       await current("first-task");
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
+        document.querySelector("header .bar").scrollWidth<=document.querySelector("header .bar").clientWidth &&
         [...document.querySelectorAll("header .pages a")].every(a=>a.offsetHeight===document.querySelector("header .bar").offsetHeight && a.scrollWidth<=a.clientWidth)));
       if (lang==="en" && width<=951) await capture("boundary-"+width);
     }
   }
   console.log(browser.browserType().name(),"guide steps, scroll, deep links, navigation, breakpoint and back OK");
+
+  // The search field and the current document must be visible together, both
+  // when the menu opens and when it turns back into a desktop sidebar.
+  await page.setViewportSize(phone);
+  await page.goto(base+"/ko/docs/voice-chat/");
+  await waitForFonts(page);
+  await click(".section-button");
+  const checkContents = async selector => {
+    await wait(selector);
+    await settle();
+    assert(await el(selector).evaluate(panel => {
+      const bounds = node => node.getBoundingClientRect();
+      const heading = bounds(panel.querySelector(".search-field"));
+      const current = bounds(panel.querySelector("a[aria-current=page]"));
+      return bounds(panel).top <= heading.top && heading.bottom <= current.top && current.bottom <= bounds(panel).bottom;
+    }),selector+" current document");
+  };
+  await checkContents("#sections[open]");
+  await key("Escape");
+  await focus(".section-button");
+  await page.setViewportSize(desktop);
+  await checkContents("aside");
 
   await page.setViewportSize({width:1200,height:490});
   await page.goto(base+"/ko/get-started/");

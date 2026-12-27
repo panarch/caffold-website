@@ -74,6 +74,7 @@ class CaffoldSite extends LitElement {
   private filter = "";
   private preview?: {source:()=>string; description:string};
   private zoomed = false;
+  private movie: "intro" | "walk" = "intro";
   private movieExpanded = false;
   private movieFailed = false;
   private moviePlayed = false;
@@ -95,6 +96,7 @@ class CaffoldSite extends LitElement {
       this.querySelectorAll<HTMLDialogElement>("#pages[open],#sections[open]").forEach(dialog => dialog.close());
       this.requestUpdate();
       if (!this.preview && this.section && this.path !== "features") this.position(undefined, false);
+      else if (!this.preview && !this.narrow.matches) this.position(scrollY, false);
     });
     let width = innerWidth;
     window.addEventListener("resize", () => {
@@ -204,7 +206,7 @@ class CaffoldSite extends LitElement {
     this.positioning = true;
     await this.updateComplete;
     const active = this.querySelector<HTMLElement>("aside :is([aria-current=page],[aria-current=location])");
-    if (active) active.scrollIntoView({block:"nearest"});
+    if (active) active.scrollIntoView({block:"center"});
     const target = document.getElementById(location.hash.slice(1)) ?? this.querySelector("main")!;
     if (focus) target.focus({ preventScroll: true });
     const anchor = top === undefined && location.hash && this.path !== "features";
@@ -269,17 +271,29 @@ class CaffoldSite extends LitElement {
     </a>`;
   }
 
-  private open(id: string, event: Event, source?: string) {
+  private async open(id: string, event: Event, movie: "intro" | "walk" = "intro") {
     (event.currentTarget as HTMLElement).focus({preventScroll:true});
     resetKeys();
+    if (id === "movie") {
+      // Set the correct title and accessible name before opening the shared player.
+      this.movie = movie;
+      this.movieFailed = false;
+      this.requestUpdate();
+      await this.updateComplete;
+    }
     const dialog = this.querySelector<HTMLDialogElement>("#" + id)!;
     dialog.showModal();
+    if (id === "sections") {
+      // WebKit finishes sizing the modal after showModal returns.
+      requestAnimationFrame(() => {
+        if (dialog.open) dialog.querySelector("[aria-current=page], [aria-current=location]")?.scrollIntoView({block:"center"});
+      });
+    }
     if (id === "movie") {
       const video = dialog.querySelector("video")!;
       // Lock the applied theme for this viewing. Theme changes must not restart playback.
-      this.movieFailed = false;
-      this.requestUpdate();
-      video.src = source ?? film.src(this.locale, this.palette === "dark" ? "dark" : "light");
+      video.src = movie === "walk" ? film.walk(this.locale)
+        : film.src(this.locale, this.palette === "dark" ? "dark" : "light");
       void video.play().catch(() => { /* Native controls are available if autoplay is blocked. */ });
     }
   }
@@ -331,11 +345,14 @@ class CaffoldSite extends LitElement {
     </nav>`;
   }
 
-  private panel(id: string, title: string, body: unknown) {
+  private panel(id: string, title: string, body: unknown, search: unknown = nothing) {
     return html`<dialog id=${id} class="panel" aria-label=${title} data-scroll=${title}
       @click=${(e: MouseEvent) => { if (e.target === e.currentTarget) (e.target as HTMLDialogElement).close(); }}>
       <div class="panel-body">
-        <div class="line"><strong>${title}</strong>${this.closeButton()}</div>
+        <div class="panel-heading">
+          <div class="line"><strong>${title}</strong>${this.closeButton()}</div>
+          ${search}
+        </div>
         ${body}
       </div>
     </dialog>`;
@@ -388,7 +405,8 @@ class CaffoldSite extends LitElement {
           <div class="segments language-grid">${languages.map(locale => html`
             <a data-hint lang=${locale} dir=${locale==="ar"?"rtl":"ltr"} aria-current=${this.locale === locale ? "true" : "false"}
               href=${this.url(this.path, locale) + location.search + location.hash}
-              @click=${() => remember("language", locale)}>${displayLanguages[locale]}</a>`)}
+              @click=${() => remember("language", locale)}>
+              ${this.locale === locale ? icon("check") : nothing}${displayLanguages[locale]}</a>`)}
           </div>
         </section>
         <section>
@@ -427,54 +445,61 @@ class CaffoldSite extends LitElement {
 
   private header() {
     const { t, nav } = this.copy;
+    const currentPage = nav[this.path.split("/")[0] as keyof typeof nav];
     return html`<header><div class="shell bar">
       <a data-hint class="brand" href=${this.url()}><img src=${assetRoot+"caffold.png"} alt=""><span lang="en" dir="ltr">Caffold</span></a>
       ${this.narrow.matches ? nothing : this.pages()}
       <div class="actions">
-        <button data-hint class="preferences" aria-label=${t(localeCopy.preferenceLabel)} @click=${(e: Event) => this.open("options",e)}>
-          ${icon("globe")} ${this.narrow.matches ? nothing : html`${displayLanguages[this.locale]} ${icon("chevron-down")}`}
-        </button>
+        <a data-hint class="tool github" href=${repo} target="_blank" rel="noopener"
+          aria-label="GitHub · panarch/caffold" title="GitHub · panarch/caffold">
+          <img src=${assetRoot+"github.svg"} alt="" width="20" height="20">
+        </a>
         <button data-hint class="tool theme" aria-label=${t(localeCopy.switchTheme)}
           @click=${() => {
             this.theme = this.palette === "light" ? "dark" : "light";
             remember("theme", this.theme);
             this.applyTheme();
           }}>${icon(this.palette === "light" ? "sun" : "moon")}</button>
+        <button data-hint class="preferences" aria-label=${t(localeCopy.preferenceLabel)} @click=${(e: Event) => this.open("options",e)}>
+          ${icon("globe")} ${this.narrow.matches ? nothing : html`${displayLanguages[this.locale]} ${icon("chevron-down")}`}
+        </button>
         ${this.narrow.matches ? html`<button data-hint class="page-button" aria-haspopup="dialog"
-            @click=${(e: Event) => this.open("pages",e)}>
-          ${nav[this.path.split("/")[0] as keyof typeof nav]} ${icon("menu")}</button>` : nothing}
+            aria-label=${currentPage+" · "+t(localeCopy.pages)} @click=${(e: Event) => this.open("pages",e)}>
+          <span>${currentPage}</span> ${icon("menu")}</button>` : nothing}
       </div>
     </div></header>`;
   }
 
   private home() {
     const { t, nav } = this.copy;
-    const play = t(localeCopy.playIntro);
     return html`<div class="shell home">
       <div class="home-hero">
         <section class="intro">
-          <a data-hint class="release" href=${this.url("changelog")}><bdi>${latest.version}</bdi>
-            ${t(call.name)} ${icon("chevron-right")}</a>
+          <div class="release-news">
+            <a data-hint class="release" href=${this.url("changelog")}>
+              ${t(localeCopy.released).replace("{version}",latest.version)} ${icon("chevron-right")}
+            </a>
+            <span>${t(localeCopy.releaseNews)}</span>
+            <button data-hint id="play-walk" aria-haspopup="dialog"
+              aria-label=${t(localeCopy.watchVideo)+" · "+t(walk.film)}
+              @click=${(e: Event) => this.open("movie",e,"walk")}>
+              ${icon("play")} ${t(localeCopy.watchVideo)}
+            </button>
+          </div>
           <h1>${t(localeCopy.heroDelegate)} <span>${t(localeCopy.heroDecide)}</span></h1>
           <p><span class="host-intro">${t(localeCopy.heroHost)}</span>
           ${t(localeCopy.heroDescription)}</p>
-          <a data-hint class="call-link" href=${this.url("features")+"#voice-chat"}>
-            ${icon("phone")}<span>${t(call.link)}</span>${icon("arrow-right")}
-          </a>
           <div class="buttons">
             ${this.anchor("get-started", nav["get-started"], "primary")}
             ${this.anchor("features", t(localeCopy.exploreFeatures), "secondary")}
           </div>
         </section>
-        <button data-hint id="play" class="poster" aria-label=${play} ?data-played=${this.moviePlayed}
+        <button data-hint id="play" class="poster" aria-haspopup="dialog"
+          aria-label=${t(localeCopy.playIntro)} ?data-played=${this.moviePlayed}
           @click=${(e: Event) => this.open("movie",e)}>
           <img class="board-shot" src=${this.asset(this.shot("board-review"))} alt="" fetchpriority="high">
           <span class="play-icon" aria-hidden="true">${icon("play")}</span>
         </button>
-        <div class="caption">
-          <span>${t(localeCopy.pmBoard)}</span>
-          ${this.anchor("use-cases/pm", t(localeCopy.exploreWorkspace), "inline")}
-        </div>
       </div>
       ${this.sectionLinks("home")}
       <section class="topology">
@@ -492,7 +517,10 @@ class CaffoldSite extends LitElement {
           ${this.anchor("get-started",t(localeCopy.directLink),"inline","#first-task")}
           <h3>${t(indexCopy.many)}</h3>
           <p>${t(localeCopy.workspaceDetail)}</p>
-          ${this.anchor("features", t(localeCopy.pmWorkflow), "inline", "#workspace")}
+          <div class="links">
+            ${this.anchor("features", t(localeCopy.pmWorkflow), "inline", "#workspace")}
+            ${this.anchor("use-cases/pm", t(localeCopy.exploreWorkspace), "inline")}
+          </div>
         </div>
         ${this.scene("board-map")}
       </section>
@@ -542,11 +570,14 @@ class CaffoldSite extends LitElement {
         <div class="buttons">${this.anchor("get-started", nav["get-started"], "primary")}${this.anchor("use-cases", nav["use-cases"], "secondary")}</div>
       </section>
     </div>
-    ${this.player(t(localeCopy.videoTitle),play,true)}`;
+    ${this.player()}`;
   }
 
-  private player(title: string, play: string, intro = false) {
+  private player() {
     const {t} = this.copy;
+    const intro = this.movie === "intro";
+    const title = intro ? t(localeCopy.videoTitle) : t(walk.film);
+    const play = intro ? t(localeCopy.playIntro) : t(walk.play);
     const fullscreen = this.movieExpanded
       ? t(localeCopy.exitFullscreen)
       : t(localeCopy.enterFullscreen);
@@ -729,7 +760,6 @@ class CaffoldSite extends LitElement {
         (stories.find(story=>story.id === selected) ?? stories[0]).title;
     return this.sidebar(nav[page], current, html`
       ${isDocs ? html`
-        ${this.searchField(t(localeCopy.searchDocs))}
         ${!filtered.length ? html`<p role="status">${t(localeCopy.noResults)}</p>` : nothing}
         <nav class="files">${filtered.map((doc, index) => html`
           ${filtered[index-1]?.group !== doc.group ? html`<h3>${icon("folder-open")} ${doc.group}</h3>` : nothing}
@@ -741,19 +771,20 @@ class CaffoldSite extends LitElement {
           ${icon(item.icon)} ${item.name}</a>`)
         : stories.map((story,i) => html`<a data-hint href=${this.url("use-cases/"+story.id)}
             aria-current=${selected === story.id ? "page" : "false"}>${icon(story.icon)}<span>${context(this.locale).labels[i]}</span></a>`)}
-    `);
+    `, isDocs ? this.searchField(t(localeCopy.searchDocs)) : nothing);
   }
 
-  private sidebar(title: string, current: string, body: unknown) {
+  private sidebar(title: string, current: string, body: unknown, search: unknown = nothing) {
     if (this.narrow.matches) {
       return html`<button data-hint class="section-button" aria-haspopup="dialog"
           @click=${(e: Event) => this.open("sections",e)}>
           ${icon("panel-left")} <span>${current}</span> ${icon("chevron-down")}
         </button>
-        ${this.panel("sections", title, html`<div class="rail">${body}</div>`)}`;
+        ${this.panel("sections", title, html`<div class="rail">${body}</div>`, search)}`;
     }
     return html`<aside data-scroll=${title} aria-label=${title}>
-      <h2>${title}</h2>${body}
+      <div class="panel-heading"><h2>${title}</h2>${search}</div>
+      ${body}
     </aside>`;
   }
 
@@ -766,19 +797,20 @@ class CaffoldSite extends LitElement {
       ["evidence", t(localeCopy.verifySource)],
       ["optional", t(localeCopy.exercise)],
     ] : [
-      ["workspace",this.copy.featureNames.workspace],["voice-chat",t(call.name)],
-      ["anywhere",this.copy.featureNames.anywhere],["agents",this.copy.featureNames.agents],
-      ["keyboard",t(localeCopy.keyboard)],["next",t(localeCopy.nextSteps)],
+      ["workspace",this.copy.featureNames.workspace,"layers"],["voice-chat",t(call.name),"phone"],
+      ["anywhere",this.copy.featureNames.anywhere,"smartphone"],["agents",this.copy.featureNames.agents,"bot"],
+      ["keyboard",t(localeCopy.keyboard),"keyboard"],["next",t(localeCopy.nextSteps),"arrow-right"],
     ];
-    const active = items.find(([id])=>id === this.section) ?? items[0];
     const home = page === "home";
+    const [step, stepLabel] = items.find(([id])=>id === this.section) ?? items[0];
+    const current = home ? this.section : step;
     const title = home ? t(localeCopy.explore) : nav[page];
     const links = html`<nav class=${home ? "home-index" : "chapters"} aria-label=${title}>
-      ${items.map(([id,label],index)=>html`<a data-hint href=${this.url(this.path)+"#"+id}
-        aria-current=${id === active[0] ? "location" : "false"}>
-        ${page === "get-started" ? html`<bdi>0${index+1}</bdi>` : nothing}${label}</a>`)}
+      ${items.map(([id,label,glyph],index)=>html`<a data-hint href=${this.url(this.path)+"#"+id}
+        aria-current=${id === current ? "location" : "false"}>
+        ${glyph ? icon(glyph) : html`<bdi>0${index+1}</bdi>`}${label}</a>`)}
     </nav>`;
-    return home ? links : this.sidebar(title,active[1],links);
+    return home ? links : this.sidebar(title,stepLabel,links);
   }
 
   private docLink(id: string) {
@@ -1053,14 +1085,14 @@ class CaffoldSite extends LitElement {
     const play = t(walk.play);
     return html`
       <button data-hint id="play" class="walk-cover" aria-haspopup="dialog" aria-label=${play}
-        @click=${(e:Event)=>this.open("movie",e,film.walk(this.locale))}>
+        @click=${(e:Event)=>this.open("movie",e,"walk")}>
         <img src=${assetRoot+"walk/cover.webp"} width="1440" height="810" alt="">
         <span class="walk-caption">
           <span class="play-icon" aria-hidden="true">${icon("play")}</span>
           <span>${t(walk.film)}<small>${displayLanguages[this.locale]} · <bdi dir="ltr">0:49</bdi></small></span>
         </span>
       </button>
-      ${this.player(t(walk.film),play)}
+      ${this.player()}
       <p>${t(walk.project)}</p>
       ${this.scene(entry.walk)}
 
@@ -1419,7 +1451,7 @@ class CaffoldSite extends LitElement {
     }
     return html`${this.header()}<main tabindex="-1" data-scroll=${t(localeCopy.page)}>${body}</main>
       <footer class="shell">
-        <a data-hint href=${repo}>GitHub ${icon("arrow-up-right")}</a>
+        <a data-hint href=${repo} target="_blank" rel="noopener">GitHub ${icon("arrow-up-right")}</a>
         <a data-hint href=${repo+"/blob/main/LICENSE"}>Apache 2.0</a>
         <button data-hint aria-haspopup="dialog" aria-controls="shortcuts" @click=${this.toggleHelp}>${icon("keyboard")} ${t(localeCopy.shortcuts)} ${this.hints ? html`<kbd>?</kbd>` : nothing}</button>
       </footer>

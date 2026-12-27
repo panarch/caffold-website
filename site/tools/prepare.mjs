@@ -64,7 +64,7 @@ for (const name of ["lit","lit-element","lit-html","@lit/reactive-element","luci
 // Include just the Lucide paths used in the site. No CDN or runtime registry.
 const names = [
   "arrow-right", "arrow-left", "arrow-up-right", "globe", "keyboard", "moon", "sun",
-  "monitor", "menu", "x", "chevron-down", "chevron-right", "play", "copy",
+  "monitor", "menu", "x", "chevron-down", "chevron-right", "play", "copy", "check",
   "zoom-in", "zoom-out", "search", "folder-open", "file-text", "book-open", "bot", "smartphone",
   "messages-square", "paperclip", "list-checks", "git-fork", "layout-list", "bell", "files",
   "notebook", "git-compare", "scan-search", "git-pull-request", "terminal", "mic", "phone", "server", "sliders-horizontal",
