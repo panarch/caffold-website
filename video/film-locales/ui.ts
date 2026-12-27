@@ -418,12 +418,13 @@ function navigation(n:number){
       at(x,540,s)
       ctx.translate(-195,-h/2+phoneStatusHeight/2*pull)
       if(pull>0){
-        layer(motion(n,349,368),()=>device(390,782,0,Math.sin(Math.PI*pull)))
+        layer(motion(n,349,368),()=>device(390,782,0,Math.sin(Math.PI*pull),'code'))
         round(0,-phoneStatusHeight,390,p.definition.height+phoneStatusHeight,42)
         ctx.clip()
       }else clip(0,0,390,h)
       if(def<1){
-        const offset=mix(288,328,over)
+        // End the scroll between code lines just below the fixed file header.
+        const offset=mix(288,337,over)
         paint(p.symbol)
         ctx.save()
         clip(0,46,390,h-46)

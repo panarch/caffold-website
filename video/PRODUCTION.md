@@ -73,8 +73,8 @@ both at 3×. Board groups use larger viewports at several scales. The
 packer aligns them to the same first column and measures the native
 connections. The film uses 115 issues, six lists, 16 boxes and 68 edges.
 Keep the first 14 edges in weekly check order for the opening animation.
-Agent checks contains six CLI cards and Jev in one column. The product
-centers the stack again when Task rows open. Crop the queued cards at
+Agent checks contains six CLI cards and Jev in one column. Keep the
+middle check aligned with the weekly request and report. Crop the queued cards at
 their measured positions and use the expanded layout for the animation.
 The publication path still runs from issue 1071 to 1072.
 
@@ -111,7 +111,7 @@ Use the [scene guide](SCENES.md) to find the relevant frames. The
 each image at an absolute frame number. The board shares one coordinate
 system between visits. Spinner centers, text bounds and control targets
 come from capture measurements. The renderer clips highlights to the
-glass and places status and gesture areas outside the app viewport.
+glass, places the status area above the app and keeps the app's bottom padding.
 
 For a title or camera edit, run `node video/film-locales/build.mjs` to
 reuse the captures. If a font changes, recapture screens and artwork
@@ -145,9 +145,10 @@ the **E** hint for `hero.pdf` and the sent line's width on both devices.
   break. [strings.mjs](film-locales/strings.mjs) checks rows and assigns
   one emoji per bot. Product time labels, code and filenames stay intact.
 - [fixture.mjs](film-locales/fixture.mjs) supplies localized board and
-  example copy. Capture the actual product in each theme. The dark
-  board uses `#202020` and the dark card surface uses `#1b1b1b`. The
-  sample site and PDF follow the theme. The English light layout uses
+  example copy. Capture the actual product in each theme. Match the
+  surfaces in [mode.mjs](film-locales/mode.mjs) to the captured app,
+  header, raised cards and list dividers. The sample site and PDF
+  follow the theme. The English light layout uses
   a larger headline and body in the two proposals and the PDF label
   “Design brief”.
 - Author one LTR board in [board.mjs](fixtures/board.mjs). For RTL,

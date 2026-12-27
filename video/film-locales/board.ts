@@ -127,7 +127,7 @@ function mark(n:number,f:number,x:number,y:number,s:ReturnType<typeof state>){
       const q=sprites[s.a.tag]
       ctx.save()
       ctx.beginPath();ctx.rect(u,v,q.w,q.h);ctx.clip()
-      ctx.fillStyle=appSurface;ctx.fillRect(u-.5,v-.5,q.w+1,q.h+1)
+      ctx.fillStyle=cardSurface;ctx.fillRect(u-.5,v-.5,q.w+1,q.h+1)
       patch(s.a.tag,u,v-q.h*s.t)
       patch(s.b.tag,u,v+q.h*(1-s.t))
       ctx.restore()
@@ -182,7 +182,7 @@ function drawRow(f:number,row:ReturnType<typeof arrangement>[number]){
     ctx.save()
     ctx.shadowColor=(dark?'rgba(0,0,0,':'rgba(17,37,62,')+(.27*lift)+')'
     ctx.shadowBlur=ctx.getTransform().a*12*lift;ctx.shadowOffsetY=ctx.getTransform().a*6*lift
-    ctx.fillStyle=appSurface;ctx.beginPath();ctx.roundRect(0,0,w,h,10*lift);ctx.fill()
+    ctx.fillStyle=cardSurface;ctx.beginPath();ctx.roundRect(0,0,w,h,10*lift);ctx.fill()
     ctx.shadowColor='transparent';ctx.strokeStyle=(dark?'rgba(197,215,255,':'rgba(45,81,127,')+(.24*lift)+')'
     ctx.lineWidth=.75;ctx.stroke();ctx.restore()
   }
@@ -208,14 +208,14 @@ function drawRow(f:number,row:ReturnType<typeof arrangement>[number]){
   }
   mark(n,f,0,0,s)
   const divider=move(y,0,12)*(1-lift)
-  alpha(divider,()=>{ctx.fillStyle=dark?'#313131':'#e9e9e9';ctx.fillRect(16,0,w-32,1)})
+  alpha(divider,()=>{ctx.fillStyle=dividerColor;ctx.fillRect(16,0,w-32,1)})
   ctx.restore()
 }
 function paintLists(f:number){
   const rows=arrangement(f)
   for(const [i,{items:r,footer}] of lists.entries()){
     ctx.save()
-    ctx.fillStyle=appSurface
+    ctx.fillStyle=cardSurface
     ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,[9,9,0,0]);ctx.fill()
     ctx.restore()
     if(i===2)continue
@@ -262,10 +262,21 @@ function dispatch(f:number){
  }
  // The compact and linked cards share an identical upper edge and width.
  // Preserve the assigned Bot while the linked Task opens below it.
- const image=sheets.fan.image,d=fan.d
+ const image=sheets.fan.image,d=fan.d,z=ctx.getTransform().a
  for(const [j,n] of fan.ids.entries()){
    const b=map[n],s=state(n,f),t=move(f,events[n][0][0],events[n][0][1]+4)
    const compact=fan.queued[j],height=mix(compact,b.h,t)
+   // The sprite ends at the card's edge. Match the product's two raised
+   // shadows outside it as the Task opens. Canvas shadow metrics ignore zoom.
+   ctx.save()
+   ctx.beginPath();ctx.roundRect(b.x,b.y,b.w,height,10)
+   ctx.fillStyle=cardSurface
+   ctx.shadowColor=dark?'#00000061':'#0000001c'
+   ctx.shadowBlur=z*(dark?24:20);ctx.shadowOffsetY=z*(dark?8:6);ctx.fill()
+   ctx.shadowColor=dark?'#0000004d':'#00000024'
+   ctx.shadowBlur=z*3;ctx.shadowOffsetY=dark?z:0;ctx.fill()
+   ctx.restore()
+   ctx.save();ctx.clip()
    const strip=(u:number,from:number,h:number,to:number)=>ctx.drawImage(image,u*d,(j*fan.stride+from)*d,b.w*d,h*d,b.x,b.y+to,b.w,h)
    if(!t)strip(0,0,compact,0)
    else if(t===1)strip(210,0,b.h,0)
@@ -273,9 +284,8 @@ function dispatch(f:number){
      strip(210,0,height-12,0)
      strip(0,compact-12,12,height-12)
    }
-   if(t>0&&t<1){ctx.save();ctx.beginPath();ctx.rect(b.x,b.y,b.w,height);ctx.clip()}
    mark(n,f,b.x,b.y,s)
-   if(t>0&&t<1)ctx.restore()
+   ctx.restore()
  }
 }
 const jobs=Object.keys(changes).map(Number).filter(n=>!map[n].list&&!fan.ids.includes(n))

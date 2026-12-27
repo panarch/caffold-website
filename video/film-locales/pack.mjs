@@ -5,10 +5,11 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { strict as assert } from 'node:assert'
 const sharp=productRequire('sharp')
 import {locales,rtl} from './strings.mjs'
-import {dark,root,theme} from './mode.mjs'
+import {dark,root,theme,surfaces} from './mode.mjs'
 // Keep the product's native grays on the dark board. Apply the same contrast
 // curve to the light board sheets and animated chips.
-const cardSurface=dark?'#1b1b1b':'#fff'
+const {cardSurface}=surfaces[theme]
+const cardGray=parseInt(cardSurface.slice(1,3),16)
 const curve=Uint8Array.from({length:256},(_,v)=>dark?v:Math.round(v<170?v*.868:v<223?147.56+(v-170)*.941:255-(255-v)*1.8))
 // Keep the origin on the pixel grid even when a joined list has fractional edges.
 const origin=({lists:[{items}]})=>[Math.round(items.x+items.w/2),items.y]
@@ -136,8 +137,9 @@ for(const [n,k,slot] of [[7120,'tools0','schedule'],[1057,'core1','tags']]){
   for(let j=0;j<height;j++)for(let i=0;i<width;i++){
     const at=(j*width+i)*3
     const rgb=raw.subarray(at,at+3)
-    if(dark ? Math.max(...rgb)<=(slot==='schedule'?72:35)
-            : Math.min(...rgb)>=(slot==='schedule'?205:242))continue
+    // Ignore the raised card background, including the empty part of the tag row.
+    if(slot==='schedule' ? (dark?Math.max(...rgb)<=72:Math.min(...rgb)>=205)
+                         : rgb.every(channel=>Math.abs(channel-cardGray)<=6))continue
     l=Math.min(l,i);r=Math.max(r,i);t=Math.min(t,j);b=Math.max(b,j)
   }
   assert(r>l && b>t)
@@ -186,13 +188,19 @@ assert.equal(v.build,follow.build)
 const {open,queued}=fan.frames
 const [ox,oy]=origin(open),d=open.scale
 const nw=v.sheets.west
+// RTL routing can put a card on a fractional CSS coordinate. Snap only the
+// source crop to a physical pixel, keeping the original board and wire geometry.
+function fanCrop(rect){
+ return {left:Math.round(rect.x*d),top:Math.round(rect.y*d),
+   width:Math.round(rect.w*d),height:Math.round(rect.h*d)}
+}
 async function grade(crop) {
  const {data,info}=await crop.removeAlpha().raw().toBuffer({resolveWithObject:true})
  for(let i=0;i<data.length;i++)data[i]=curve[data[i]]
  return sharp(data,{raw:info}).png().toBuffer()
 }
-const empty=await grade(sharp(await readFile(path('open.png'))).extract({
- left:d*(nw.x+ox),top:d*(nw.y+oy),width:d*nw.w,height:d*nw.h}))
+const empty=await grade(sharp(await readFile(path('open.png'))).extract(
+ fanCrop({...nw,x:nw.x+ox,y:nw.y+oy})))
 nw.src=empty.toString('base64')
 const full=await readFile(path('tools0.png')),idle=await readFile(path('queued.png'))
 const ids=[2149,2150,2151,2152,2153,2154,2155,7122],tiles=[]
@@ -213,7 +221,7 @@ for(const [index,n] of ids.entries()){
  else {assert.equal(a.h,80);assert.equal(b.h,120)}
  assert(!a.task && b.task)
  for(const [src,rect,x] of [[idle,a,0],[full,b,210]]){
-   const input=await grade(sharp(src).extract({left:d*rect.x,top:d*rect.y,width:d*rect.w,height:d*rect.h}))
+   const input=await grade(sharp(src).extract(fanCrop(rect)))
    tiles.push({input,left:d*x,top:d*index*stride})
  }
 }

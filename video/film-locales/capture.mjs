@@ -644,7 +644,7 @@ async function worktrees(browser,baseURL){
       await page.getByRole('button',{name:ui('Conversation'),exact:true}).click()
       await expect(row(1)).toBeVisible()
       await page.mouse.move(0,0)
-      await still(page,'returnList',{...marks,targetName:row(1).locator('.task-row-title bdi')})
+      await still(page,'returnList',{...marks,targetName:row(1).locator('.task-row-title')})
     }
   }
   await page.context().close()

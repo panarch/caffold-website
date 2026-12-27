@@ -17,7 +17,9 @@ const boxId=n=>id(8000+n)
 const fan=['Codex CLI · app-server','Claude Code','Grok','Antigravity','GitHub Copilot','Muse Code','Jev']
 const checks=['Check the protocol','Test tool calls','Compare releases','Check permissions','Test the CLI','Verify streaming','Test approval model']
 const zones=[
- ['Agent checks',2,fan.map((_,j)=>[2149+j,2,3+j]),null,'indigo'],
+ // The nested group packs its own rows. Start below Homepage so the middle
+ // check stays level with Weekly check and Review findings on the main grid.
+ ['Agent checks',2,fan.map((_,j)=>[2149+j,2,4+j]),null,'indigo'],
  ['Homepage',7,[[1002,3,2],[1044,4,2],[1097,5,1],[1045,5,2],[1035,5,3],[1043,4,3]]],
  ['Design',1,[[1017,6,1],[1018,7,1],[1011,8,1]]],
  ['Mobile layouts',6,[[1034,6,3],[1039,7,3],[1047,8,3],[1037,6,2],[1038,7,2]]],

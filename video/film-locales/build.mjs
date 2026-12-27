@@ -8,6 +8,8 @@ import {fontBytes,embeddedFont,locales as regional} from '../../fonts/prepare.mj
 import fonts from '../../fonts/fonts.lock.json' with { type:'json' }
 import {languages,locales,dictionary,botNames,rtl} from './strings.mjs'
 import {chapterList,frames,makeCues} from './cues.mjs'
+import {surfaces} from './mode.mjs'
+import {checkBuild} from '../../tools/product.mjs'
 const file=p=>new URL(p,import.meta.url)
 const read=p=>readFile(file(p),'utf8')
 const hash=s=>createHash('sha256').update(s).digest('hex')
@@ -54,6 +56,7 @@ async function localized(lang,theme){
  const folder=cache+(theme==='dark'?'dark/':'')+lang+'/'
  const world=JSON.parse(await read(folder+'plates.json'))
  assert(world.build)
+ checkBuild(world.build)
  productBuild??=world.build
  boardSize??=Object.keys(world.map).length
  assert.equal(world.build,productBuild)
@@ -70,6 +73,12 @@ async function localized(lang,theme){
  const sign=rtl(lang)?-1:1
  const [review,shipped,watching]=world.lists.map(l=>l.items.x*sign)
  assert(review<shipped&&shipped<watching,lang+' requires a new board capture')
+ // A grid change can shift all seven checks a row while leaving every edge valid.
+ const middle=world.map[2152]
+ for(const id of [7120,7122]){
+   const side=world.map[id]
+   assert(Math.abs(middle.y-side.y)<middle.h/2,lang+' Agent checks misaligned with '+id)
+ }
  for(const {source,target} of world.fan.wires){
    assert((world.map[target].x-world.map[source].x)*sign>0,lang+' check route '+source+' to '+target)
  }
@@ -130,6 +139,7 @@ for(const lang of locales)for(const theme of ['light','dark']){
  // Check shared geometry and visible titles, not incidental DOM ordering.
  const layout={
    board:Object.fromEntries(Object.entries(pack.world.map).map(([id,b])=>[id,[b.title,b.x,b.y,b.w,b.h,b.owner]])),
+   decisionHighlight:pack.world.map[1057].ink,
    entry:pack.world.entry,
    key:p.hints.key,badge:p.hints.badge,file:p.hints.label,sent:p.sent.text,tablet:p.tablet.text
  }
@@ -148,7 +158,8 @@ for(const lang of locales)for(const theme of ['light','dark']){
  console.log(lang,theme,pack.world.map[1057].title,Buffer.byteLength(payload))
 }
 const factory=(name,code)=>`function ${name}(world,scene,lang,labels,theme){
- const dark=theme==='dark',appSurface=dark?'#1b1b1b':'#fff'
+ const dark=theme==='dark'
+ const {appSurface,headerSurface,cardSurface,dividerColor}=${JSON.stringify(surfaces)}[theme]
  const lockOff='#0c0c0c',lockLit=dark?'#2c2c2c':'#444444'
  const rtl=index[lang].rtl,cjk=/^(zh|ja|ko)/.test(lang),tr=s=>labels[s]??s
  ${code}
