@@ -1,6 +1,6 @@
 # Caffold Website
 
-[Visit caffold.dev](https://caffold.dev/) · [Explore the Caffold app](https://github.com/panarch/caffold)
+[Visit caffold.dev](https://caffold.dev/) · [Explore the Caffold app](https://github.com/caffold/caffold)
 
 This repository contains the Caffold website and the two films it plays.
 Each project has its own build, review process and pinned Caffold revision.

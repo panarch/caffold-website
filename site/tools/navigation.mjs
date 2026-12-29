@@ -20,6 +20,7 @@ export async function navigation(browser, base, shots) {
   };
   const desktop = {width:1366,height:768};
   const phone = {width:390,height:844};
+  const repos = ["https://github.com/caffold/caffold","https://github.com/caffold/caffold-website"];
   const hud = ".scroll-outline";
   const choices = ".scroll-selector[open]";
   const hints = ".action-hint-dialog:not(.scroll-selector)[open]";
@@ -57,7 +58,9 @@ export async function navigation(browser, base, shots) {
       await page.goto(base+root);
       await wait(".intro");
       const github = el("header a.github");
-      assert.equal(await github.getAttribute("href"),"https://github.com/panarch/caffold");
+      assert.equal(await github.getAttribute("href"),repos[0]);
+      assert.equal(await github.getAttribute("aria-label"),"GitHub · caffold/caffold");
+      assert.equal(await github.getAttribute("title"),"GitHub · caffold/caffold");
       assert.equal(await github.getAttribute("target"),"_blank");
       assert.equal(await github.getAttribute("rel"),"noopener");
       await github.locator("img").evaluate(img=>img.decode());
@@ -68,7 +71,6 @@ export async function navigation(browser, base, shots) {
         href:a.href, external:a.target==="_blank" && a.relList.contains("noopener"),
         name:a.getAttribute("aria-label")
       })));
-      const repos = ["https://github.com/panarch/caffold","https://github.com/panarch/caffold-website"];
       assert.deepEqual(footer.map(link=>link.href),repos.flatMap(url=>[url,url+"/blob/main/LICENSE"]));
       assert(footer.every(link=>link.external && link.name));
       assert.equal(new Set(footer.map(link=>link.name)).size,footer.length);
@@ -147,6 +149,7 @@ export async function navigation(browser, base, shots) {
             await index.locator("a[href$='#muse']").click();
             await wait(".manual #muse");
             assert.equal(await el(".toc [aria-current=location]").getAttribute("href"),root+"docs/troubleshooting/#muse");
+            assert.equal(await el(".manual article a[href$='/issues']").getAttribute("href"),repos[0]+"/issues");
           }
           assert.equal(await page.locator(":is(.rail,aside) [aria-current=page]").count(),1);
         }

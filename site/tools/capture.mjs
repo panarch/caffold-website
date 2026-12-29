@@ -777,7 +777,7 @@ async function menus(browser,url){
   const manifest=await readFile(join(release,'caffold/Cargo.toml'),'utf8')
   const version=manifest.match(/^version = "([^"]+)"/m)?.[1]
   assert(version)
-  await json(/\/api\/caffold\/update(?:\?|$)/,{version,latestRelease:{version,url:'https://github.com/panarch/caffold/releases/tag/v'+version},updateAvailable:false})
+  await json(/\/api\/caffold\/update(?:\?|$)/,{version,latestRelease:{version,url:'https://github.com/caffold/caffold/releases/tag/v'+version},updateAvailable:false})
   await page.goto('/settings/about')
   await still(page,'about',version)
   await page.context().close()

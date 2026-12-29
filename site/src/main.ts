@@ -40,8 +40,10 @@ const sizes:Record<string,[number,number]>=JSON.parse(document.getElementById("c
 const themes = ["system", "light", "dark"] as const;
 type Theme = typeof themes[number];
 const system = matchMedia("(prefers-color-scheme: dark)");
-const repo = "https://github.com/panarch/caffold";
-const websiteRepo = "https://github.com/panarch/caffold-website";
+const repoName = "caffold/caffold";
+const repo = "https://github.com/" + repoName;
+const repoLabel = "GitHub · " + repoName;
+const websiteRepo = "https://github.com/caffold/caffold-website";
 const icon = (name: string) => html`<svg aria-hidden="true" class="icon ${name}"><use href="#icon-${name}"></use></svg>`;
 
 // The release manuscript uses bold text for UI labels and code for MCP field names.
@@ -452,7 +454,7 @@ class CaffoldSite extends LitElement {
       ${this.narrow.matches ? nothing : this.pages()}
       <div class="actions">
         <a data-hint class="tool github" href=${repo} target="_blank" rel="noopener"
-          aria-label="GitHub · panarch/caffold" title="GitHub · panarch/caffold">
+          aria-label=${repoLabel} title=${repoLabel}>
           <img src=${assetRoot+"github.svg"} alt="" width="20" height="20">
         </a>
         <button data-hint class="tool theme" aria-label=${t(localeCopy.switchTheme)}

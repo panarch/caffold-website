@@ -13,7 +13,7 @@ effects generated with OpenAI Sound. See walk/assets/manifest.json for
 the source inventory and walk/README.md for media licensing details.
 
 This project incorporates code and assets from Caffold.
-https://github.com/panarch/caffold
+https://github.com/caffold/caffold
 
 Third-party components retain their respective licenses. See
 site/public/licenses/ and fonts/licenses/ for bundled

@@ -2,14 +2,14 @@
   "geist": {
     "family": "Geist",
     "version": "a37ad90b65c2fce98aee6cc8cf80e547096f3cfd",
-    "source": "https://raw.githubusercontent.com/panarch/caffold/{version}/website/docs/assets/fonts/GeistSans-Variable.woff2",
+    "source": "https://raw.githubusercontent.com/caffold/caffold/{version}/website/docs/assets/fonts/GeistSans-Variable.woff2",
     "sha256": "a369fcf5628ea2aa4e1b9e2ec6a5b3624e365bda588e1f0f2f12b564f728fbb8",
     "license": "GeistSans-OFL.txt"
   },
   "mono": {
     "family": "GeistMono",
     "version": "a37ad90b65c2fce98aee6cc8cf80e547096f3cfd",
-    "source": "https://raw.githubusercontent.com/panarch/caffold/{version}/website/docs/assets/fonts/GeistMono-Regular.woff2",
+    "source": "https://raw.githubusercontent.com/caffold/caffold/{version}/website/docs/assets/fonts/GeistMono-Regular.woff2",
     "sha256": "e4507fb4fb5f832fbbb6c06aea4206274ba3083007f23fa8cbc0e87a10acf95b",
     "license": "GeistMono-OFL.txt"
   },

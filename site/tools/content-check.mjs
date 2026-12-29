@@ -374,7 +374,7 @@ export async function walkthroughs(browser,base,save) {
       assert.deepEqual(await articles.locator(".eyebrow").allTextContents(),
         versions.map(()=>content(lang).nav.changelog),lang);
       assert.deepEqual(await articles.locator(".lead + a").evaluateAll(links=>links.map(a=>a.href)),
-        versions.map(version=>"https://github.com/panarch/caffold/releases/tag/"+version),lang);
+        versions.map(version=>"https://github.com/caffold/caffold/releases/tag/"+version),lang);
       const current=p.locator("article[aria-labelledby=v0-39-0]");
       assert.equal(await current.locator("h2").count(),6,lang);
       assert.deepEqual(await current.locator("ul").evaluateAll(lists=>lists.map(list=>list.children.length)),[5,3,7],lang);

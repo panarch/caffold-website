@@ -234,7 +234,7 @@ fonts from their original build. The local preview serves one build at a time.
 ## Credits and licenses
 
 The site adapts content and UI code from
-[Caffold v0.36.0](https://github.com/panarch/caffold/tree/a37ad90b65c2fce98aee6cc8cf80e547096f3cfd).
+[Caffold v0.36.0](https://github.com/caffold/caffold/tree/a37ad90b65c2fce98aee6cc8cf80e547096f3cfd).
 For the product revision behind a screenshot, see
 [capture inputs and outputs](CAPTURES.md#capture-inputs-and-outputs).
 
