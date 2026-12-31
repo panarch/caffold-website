@@ -27,15 +27,16 @@ centers. The final wide shot uses one fixed framing for all languages.
 Frame **Weekly check** and **Review findings** on opposite sides of the
 indigo **Agent checks** box. Only the seven checks belong inside it.
 “On schedule.” appears while two nearby jobs finish. The Monday schedule
-fires at frame 78. Follow the actual board connections out to six CLI
-checks and a Jev approval check. The first Task row opens at frame 151,
-then one every seven frames through 193.
+fires at frame 78. Follow the actual board connections out to seven CLI
+checks. The first Task row opens at frame 151, then one every seven
+frames through the Goose model list check at 193.
 
 Build watch owns the weekly check and the report. Keep its name in
 place as **Summarize results** appears below it. The seven checks in
 between show just the individual Tasks.
 
-The results arrive out of order. Six pass and one needs review. The
+The results arrive out of order. Six pass, including Goose. The Grok
+release comparison is the one change that needs review. The
 report starts at 223 while checks are still running. A viewer who
 cannot read the card titles should still see one request fan out and
 gather into one report.

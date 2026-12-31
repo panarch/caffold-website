@@ -33,7 +33,9 @@ These include Playwright and Sharp in `frontend/node_modules/`.
 ## Capture the picture
 
 [capture.mjs](film-locales/capture.mjs) launches a loopback server with
-temporary home, data, project and worktree directories. Playwright opens
+temporary home, data, project and worktree directories. The product's
+browser registration helper pairs once with that temporary server. The
+isolated browser contexts share its session in memory. Playwright opens
 the product with a fixed clock, isolated theme and language, and mocked
 workspace responses. The application draws the UI and handles its normal
 interactions. The project, model catalog, changes, agent activity and
@@ -73,7 +75,7 @@ both at 3×. Board groups use larger viewports at several scales. The
 packer aligns them to the same first column and measures the native
 connections. The film uses 115 issues, six lists, 16 boxes and 68 edges.
 Keep the first 14 edges in weekly check order for the opening animation.
-Agent checks contains six CLI cards and Jev in one column. Keep the
+Agent checks contains seven CLI cards in one column. Keep the
 middle check aligned with the weekly request and report. Crop the queued cards at
 their measured positions and use the expanded layout for the animation.
 The publication path still runs from issue 1071 to 1072.

@@ -418,7 +418,7 @@ function navigation(n:number){
       at(x,540,s)
       ctx.translate(-195,-h/2+phoneStatusHeight/2*pull)
       if(pull>0){
-        layer(motion(n,349,368),()=>device(390,782,0,Math.sin(Math.PI*pull),'code'))
+        layer(motion(n,349,368),()=>device(390,782,0,Math.sin(Math.PI*pull)))
         round(0,-phoneStatusHeight,390,p.definition.height+phoneStatusHeight,42)
         ctx.clip()
       }else clip(0,0,390,h)

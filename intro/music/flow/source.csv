@@ -11,7 +11,7 @@ start_frame,end_frame_exclusive,start_s,end_s_exclusive,track,kind,description
 172,182,5.733,6.067,cue,task-start,"Antigravity"
 179,189,5.967,6.300,cue,task-start,"GitHub Copilot"
 186,196,6.200,6.533,cue,task-start,"Muse Code"
-193,203,6.433,6.767,cue,task-start,"Jev"
+193,203,6.433,6.767,cue,task-start,"Goose"
 209,267,6.967,8.900,cue,checks,"Six pass, one change needs review"
 213,295,7.100,9.833,cue,collect,"Seven results travel to the same report"
 223,237,7.433,7.900,cue,task-start,"Review findings starts with the first result"

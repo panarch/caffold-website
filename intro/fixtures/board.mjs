@@ -14,8 +14,15 @@ export const lanes=[
 ]
 // Each box owns [issue, column, row] cells and can itself have a parent.
 const boxId=n=>id(8000+n)
-const fan=['Codex CLI · app-server','Claude Code','Grok','Antigravity','GitHub Copilot','Muse Code','Jev']
-const checks=['Check the protocol','Test tool calls','Compare releases','Check permissions','Test the CLI','Verify streaming','Test approval model']
+const fan=[
+ ['Codex CLI · app-server','Check the protocol'],
+ ['Claude Code','Test tool calls'],
+ ['Grok','Compare releases','Review'],
+ ['Antigravity','Check permissions'],
+ ['GitHub Copilot','Test the CLI'],
+ ['Muse Code','Verify streaming'],
+ ['Goose','Check model list']
+]
 const zones=[
  // The nested group packs its own rows. Start below Homepage so the middle
  // check stays level with Weekly check and Review findings on the main grid.
@@ -52,7 +59,7 @@ const chains=[
 const roles={
  7120:['Weekly check','Agents','Run weekly checks','Scheduled','In progress','Pass'],
  7122:['Review findings','Reports','Summarize results','Waiting','In progress','1 to review','Reported'],
- ...Object.fromEntries(fan.map((name,j)=>[2149+j,[name,j===6?'Approval':'CLI',checks[j],'Queued','In progress',j===6?'Review':'Pass']])),
+ ...Object.fromEntries(fan.map(([name,check,result='Pass'],j)=>[2149+j,[name,'CLI',check,'Queued','In progress',result]])),
  1002:['Write the brief','Website','Website requirements','Ready'],
  1044:['Build the homepage','Website','Homepage layout','In progress','Preview','In progress','Ready'],
  1097:['Translate homepage','Languages','Translate the homepage','In progress','Ready'],
@@ -127,7 +134,7 @@ export function frameData(step=0,rtl=false){
    if(!g.labels.some(l=>l.name===name))g.labels.push({...g.labels[0],name,color,labelId:id(600+g.labels.length),position:g.labels.length})
    return g.labels.find(l=>l.name===name).labelId
  }
- for(const [s,c] of Object.entries({'Needs decision':'amber',Queued:'gray',CLI:'indigo',Approval:'violet','1 to review':'amber',Reported:'green',Scheduled:'sky',Waiting:'gray'}))label(s,c)
+ for(const [s,c] of Object.entries({'Needs decision':'amber',Queued:'gray',CLI:'indigo','1 to review':'amber',Reported:'green',Scheduled:'sky',Waiting:'gray'}))label(s,c)
  g.issues=g.issues.filter(i=>ids.has(num(i)))
  assert.equal(g.issues.length,ids.size)
  g.boxes=zones.map(([name,j,,parent,color=g.boxes[j].color])=>({...g.boxes[j],name,color,parentBoxId:parent==null?null:boxId(parent)}))
@@ -177,7 +184,7 @@ export function frameData(step=0,rtl=false){
  checkBoard(g)
  g.tasks=g.tasks.filter(t=>g.issues.some(i=>i.taskId===t.taskId))
  const shown=schedules.filter(s=>[1047,7116,7117,7132,7129,1091,1112,1063,1064,1065,1066,1067,1068].includes(num(s))&&ids.has(num(s))&&!(step>=2&&s.name==='Launch check')).map(s=>({...s}))
- shown.push({...schedules.find(s=>s.issueId===id(7120)),name:'Every Monday',prompt:'Check all six CLIs and the approval model.'})
+ shown.push({...schedules.find(s=>s.issueId===id(7120)),name:'Every Monday',prompt:'Check all seven CLIs.'})
  return {graph:g,schedules:shown}
 }
 

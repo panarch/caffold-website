@@ -62,6 +62,7 @@ async function localized(lang,theme){
  boardSize??=Object.keys(world.map).length
  assert.equal(world.build,productBuild)
  assert.equal(world.theme??'light',theme)
+ assert.equal(world.map[2155].title,'Goose',lang+' requires a new Agent checks capture')
  const names=botNames(lang)
  for(const [id,role] of [[7120,'Build watch'],[7122,'Build watch'],[1044,'Caffold PM'],
    [1097,'Translation desk'],[1035,'Mobile QA'],[7135,'Docs editor'],
@@ -161,7 +162,7 @@ for(const lang of locales)for(const theme of ['light','dark']){
 }
 const factory=(name,code)=>`function ${name}(world,scene,lang,labels,theme){
  const dark=theme==='dark'
- const {appSurface,headerSurface,cardSurface,dividerColor}=${JSON.stringify(surfaces)}[theme]
+ const {appSurface,phoneHeader,headerSurface,cardSurface,dividerColor}=${JSON.stringify(surfaces)}[theme]
  const lockOff='#0c0c0c',lockLit=dark?'#2c2c2c':'#444444'
  const rtl=index[lang].rtl,cjk=/^(zh|ja|ko)/.test(lang),tr=s=>labels[s]??s
  ${code}

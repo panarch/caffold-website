@@ -35,6 +35,7 @@ const ui=s=>{assert(copy[s],s);return copy[s]}
 const { chromium } = await frontend('node_modules/playwright/index.mjs')
 const { expect } = await frontend('node_modules/@playwright/test/index.mjs')
 const { selectPlaywrightServerPort } = await frontend('tests/playwright-server-port.mjs')
+const { registerBrowser } = await frontend('tests/register-browser.mjs')
 const { installBrowserDefaults } = await frontend('tests/e2e/support/browser-defaults.js')
 const {
   activeListTask, activeTaskProjection, canonicalTaskState, emitTaskDetailBootstrap,
@@ -48,11 +49,12 @@ const castModels=[
   ['antigravity','gemini-4-neon','Gemini 4 Neon','high'],
   ['grok','grok-4.7','Grok 4.7','xhigh'],
   ['copilot','mai-code-2','MAI Code 2','high'],
-  ['muse','muse-ember-1.1','muse-ember-1.1','high']
+  ['muse','muse-ember-1.1','muse-ember-1.1','high'],
+  ['goose',JSON.stringify(['openrouter','openai/gpt-4.1-nano']),'OpenRouter · GPT-4.1 Nano']
 ]
 const catalog={models:castModels.map(([provider,model,displayName,defaultEffort])=>({
   provider,model,displayName,defaultEffort,description:null,isDefault:true,
-  efforts:defaultEffort==='high'?['medium','high']:['medium','high','xhigh'],speeds:[],supportsAutoMode:provider==='claude'
+  efforts:!defaultEffort?[]:defaultEffort==='high'?['medium','high']:['medium','high','xhigh'],speeds:[],supportsAutoMode:provider==='claude'
 })),unavailable:[]}
 const baseAgent = {provider:'codex',model:castModels[0][1],reasoningEffort:castModels[0][3]}
 
@@ -104,7 +106,7 @@ function snapshot(count) {
 const applyFonts = await captureFonts(lang)
 async function openPage(browser, baseURL, viewport, mobile = false, scale = mobile?dpr:1.5) {
   const context = await browser.newContext({
-    baseURL, viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: scale,
+    baseURL, storageState, viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: scale,
     locale: lang, timezoneId: 'UTC', colorScheme: theme, reducedMotion: 'reduce',
     serviceWorkers: 'block',
   })
@@ -1056,7 +1058,7 @@ const server = spawn(join(release, 'target/debug/caffold'), [
     CAFFOLD_MUSE_BIN: dir('no-muse'), CAFFOLD_LATEST_RELEASE_URL: 'http://127.0.0.1:9/',
   },
 })
-let browser
+let browser, storageState
 try {
   let health
   await expect.poll(async () => {
@@ -1065,6 +1067,7 @@ try {
   }, { timeout: 15000 }).toBeTruthy()
   checkBuild(health.buildId)
   console.log('Caffold', health.buildId)
+  storageState = await registerBrowser(origin, dir('data'))
   browser = await chromium.launch()
   let art
   for(const [name,run] of Object.entries(groups)){

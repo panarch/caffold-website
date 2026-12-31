@@ -38,7 +38,6 @@ Waiting|대기 중|待機中|En espera|等待|等待|Aguardando|En attente|Warte
 Reports|보고서|報告|Informes|报告|報告|Relatórios|Rapports|Berichte|Rapporti|Отчёты|تقارير
 Keys|단축키|キー|Teclas|按键|按鍵|Teclas|Touches|Tasten|Tasti|Клавиши|مفاتيح
 Queued|대기열|順番待ち|En cola|排队中|排隊中|Na fila|En file|In Warteschlange|In coda|В очереди|في الصف
-Approval|승인|承認|Permisos|审批|核准|Aprovação|Validation|Freigabe|Consenso|Допуск|موافقة
 Preview|미리보기|プレビュー|Vista previa|预览|預覽|Prévia|Aperçu|Vorschau|Anteprima|Просмотр|معاينة
 Needs decision|결정 필요|選択待ち|Por decidir|待决定|待決定|A decidir|À décider|Auswahl nötig|Da decidere|Нужен выбор|بانتظار قرار
 Pass|통과|合格|Correcto|通过|通過|Passou|Réussi|Bestanden|Superato|Успешно|نجاح
@@ -56,7 +55,7 @@ Compare releases|버전 비교|バージョン比較|Comparar versiones|对比�
 Check permissions|권한 확인|権限の確認|Revisar permisos|检查权限|檢查權限|Ver permissões|Vérifier les droits|Rechte prüfen|Verifica permessi|Проверка прав|فحص الأذونات
 Test the CLI|CLI 테스트|CLIテスト|Probar CLI|测试 CLI|測試 CLI|Testar CLI|Tester la CLI|CLI testen|Test CLI|Проверка CLI|اختبار CLI
 Verify streaming|스트리밍 확인|配信確認|Verificar flujo|验证流式输出|驗證串流|Verificar fluxo|Vérifier le flux|Stream testen|Verifica flusso|Проверка потока|اختبار البث
-Test approval model|승인 모델 시험|承認モデル検証|Probar aprobación|测试审批模型|測試核准模型|Testar aprovação|Tester la validation|Freigabe testen|Prova consenso|Тест разрешений|اختبار نموذج الموافقة
+Check model list|모델 목록 확인|モデル一覧を確認|Revisar modelos|检查模型列表|檢查模型清單|Verificar modelos|Vérifier les modèles|Modellliste prüfen|Verifica modelli|Проверить модели|فحص قائمة النماذج
 Write the brief|기획안 작성|要件をまとめる|Redactar el plan|编写需求|撰寫需求|Criar o plano|Rédiger le brief|Konzept erstellen|Scrivi il piano|Подготовить ТЗ|كتابة المتطلبات
 Build the homepage|홈페이지 제작|ホームを作成|Crear la portada|制作首页|製作首頁|Criar a página inicial|Créer l’accueil|Startseite bauen|Crea la home|Создать главную|بناء الصفحة الرئيسية
 Translate homepage|홈페이지 번역|ホームを翻訳|Traducir portada|翻译首页|翻譯首頁|Traduzir o site|Traduire l’accueil|Seite übersetzen|Traduci la home|Перевод сайта|ترجمة الرئيسية

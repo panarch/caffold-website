@@ -75,7 +75,7 @@ function device(w:number,h:number,t:number,glint:number,kind='auto',lit=1){
   ctx.fillStyle='#090b10';ctx.fill()
   round(0,-top,w,h+top,radius)
   ctx.clip()
-  ctx.fillStyle=lock?lockOff:kind==='code'?appSurface:headerSurface
+  ctx.fillStyle=lock?lockOff:w<=640?phoneHeader:headerSurface
   ctx.fillRect(0,-top,w,h+top)
   if(lock){
     ctx.save();ctx.globalAlpha*=lit

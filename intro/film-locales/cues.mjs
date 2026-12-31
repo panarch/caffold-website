@@ -26,7 +26,7 @@ export const details=[
  [78,91,'schedule','Every Monday starts'],
  [91,193,'branch','Seven routes reach the check cards in sequence'],
  [151,207,'expand','Each new Task adds one row to its existing card'],
- ...['Codex CLI · app-server','Claude Code','Grok','Antigravity','GitHub Copilot','Muse Code','Jev'].map((name,i)=>[[151,158,165,172,179,186,193][i],[161,168,175,182,189,196,203][i],'task-start',name]),
+ ...['Codex CLI · app-server','Claude Code','Grok','Antigravity','GitHub Copilot','Muse Code','Goose'].map((name,i)=>[[151,158,165,172,179,186,193][i],[161,168,175,182,189,196,203][i],'task-start',name]),
  [209,267,'checks','Six pass, one change needs review'],
  [213,295,'collect','Seven results travel to the same report'],
  [223,237,'task-start','Review findings starts with the first result'],
