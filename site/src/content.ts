@@ -6,7 +6,7 @@ import { displayLanguages, translator, type DisplayLocale } from "./locales.js";
 
 export const languages = Object.keys(displayLanguages) as DisplayLocale[];
 export type Locale = typeof languages[number];
-export const agents = ["Codex", "Claude Code", "Grok", "Antigravity", "GitHub Copilot", "Muse Code"];
+export const agents = ["Codex", "Claude Code", "Grok", "Antigravity", "GitHub Copilot", "Muse Code", "Goose"];
 
 export function content(locale: Locale) {
   const t = translator(locale);
@@ -35,7 +35,7 @@ export function content(locale: Locale) {
     },
     {
       id: "agents", icon: "layers", name: featureNames.agents, use: "parallel", group: t(indexCopy.work),
-      links: ["agents", "tasks"],
+      links: ["agents", "agents#goose", "agents#choices", "tasks"],
       headings: [t(localeCopy.agentsFirst),t(localeCopy.agentsSecond),t(localeCopy.agentsThird)],
       title: t(localeCopy.agentsTitle),
       intro: t(localeCopy.agentsIntro),
@@ -166,6 +166,11 @@ export function content(locale: Locale) {
       links: ["development#viewer"],
     },
     {
+      id: "previews", group: t(indexCopy.inspect), icon: "panels-top-left",
+      name: t(indexCopy.previews), title: t(indexCopy.previewsPitch), intro: t(indexCopy.previewsBody),
+      links: ["development#previews"],
+    },
+    {
       id: "symbols", group: t(indexCopy.inspect), icon: "scan-search",
       name: t(indexCopy.symbols), title: t(indexCopy.symbolsPitch), intro: t(indexCopy.symbolsBody),
       links: ["development#symbols","development#language-servers"],
@@ -221,6 +226,11 @@ export function content(locale: Locale) {
       id: "host", group: t(indexCopy.trust), icon: "server",
       name: t(indexCopy.host), title: t(indexCopy.hostPitch), intro: t(indexCopy.hostBody),
       links: ["host#local","devices#connect"],
+    },
+    {
+      id: "device-access", group: t(indexCopy.trust), icon: "tablet-smartphone",
+      name: t(indexCopy.deviceAccess), title: t(indexCopy.devicePitch), intro: t(indexCopy.deviceBody),
+      links: ["host#local","devices#manage","troubleshooting#pairing"],
     },
     {
       id: "permissions", group: t(indexCopy.trust), icon: "sliders-horizontal",

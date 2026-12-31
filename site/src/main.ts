@@ -1,10 +1,12 @@
 import { copy as walk } from "./walk.locale.js";
 import { copy as indexCopy } from "./explore.locale.js";
 import { copy as call } from "./voice-chat.locale.js";
-import { copy as voiceNotes, latest } from "./releases/v0.39.0.locale.js";
+import { copy as accessNotes, latest } from "./releases/v0.40.0.locale.js";
+import { copy as voiceNotes, latest as voiceRelease } from "./releases/v0.39.0.locale.js";
 import { copy as workspaceNotes, latest as workspaceRelease } from "./releases/v0.38.0.locale.js";
 import { copy as notes, latest as previous } from "./releases/v0.37.0.locale.js";
 import { copy as localeCopy } from "./main.locale.js";
+import { copy as docsCopy } from "./docs.locale.js";
 import {context, entry, featureShots, instructions, outcome, sequences} from "./paths.js";
 import {scenes, sceneNotes} from "./scenes.js";
 import { LitElement, html, nothing } from "lit";
@@ -49,6 +51,7 @@ const icon = (name: string) => html`<svg aria-hidden="true" class="icon ${name}"
 // The release manuscript uses bold text for UI labels and code for MCP field names.
 function inlineNotes(text: string) {
   return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map(part =>
+    part === "**[Goose](https://goose-docs.ai/)**" ? html`<strong><a data-hint href="https://goose-docs.ai/">Goose</a></strong>` :
     part.startsWith("**") ? html`<strong>${part.slice(2,-2)}</strong>` :
     part.startsWith("`") ? html`<code dir="ltr">${part.slice(1,-1)}</code>` : part);
 }
@@ -480,7 +483,7 @@ class CaffoldSite extends LitElement {
         <section class="intro">
           <div class="release-news">
             <a data-hint class="release" href=${this.url("changelog")}>
-              ${t(localeCopy.released).replace("{version}",latest.version)} ${icon("chevron-right")}
+              <bdi>${latest.version}</bdi> ${nav.changelog} ${icon("chevron-right")}
             </a>
             <span>${t(localeCopy.releaseNews)}</span>
             <button data-hint id="play-walk" aria-haspopup="dialog"
@@ -748,10 +751,10 @@ class CaffoldSite extends LitElement {
 
   private versions() {
     const {t}=this.copy;
-    const versions=["0.155.1","2.1.259","1.0.98","1.5.23",t(localeCopy.noMinimum),"1.4.28"];
+    const versions=["0.155.1","2.1.259","1.0.98","1.5.23",t(localeCopy.noMinimum),"1.4.28","1.64.0"];
     const settings=t(localeCopy.settings);
     const checks=["codex","claude","grok","agy","copilot login",
-      t(localeCopy.museVersions)];
+      t(localeCopy.museVersions),"goose --version"];
     return html`<table class="cli"><thead><tr><th>${t(localeCopy.agent)}</th><th>${t(localeCopy.minimum)}</th><th>${t(localeCopy.onHost)}</th></tr></thead>
       <tbody>${agents.map((a,i)=>html`<tr>
         <th scope="row"><bdi>${a}</bdi></th><td><bdi>${versions[i]}</bdi></td>
@@ -939,11 +942,11 @@ class CaffoldSite extends LitElement {
     </div>`;
   }
 
-  private privateServer() {
+  private browserAccess() {
     const {t} = this.copy;
     return html`<div class="safety">
-      <strong>${icon("shield-check")}${t(indexCopy.private)}</strong>
-      <p>${t(indexCopy.privateBody)}</p>
+      <strong>${icon("shield-check")}${t(indexCopy.browserAccess)}</strong>
+      <p>${t(indexCopy.browserAccessBody)}</p>
     </div>`;
   }
 
@@ -964,15 +967,16 @@ class CaffoldSite extends LitElement {
       </div>
       ${term ? nothing : html`<div class="fast-help">
         <section><h2>${icon("shield-check")}${t(indexCopy.safety)}</h2>
-          ${this.anchor("docs/host",t(indexCopy.private),"inline","#install")}
+          ${this.anchor("docs/host",t(indexCopy.browserAccess),"inline","#install")}
           ${this.docLink("devices#connect")}
+          ${this.docLink("devices#manage")}
           ${this.anchor("docs/agents",t(indexCopy.permissions),"inline","#permissions")}
           ${this.docLink("agents#decides")}
           ${this.anchor("docs/updates",t(indexCopy.backup),"inline","#backup")}
           ${this.docLink("updates#recovery")}
         </section>
         <section><h2>${icon("life-buoy")}${trouble.title}</h2>
-          ${["server","agent","stuck","board-location","no-report"].map(id=>this.docLink(trouble.id+"#"+id))}
+          ${["server","pairing","agent","stuck","board-location","no-report"].map(id=>this.docLink(trouble.id+"#"+id))}
           ${this.docLink(trouble.id)}
         </section>
       </div>`}
@@ -1045,7 +1049,7 @@ class CaffoldSite extends LitElement {
             ? this.anchor("use-cases/"+story.id,t(localeCopy.seeChoice),"inline") : nothing}`)
           : html`${current.id==="keyboard" ? this.keyboardFeature() : nothing}
               ${shots.slice(1).map(id=>this.scene(id))}`}
-        ${current.id==="host" ? this.privateServer() : nothing}
+        ${current.id==="host" ? this.browserAccess() : nothing}
       `;
     return html`<div class="shell layout">
       ${this.rail("features")}
@@ -1073,7 +1077,7 @@ class CaffoldSite extends LitElement {
     return html`<div class="request"><strong>${recipient}</strong>${this.snippet(text)}</div>`;
   }
 
-  private snippet(text: string, command?: "macOS"|"Linux") {
+  private snippet(text: string, commandLabel?: string) {
     const {t} = this.copy;
     const copy = t(localeCopy.copy);
     async function write(event: MouseEvent) {
@@ -1091,7 +1095,7 @@ class CaffoldSite extends LitElement {
       btn.dataset.timer=String(setTimeout(() => { status.textContent = ""; }, 1800));
     }
     return html`<div class="snippet">
-      ${command ? html`<code dir="ltr" data-scroll=${t(localeCopy.installCommand).replace("{os}",command)}>${text}</code>` : html`<p>${text}</p>`}
+      ${commandLabel ? html`<code dir="ltr" data-scroll=${commandLabel}>${text}</code>` : html`<p>${text}</p>`}
       <button data-hint aria-label=${copy} title=${copy} @click=${write}>${icon("copy")}<span role="status"></span></button>
     </div>`;
   }
@@ -1222,17 +1226,22 @@ class CaffoldSite extends LitElement {
       <h3>${t(indexCopy.choice)}</h3>
       <details class="install-option" name="platform" open>
       <summary data-hint dir="ltr">macOS · Apple silicon · macOS 14+ · Homebrew</summary>
-      ${this.snippet("brew install --cask panarch/tap/caffold","macOS")}
+      ${this.snippet("brew install --cask panarch/tap/caffold",t(localeCopy.installCommand).replace("{os}","macOS"))}
       <p>${t(localeCopy.launchMac)}</p>
       </details>
       <details class="install-option" name="platform">
       <summary data-hint dir="ltr">Linux · x86_64 / aarch64 · glibc 2.28+ · systemd · curl · tar</summary>
-      ${this.snippet("curl -fsSL https://caffold.dev/install.sh | sh","Linux")}
+      ${this.snippet("curl -fsSL https://caffold.dev/install.sh | sh",t(localeCopy.installCommand).replace("{os}","Linux"))}
       <p>${t(localeCopy.launchLinux)}</p>
       </details>
+      <h3>${t(localeCopy.pairBrowser)}</h3>
+      <p>${t(localeCopy.pairGuide)}</p>
+      ${this.snippet("caffold auth pair", t(localeCopy.pairBrowser))}
+      ${this.docLink("troubleshooting#pairing")}
       <details class="install-option">
       <summary data-hint>${this.copy.featureNames.anywhere} · ${t(indexCopy.optional)}</summary>
-      ${this.privateServer()}
+      ${this.browserAccess()}
+      <p>${t(docsCopy.hostGuide)}</p>
       <p>${t(localeCopy.remoteChoice)}</p>
       ${this.docLink("devices")}
       </details>
@@ -1281,7 +1290,7 @@ class CaffoldSite extends LitElement {
         ${doc.sections.map(section => html`
           ${this.heading(section.id, section.title)}
           <p>${section.body}</p>
-          ${doc.id==="host" && section.id==="install" ? this.privateServer() : nothing}
+          ${doc.id==="host" && section.id==="install" ? this.browserAccess() : nothing}
           ${section.steps ? html`<ol>${section.steps.map(step=>html`<li>${step}</li>`)}</ol>` : nothing}
           ${section.details?.map(text=>html`<p>${text}</p>`)}
           ${section.commands?.map(command=>html`<code class="manual-command" dir="ltr">${command}</code>`)}
@@ -1312,7 +1321,10 @@ class CaffoldSite extends LitElement {
     const pictureFor = (version: string) => (scene: string, alt: string, width: number, height: number) =>
       this.illustration(scene, alt, width, height, () =>
         `${assetRoot}releases/${version}/${scene}/${this.locale}-${this.palette}.webp`);
-    const voicePicture = pictureFor(latest.version);
+    const accessPicture = pictureFor(latest.version);
+    const voicePicture = pictureFor(voiceRelease.version);
+    // The three preview descriptions wrap to different heights by language.
+    const previewHeights: Partial<Record<Locale, number>> = { en:439, ko:419, "zh-Hant":419, "zh-Hans":398, ar:398 };
     const workspacePicture = pictureFor(workspaceRelease.version);
     // Leave room for all six turns when the translated transcript wraps.
     const callHeight = ["en","ko","zh-Hans","zh-Hant"].includes(this.locale) ? 795 : 910;
@@ -1320,7 +1332,42 @@ class CaffoldSite extends LitElement {
     const boardHeight = ["en","ko","ja","zh-Hans","zh-Hant"].includes(this.locale) ? 1332 : 1668;
     const releases = [
       {
-        ...latest, title:t(voiceNotes.title), summary:t(voiceNotes.summary),
+        ...latest, title:t(accessNotes.title), summary:t(accessNotes.summary),
+        notice:nothing,
+        sections: [
+          {id:"device-authentication", label:t(accessNotes.access), body:html`
+            <p>${inlineNotes(t(accessNotes.afterUpdate))}</p>
+            ${noteList(t(accessNotes.firstDevice),t(accessNotes.additionalDevices))}
+            <p>${inlineNotes(t(accessNotes.connect))}</p>
+            <p>${inlineNotes(t(accessNotes.manageDevices))}</p>
+            ${accessPicture("devices",t(accessNotes.devicesAlt),645,508)}
+            <p>${inlineNotes(t(accessNotes.lostDevice))}</p>`},
+          {id:"web-previews", label:t(accessNotes.webPreviews), body:html`
+            <p>${t(accessNotes.createPreview)}</p>
+            <blockquote>${this.snippet(t(accessNotes.compareRoutes))}</blockquote>
+            ${accessPicture("trails",t(accessNotes.trailsAlt),680,419)}
+            <p>${t(accessNotes.revise)}</p>
+            ${noteList(t(accessNotes.reopen),t(accessNotes.browse))}
+            ${accessPicture("previews",t(accessNotes.previewsAlt),466,previewHeights[this.locale] ?? 459)}
+            <p>${inlineNotes(t(accessNotes.deletePreview))}</p>`},
+          {id:"goose", label:t(accessNotes.goose), body:html`
+            <p>${inlineNotes(t(accessNotes.useGoose))}</p>
+            <p>${inlineNotes(t(accessNotes.configureGoose))}</p>
+            <p>${inlineNotes(t(accessNotes.models))}</p>
+            ${accessPicture("goose",t(accessNotes.gooseAlt),480,353)}`},
+          {id:"agent-settings", label:t(accessNotes.settings), body:html`
+            <p>${inlineNotes(t(accessNotes.save))}</p>
+            <p>${inlineNotes(t(accessNotes.delegate))}</p>`},
+          {id:"file-downloads", label:t(accessNotes.files), body:html`
+            ${noteList(t(accessNotes.details),t(accessNotes.download))}`},
+          {id:"v0-40-0-improvements", label:t(accessNotes.improvements), body:html`
+            ${noteList(t(accessNotes.dialogs),t(accessNotes.focus),t(accessNotes.headers),t(accessNotes.tabs),
+              t(accessNotes.menu),t(accessNotes.gemini),t(accessNotes.claude),t(accessNotes.startup),
+              t(accessNotes.safari),t(accessNotes.installed),t(accessNotes.checks))}`},
+        ],
+      },
+      {
+        ...voiceRelease, title:t(voiceNotes.title), summary:t(voiceNotes.summary),
         notice:nothing,
         sections: [
           {id:"call-a-bot", label:t(voiceNotes.call), body:html`

@@ -79,7 +79,7 @@ export async function checkFilmSelection(browser, base) {
       for(const theme of ["light","dark"]){
         if(theme==="dark") await page.setViewportSize({width:480,height:758});
         await checkPlayback(story,theme,walk.film[lang],"#play-walk",[project,feature]);
-        const expected="https://cdn.caffold.dev/intro/v4/caffold-"+lang+"-"+theme+".mp4";
+        const expected="https://cdn.caffold.dev/intro/v5/caffold-"+lang+"-"+theme+".mp4";
         assert.equal(film.src(lang,theme),expected);
         await checkPlayback(expected,theme,home.videoTitle[lang]);
       }

@@ -1626,7 +1626,7 @@ html { scrollbar-gutter:stable }
   border: var(--rim) solid #0b0b0c;
   outline: clamp(1px, 1cqi, 2.5px) solid #98999e;
   border-radius: 15% / 7%;
-  background: var(--surface);
+  background: var(--workspace-panel);
   box-shadow: 0 8px 20px #0002;
   overflow: hidden;
 }

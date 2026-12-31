@@ -3,8 +3,8 @@
 [Website setup](README.md#local-setup) · [Capture script](tools/capture.mjs) · [Scene descriptions](src/scenes.ts)
 
 The site shows the Caffold application running a fictional project.
-A complete set has 81 scenes and 47 additional narrow versions. Each
-comes in 12 languages and two themes, for a total of 3,072 WebP files.
+A complete set has 84 scenes and 50 additional narrow versions. Each
+comes in 12 languages and two themes, for a total of 3,216 WebP files.
 The same run captures 12 localized PNGs for link previews.
 The [Caffold introduction](../intro/PRODUCTION.md) and
 [*The Third Star*](../walk/PRODUCTION.md) capture their own scenes.
@@ -25,6 +25,12 @@ workspace in dark mode and the other six English originals in light mode.
 For the other variants, use the same Moonwater conversation and call
 controls. Keep all six turns visible, allowing a taller call window
 when translations wrap.
+
+The four v0.40.0 scenes add 96 snapshots. Keep the approved English
+Goose settings in dark mode and the other three originals in light mode.
+The trail comparison is a sample web page. Match its routes and the
+preview list to the translated request. The list height varies with
+the translated descriptions.
 
 ## First capture
 
@@ -77,11 +83,14 @@ They check the clean checkout and server build label. [Browser-only font
 rules](../fonts/capture.mjs) add the regional fallback.
 
 [The capture script](tools/capture.mjs) starts a loopback product server
-with temporary home, data, project and worktree directories. It supplies
+with temporary home, data, project and worktree directories. It registers
+a browser with that server through the product's test helper and shares
+the session in memory across that run's browser contexts. It supplies
 [board data](tools/fixtures.mjs), synthetic conversations and mocked
 responses. [Settings and task scenes](tools/manual.mjs) use the product's
-manual test helpers. Model names, terminal output and notifications are
-examples. The capture process does not require a real project or account.
+manual test helpers. The device list, previews, models, terminal output
+and notifications are examples. The capture process does not require a
+real project or account.
 
 The scripts replace the selected WebP files in `public/assets/scenes/` and
 write matching group records under `tools/`. English uses the top level of

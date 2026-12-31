@@ -1,4 +1,5 @@
 import { copy as localeCopy } from "./reference.locale.js";
+import { copy as indexCopy } from "./explore.locale.js";
 import { translator, type DisplayLocale as Locale } from "./locales.js";
 import {extendManual} from "./help.js";
 import {controls} from "./controls.js";
@@ -71,6 +72,8 @@ export function reference(locale:Locale,core:Article[]) {
       t(localeCopy.changesGuide),"diff-homepage"),
     add("viewer",t(localeCopy.files),
       t(localeCopy.filesGuide),"source-package"),
+    add("previews",t(indexCopy.previews),
+      t(localeCopy.previewsGuide),"settings-previews"),
     add("symbols",t(localeCopy.definition),
       t(localeCopy.definitionGuide),"phone-menu"),
     add("git",t(localeCopy.compare),

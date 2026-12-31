@@ -75,6 +75,10 @@ export async function navigation(browser, base, shots) {
       assert(footer.every(link=>link.external && link.name));
       assert.equal(new Set(footer.map(link=>link.name)).size,footer.length);
       await visit("get-started");
+      const pair=page.locator(".snippet code").filter({hasText:"caffold auth pair"});
+      assert.equal(await pair.textContent(),"caffold auth pair");
+      assert(await pair.isVisible());
+      assert.equal(await page.locator('article a[href$="/troubleshooting/#pairing"]').count(),1);
       if (lang==="ko") await capture("guide-"+size);
       if (compact) {
         await click(".page-button");

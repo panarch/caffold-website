@@ -9,7 +9,7 @@ export function controls(locale:DisplayLocale):Article[] {
   return [
     {id:"keyboard",title:t(feature.keyboard),sections:[
       {id:"keyboard",title:t(copy.actions),body:t(copy.actionHints),
-        details:[t(copy.hintKeys),t(copy.clearFocus)],image:"action-hints"},
+        details:[t(copy.hintKeys),t(copy.coveredHints),t(copy.clearFocus)],image:"action-hints"},
       {id:"scroll",title:t(copy.scroll),body:t(copy.scrollKeys)},
       {id:"switch",title:t(copy.switcher),body:t(copy.switchKeys),
         image:"switcher",related:["tasks#organize"]},

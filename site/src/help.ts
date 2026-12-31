@@ -1,4 +1,6 @@
 import { copy as localeCopy } from "./help.locale.js";
+import { copy as start } from "./main.locale.js";
+import { copy as indexCopy } from "./explore.locale.js";
 import { copy as call } from "./voice-chat.locale.js";
 import { translator } from "./locales.js";
 import type {Locale} from "./content.js";
@@ -21,21 +23,34 @@ export function extendManual(locale:Locale, articles:Article[]) {
       body:t(localeCopy.externalServerGuide),
       details:[t(localeCopy.restartWarning)]},
   );
-  expand("host","local",{related:["troubleshooting#server","troubleshooting#remote"]});
+  expand("host","local",{details:[t(start.pairGuide)],commands:["caffold auth pair"],
+    related:["devices#manage","troubleshooting#pairing","troubleshooting#server","troubleshooting#remote"]});
   expand("devices","connect",{details:[
+    t(start.remoteChoice),
     t(localeCopy.hostNames),
-  ],related:["troubleshooting#remote","voice-chat#voice-chat"]});
+  ],related:["devices#manage","troubleshooting#remote","voice-chat#voice-chat"]});
+  article("devices").sections.splice(1,0,{
+    id:"manage", title:t(indexCopy.deviceAccess), image:"settings-devices",
+    body:t(localeCopy.manageDevices),details:[t(localeCopy.lostDevice)],
+    related:["devices#push","troubleshooting#pairing"],
+  });
   expand("devices","push",{details:[
     t(localeCopy.iosInstall),
     t(localeCopy.notificationTypes),
   ],related:["troubleshooting#notifications"]});
+  article("agents").sections.splice(1,0,
+    {id:"goose",title:"Goose",image:"settings-goose",body:t(localeCopy.goose),
+      details:[t(localeCopy.goosePicker),t(localeCopy.gooseRestore)]},
+    {id:"choices",title:t(localeCopy.choices),body:t(localeCopy.saveChoices),details:[t(localeCopy.modelChange)],
+      related:["agents#permissions","agents#missing"]},
+  );
   expand("agents","permissions",{details:[
     t(localeCopy.allowAlways),
     t(localeCopy.antigravityPermissions),
   ],related:["voice-chat#call-approval"]});
   expand("agents","missing",{details:[
     t(localeCopy.updateCheck),
-  ],related:["updates#runtime","troubleshooting#agent","troubleshooting#muse"]});
+  ],related:["agents#goose","updates#runtime","troubleshooting#agent","troubleshooting#muse"]});
   expand("agents","decides",{image:"settings-decision-model",details:[
     t(localeCopy.updateStatus),
   ]});
@@ -46,7 +61,7 @@ export function extendManual(locale:Locale, articles:Article[]) {
 
   expand("bots","role",{details:[
     t(localeCopy.createBot),
-  ],related:["voice-chat#call"]});
+  ],related:["agents#choices","voice-chat#call"]});
   expand("bots","manage",{details:[
     t(localeCopy.deleteBot), t(localeCopy.deleteWorkspace),
   ],related:["schedules#cancel","notes#files"]});
@@ -68,7 +83,7 @@ export function extendManual(locale:Locale, articles:Article[]) {
     t(localeCopy.screenshot),
     t(localeCopy.readImage),
     t(localeCopy.history),
-  ],related:["troubleshooting#stuck"]});
+  ],related:["agents#choices","development#previews","troubleshooting#stuck"]});
   expand("tasks","organize",{details:[
     t(localeCopy.collapseSection),
     t(localeCopy.archivedSection),
@@ -94,9 +109,11 @@ export function extendManual(locale:Locale, articles:Article[]) {
   ],related:["troubleshooting#restore"]});
 
   expand("development","viewer",{details:[
+    t(localeCopy.fileDetails),
     t(localeCopy.mediaPreview),
   ],
     commands:[".wav  .m4a  .mp3  .aac  .flac",".mp4  .m4v  .mov  .webm"]});
+  expand("development","previews",{details:[t(localeCopy.previewLinks),t(localeCopy.previewFiles)]});
   expand("development","symbols",{related:["development#language-servers"]});
   article("development").sections.push({
     id:"language-servers",title:t(localeCopy.definitionFailure),image:"settings-language-servers",
@@ -112,18 +129,20 @@ export function extendManual(locale:Locale, articles:Article[]) {
     t(localeCopy.backupScope),
   ]});
   expand("updates","check",{details:[
+    t(localeCopy.rateLimit),
     t(localeCopy.updateRecovery),
     t(localeCopy.startupRecovery)],commands:["brew upgrade --cask panarch/tap/caffold"]});
   expand("updates","update",{details:[
     t(localeCopy.serverUpdate),
-  ],related:["troubleshooting#pwa","updates#runtime"]});
+    t(localeCopy.browserAccess),
+  ],related:["troubleshooting#pairing","troubleshooting#pwa","updates#runtime"]});
   expand("updates","recovery",{related:["troubleshooting","troubleshooting#folder","troubleshooting#restore"]});
   expand("updates","data",{details:[
     t(localeCopy.notificationPrivacy),
     t(localeCopy.promptHistory),
     t(localeCopy.savedKeys),
   ],
-    related:["devices#push","agents#decides","input#voice","voice-chat#call-data"]});
+    related:["devices#manage","devices#push","agents#decides","input#voice","voice-chat#call-data"]});
   expand("updates","uninstall",{details:[
     t(localeCopy.linuxData),
   ]});
@@ -145,9 +164,12 @@ export function extendManual(locale:Locale, articles:Article[]) {
       ],
       commands:["systemctl --user status caffold","systemctl --user restart caffold"],
       related:["host#menu","host#external","troubleshooting#report"]},
+    {id:"pairing",title:t(localeCopy.pairingFailed),
+      body:t(localeCopy.pairingHelp),commands:["caffold auth pair"],
+      related:["host#local","devices#manage"]},
     {id:"remote",title:t(localeCopy.remoteFailure),
       body:t(localeCopy.remoteAddress),
-      details:[t(localeCopy.linuxLogout)],
+      details:[t(localeCopy.servePort),t(localeCopy.linuxLogout)],
       commands:["sudo tailscale set --operator=$USER"],
       related:["devices#connect","host#install"]},
     {id:"pwa",title:t(localeCopy.staleApp),

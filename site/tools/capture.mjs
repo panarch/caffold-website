@@ -30,6 +30,7 @@ const frontend = path => import(pathToFileURL(join(release, 'frontend', path)))
 const { chromium } = await frontend('node_modules/playwright/index.mjs')
 const { expect } = await frontend('node_modules/@playwright/test/index.mjs')
 const { selectPlaywrightServerPort } = await frontend('tests/playwright-server-port.mjs')
+const { registerBrowser } = await frontend('tests/register-browser.mjs')
 const { installBrowserDefaults } = await frontend('tests/e2e/support/browser-defaults.js')
 const {
   activeListTask, activeTaskProjection, canonicalTaskState, emitTaskDetailBootstrap,
@@ -44,11 +45,12 @@ const castModels=[
   ['antigravity','gemini-4-neon','Gemini 4 Neon','high'],
   ['grok','grok-4.7','Grok 4.7','xhigh'],
   ['copilot','mai-code-2','MAI Code 2','high'],
-  ['muse','muse-ember-1.1','muse-ember-1.1','high']
+  ['muse','muse-ember-1.1','muse-ember-1.1','high'],
+  ['goose','opaque-gpt-oss-20b','gpt-oss-20b',null]
 ]
 const catalog={models:castModels.map(([provider,model,displayName,defaultEffort])=>({
   provider,model,displayName,defaultEffort,description:null,isDefault:true,
-  efforts:defaultEffort==='high'?['medium','high']:['medium','high','xhigh'],speeds:[],supportsAutoMode:provider==='claude'
+  efforts:defaultEffort===null?[]:defaultEffort==='high'?['medium','high']:['medium','high','xhigh'],speeds:[],supportsAutoMode:provider==='claude'
 })),unavailable:[]}
 const baseAgent = {provider:'codex',model:castModels[0][1],reasoningEffort:castModels[0][3]}
 
@@ -89,7 +91,7 @@ let theme='light'
 const applyFonts = await captureFonts(locale)
 async function openPage(browser, baseURL, viewport, mobile = false) {
   const context = await browser.newContext({
-    baseURL, viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 2,
+    baseURL, storageState, viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 2,
     locale: locale==='en'?'en-US':locale, timezoneId: 'UTC', colorScheme: theme, reducedMotion: 'reduce',
     serviceWorkers: 'block',
   })
@@ -847,11 +849,39 @@ async function helpScreens(browser,url,small) {
     selected:'jev',criteria:'',jev:{keyConfigured:true,lastCheck:{ok:true,message:null}},
     openai:{keyConfigured:false,lastCheck:null},
   })
-  for (const section of ['fonts','decision-model','language-servers']) {
+  const registeredAt=Math.floor(now/1000)-86400
+  await json('**/api/auth/devices',[
+    {alias:'MacBook',id:'AKBR28',browser:'Safari',isCurrent:!small,issuer:'host',registeredAt,lastUsedAt:registeredAt+86000},
+    {alias:'Pixel',id:'Z2MY89',browser:'Chrome',isCurrent:small,issuer:'AKBR28',registeredAt,lastUsedAt:registeredAt+72000},
+  ])
+  const remote='https://studio.example.ts.net:8443'
+  const items=tr(localeCopy.layoutOptions).split('\n\n').map((option,index)=>{
+    const [,title,description]=option.split('**')
+    const previewId='90000000-0000-4000-a000-00000000000'+(index+1)
+    return {previewId,title,description:description.replace(/^\s*—?\s*/,''),url:remote+'/'+previewId+'/'}
+  })
+  await json('**/api/previews',{
+    server:{localUrl:'http://localhost:5241',remote:{state:'ready',url:remote}},
+    groups:[{kind:'task',id:home.taskId,name:tr(fixtureCopy.homepageLayout),items}],
+  })
+  await json('**/api/goose/**',{
+    installation:{state:'ready',version:'1.64.0',executable:'/opt/bin/goose'},
+    runtime:{running:false,restarting:false,error:null},
+    providers:[{id:'openrouter',name:'OpenRouter',state:'ready',models:[
+      {id:'gpt-oss-20b',key:'opaque-gpt-oss-20b',name:'gpt-oss-20b',group:null,visibility:'default'},
+      {id:'gpt-oss-120b',key:'opaque-gpt-oss-120b',name:'gpt-oss-120b',group:null,visibility:'shown'},
+    ]}],
+  })
+  const panels={fonts:'Pretendard','decision-model':'Jev','language-servers':'homepage',devices:'MacBook',previews:items[0].title,goose:'OpenRouter'}
+  for (const [section,marker] of Object.entries(panels)) {
     await page.goto('/settings/'+section)
     const panel=page.locator('caffold-settings-'+section+'-page')
     await expect(panel).toBeVisible()
-    await expect(panel).toContainText({'fonts':'Pretendard','decision-model':'Jev','language-servers':'homepage'}[section])
+    await expect(panel).toContainText(marker)
+    if(section==='goose'){
+      await panel.locator('caffold-goose-model-tree').getByRole('button',{name:/OpenRouter/}).click()
+      await expect(panel.getByText('gpt-oss-120b',{exact:true}).first()).toBeVisible()
+    }
     await capture('settings-'+section)
   }
   const directory={status:'missing',message:null}
@@ -898,11 +928,11 @@ const server = spawn(join(release, 'target/debug/caffold'), [
   env: {
     TMPDIR:dir('home'), HOME: dir('home'), PATH: resolve(process.execPath,'..')+':/usr/bin:/bin', SHELL: '/bin/sh', LANG: 'en_US.UTF-8',
     CODEX_HOME: dir('codex'), CAFFOLD_CODEX_BIN: join(release, 'caffold/tests/fixtures/fake-codex'),
-    CAFFOLD_MUSE_BIN: dir('no-muse'), CAFFOLD_LATEST_RELEASE_URL: 'http://127.0.0.1:9/',
+    CAFFOLD_MUSE_BIN: dir('no-muse'), CAFFOLD_GOOSE_BIN: dir('no-goose'), CAFFOLD_LATEST_RELEASE_URL: 'http://127.0.0.1:9/',
   },
 })
 // Let the finally block stop this locale's server and remove its temporary data.
-let browser, interrupted = false
+let browser, storageState, interrupted = false
 function interrupt() {
   interrupted = true
   process.exitCode = 1
@@ -917,6 +947,7 @@ try {
     return health?.buildId
   }, { timeout: 15000 }).toBeTruthy()
   checkBuild(health.buildId)
+  storageState = await registerBrowser(origin, dir('data'))
   console.log('Caffold', health.buildId)
   browser = await chromium.launch({handleSIGINT:false,handleSIGTERM:false})
   const args=process.argv.slice(2)

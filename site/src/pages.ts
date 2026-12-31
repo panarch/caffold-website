@@ -1,4 +1,4 @@
-import { copy as notes } from "./releases/v0.39.0.locale.js";
+import { copy as notes } from "./releases/v0.40.0.locale.js";
 import { languages, type content, type Locale } from "./content.js";
 import type { manual } from "./docs.js";
 import { shareFile } from "./locales.js";

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {readFile, readdir} from "node:fs/promises";
 import {dirname,join} from "node:path/posix";
-import {content,languages} from "../.build/app/content.js";
+import {agents,content,languages} from "../.build/app/content.js";
 import {manual} from "../.build/app/docs.js";
 import {destinations} from "../.build/app/reference.js";
 import {sequences,featureShots,entry,outcome} from "../.build/app/paths.js";
@@ -28,6 +28,8 @@ const workspace = root+"releases/v0.38.0/";
 const scenes038 = ["planning","shared-board","switcher","calendar"];
 const voice = root+"releases/v0.39.0/";
 const scenes039 = ["voice-call","choose-voice","call-bar","picture-in-picture","recent-calls","workspace","mobile-tabs"];
+const access = root+"releases/v0.40.0/";
+const scenes040 = ["devices","trails","previews","goose"];
 
 async function checkOutput(){
   const files = fileHashes("dist");
@@ -38,7 +40,7 @@ async function checkOutput(){
   const boards = languages.flatMap(lang=>["light","dark"].map(theme=>lumen+lang+"-"+theme+".webp"));
   assert.deepEqual(assets.filter(name=>name.startsWith(lumen)).sort(),boards.sort());
   assert.equal(new Set(boards.map(name=>files[name])).size,boards.length,"Repeated Lumen screenshot");
-  for(const [folder,scenes] of [[workspace,scenes038],[voice,scenes039]]){
+  for(const [folder,scenes] of [[workspace,scenes038],[voice,scenes039],[access,scenes040]]){
     const snapshots = scenes.flatMap(scene=>languages.flatMap(lang=>
       ["light","dark"].map(theme=>folder+scene+"/"+lang+"-"+theme+".webp")));
     assert.deepEqual(assets.filter(name=>name.startsWith(folder)).sort(),snapshots.sort());
@@ -175,6 +177,7 @@ export async function assets(){
   const hashes=new Map();
   const master=Object.keys(frames).filter(k=>!k.includes("/"));
   for(const id of ["github-pr","folder-recovery","settings-language-servers","settings-decision-model","settings-fonts",
+    "settings-devices","settings-previews","settings-goose",
     "walk-chat","walk-board","walk-report","walk-note","switcher","voice-recording","settings-voice-chat","call-contacts","call-board","call-record"]){
     assert(frames[id] && frames[id+"-compact"],id+" needs a narrow capture");
   }
@@ -184,9 +187,9 @@ export async function assets(){
     keyboard:["action-hints","switcher","keyboard-shortcuts"],
     input:["settings-voice-input","voice-recording"],
     "voice-chat":["settings-voice-chat","call-contacts","call-board","call-record"],
-    schedules:["automation","history","calendar"],notes:["gathering-note","bot-files"],devices:["settings-remote-access","settings-notifications"],
-    worktrees:["parallel","task-details"],agents:["settings-copilot","approval-card","settings-decision-model"],updates:["about"],
-    host:["settings-fonts"],development:["settings-language-servers"],troubleshooting:["folder-recovery"]};
+    schedules:["automation","history","calendar"],notes:["gathering-note","bot-files"],devices:["settings-remote-access","settings-devices","settings-notifications"],
+    worktrees:["parallel","task-details"],agents:["settings-copilot","settings-goose","approval-card","settings-decision-model"],updates:["about"],
+    host:["settings-fonts"],development:["settings-language-servers","settings-previews"],troubleshooting:["folder-recovery"]};
   for(const doc of manual("ko")){
     for(const scene of expected[doc.id]??[])assert(doc.sections.some(s=>s.image===scene),doc.id+" missing "+scene);
   }
@@ -236,7 +239,7 @@ export async function assets(){
       for(const link of feature.links)assert(targets.has(link),label+" missing "+link);
       for(const id of featureShots[feature.id])assert(frames[id],label+" missing "+id);
     }
-    for(const id of ["server","remote","pwa","agent","muse","board-location","no-report","stuck","folder","restore","notifications","voice","voice-chat","report"]){
+    for(const id of ["server","pairing","remote","pwa","agent","muse","board-location","no-report","stuck","folder","restore","notifications","voice","voice-chat","report"]){
       assert(targets.has("troubleshooting#"+id),lang+" missing troubleshooting#"+id);
     }
     assert.equal(new Set(docs.map(d=>d.group)).size,10);
@@ -360,7 +363,8 @@ export async function walkthroughs(browser,base,save) {
         await snap("devices-"+device);
       }
       await p.goto(root+"docs/agents/#cli");await p.waitForSelector(".cli");await settle();
-      assert.equal(await p.locator("table tbody tr").count(),6);
+      assert.deepEqual(await p.locator("table tbody th bdi").allTextContents(),agents);
+      assert.match(await p.locator("table tbody tr").filter({hasText:"Goose"}).innerText(),/1\.64\.0/);
       if(lang==="ko")await snap("versions-"+device);
       await p.locator(".pager").scrollIntoViewIfNeeded();
       for(const [rel,side] of [["prev","left"],["next","right"]]){
@@ -370,20 +374,26 @@ export async function walkthroughs(browser,base,save) {
       if(lang==="ko")await snap("pager-"+device);
       await p.goto(root+"changelog/#board");await p.waitForSelector("h1");
       const articles=p.locator(".releases article");
-      const versions=["v0.39.0","v0.38.0","v0.37.0","v0.36.0"];
+      const versions=["v0.40.0","v0.39.0","v0.38.0","v0.37.0","v0.36.0"];
       assert.deepEqual(await articles.locator(".eyebrow").allTextContents(),
         versions.map(()=>content(lang).nav.changelog),lang);
       assert.deepEqual(await articles.locator(".lead + a").evaluateAll(links=>links.map(a=>a.href)),
         versions.map(version=>"https://github.com/caffold/caffold/releases/tag/"+version),lang);
-      const current=p.locator("article[aria-labelledby=v0-39-0]");
+      const current=p.locator("article[aria-labelledby=v0-40-0]");
       assert.equal(await current.locator("h2").count(),6,lang);
-      assert.deepEqual(await current.locator("ul").evaluateAll(lists=>lists.map(list=>list.children.length)),[5,3,7],lang);
-      assert.equal(await current.locator("code").textContent(),"Esc",lang);
+      assert.deepEqual(await current.locator("ul").evaluateAll(lists=>lists.map(list=>list.children.length)),[2,2,2,11],lang);
+      assert.equal(await current.locator("blockquote").count(),1,lang);
+      assert.equal(await current.locator("li code").textContent(),"caffold auth pair",lang);
+      assert.equal(await current.locator('strong a[href="https://goose-docs.ai/"]').textContent(),"Goose",lang);
+      const calls=p.locator("article[aria-labelledby=v0-39-0]");
+      assert.equal(await calls.locator("h3").count(),6,lang);
+      assert.deepEqual(await calls.locator("ul").evaluateAll(lists=>lists.map(list=>list.children.length)),[5,3,7],lang);
+      assert.equal(await calls.locator("code").textContent(),"Esc",lang);
       const shared=p.locator("article[aria-labelledby=v0-38-0]");
       assert.equal(await shared.locator("h3").count(),5,lang);
       assert.deepEqual(await shared.locator("ul").evaluateAll(lists=>lists.map(list=>list.children.length)),[2,7],lang);
       assert.equal(await shared.locator("blockquote").count(),3,lang);
-      for(const [article,folder,scenes] of [[current,voice,scenes039],[shared,workspace,scenes038]]){
+      for(const [article,folder,scenes] of [[current,access,scenes040],[calls,voice,scenes039],[shared,workspace,scenes038]]){
         assert.deepEqual(await article.locator("figure img").evaluateAll(images=>
           images.map(img=>img.alt.trim() && img.getAttribute("src"))),
           scenes.map(scene=>"/"+folder+scene+"/"+lang+"-light.webp"),lang);

@@ -153,15 +153,15 @@ its own dialogue and audio mixes.
 
 The [introduction production guide](../intro/PRODUCTION.md#encode-and-verify-the-mp4s)
 describes the local exports. Use the approved `mp4.json` for the target
-version. The v4 manifest has SHA-256
-`33880c434f35343462bcf79226b7912cc6b79fd2ccfe71581ccd6fddd3e9dfc9`.
+version. The v5 manifest has SHA-256
+`8b3fee1a85edf0fc7602d3d2209eca267aaa2ddf86dec02c4503f64469aade29`.
 Match all 24 `lang`, `theme` and `file` entries to [the site mapping](src/media.ts),
 preserving the case of `zh-Hans` and `zh-Hant`. Check file sizes and hashes
 before changing the CDN version. Update the expected URLs in the
 [film checks](tools/movie-check.mjs) and [navigation checks](tools/check.mjs).
 
 The poster is the localized `board-review` capture. Pressing play selects
-one MP4 under `https://cdn.caffold.dev/intro/v4/` using the active language
+one MP4 under `https://cdn.caffold.dev/intro/v5/` using the active language
 and resolved light or dark theme. The file includes the full soundtrack.
 Playback keeps its selected file across theme changes. Closing the player
 releases the source. Neither the build nor the browser fetches a manifest.
@@ -170,7 +170,7 @@ releases the source. Neither the build nor the browser fetches a manifest.
 
 The [walk story](src/walk.locale.ts) at `/<locale>/use-cases/walk/` uses
 a shared poster and localized captures from the `walk` and `calls` groups.
-The v0.39.0 announcement on the homepage and the walk story both play
+The voice chat video on the homepage and the walk story both play
 `https://cdn.caffold.dev/walk/v2/the-third-star-<locale>.mp4` on demand.
 Both themes use the same cut for each language. The picture includes
 the dialogue, so the player uses no separate caption track or
