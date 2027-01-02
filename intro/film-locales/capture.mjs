@@ -856,6 +856,8 @@ async function code(browser,baseURL,art){
   await symbol.tap()
   const menu=review.locator('caffold-code-name-menu')
   const go=menu.getByRole('button',{name:ui('Go to definition')})
+  await expect(menu.locator('button .code-name-menu-icon:visible')).toHaveCount(2)
+  await expect(menu).toBeInViewport({ratio:1})
   await still(page,'menu',{symbol,go})
   const hit=page.waitForRequest(/\/api\/language-servers\/definition/)
   await go.tap()
