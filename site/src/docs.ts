@@ -1,25 +1,35 @@
-import { copy as localeCopy } from "./docs.locale.js";
+import {copy as localeCopy} from "./docs.locale.js";
+import {copy as ref} from "./reference.locale.js";
+import {copy as help} from "./help.locale.js";
+import {copy as indexCopy} from "./explore.locale.js";
 import {context, instructions} from "./paths.js";
-import {reference} from "./reference.js";
-import { content, type Locale } from "./content.js";
+import {setup, agentGuides, work, type Article} from "./reference.js";
+import {controls} from "./controls.js";
+import {maintenance} from "./help.js";
+import {content, type Locale} from "./content.js";
 
 export function manual(locale: Locale) {
   const {t, cases, prompts} = content(locale);
   const story = (id:string) => cases.find(item => item.id===id)!;
   const pm = story("pm"), planner = story("gathering");
-  const articles = reference(locale,[
+  const collaboration: Article[] = [
     {
       id: "bots",
       title: t(localeCopy.bots),
       sections: [
         {
           id: "role", image:"bot-new", title: t(localeCopy.role),
-          body: t(localeCopy.roleGuide),
+          body: t(localeCopy.roleGuide), details: [t(help.createBot)],
+          related: ["agents#choices","voice-chat#call"],
         },
         {
           id: "delegate", image:"bot-delegate",
           title: t(localeCopy.delegate),
           body: t(localeCopy.delegateGuide),
+        },
+        {
+          id: "messages", title: t(ref.waiting), image: "bot-trace",
+          body: t(ref.waitingGuide),
         },
         {
           id: "handoff", title: t(localeCopy.changeAgent),
@@ -28,6 +38,7 @@ export function manual(locale: Locale) {
         {
           id: "manage", title: t(localeCopy.manageBots),
           body: t(localeCopy.moveGuide),
+          details: [t(help.deleteBot), t(help.deleteWorkspace)], related: ["schedules#cancel","notes#files"],
         },
       ],
     },
@@ -42,7 +53,7 @@ export function manual(locale: Locale) {
         {
           id: "layout", title: t(localeCopy.layout),
           image:"board-review",
-          body: t(localeCopy.layoutGuide),
+          body: t(localeCopy.layoutGuide), details: [t(help.emptyList), t(help.nestedBoxes)],
         },
         {
           id:"labels", image:"board-after", title:t(localeCopy.labels),
@@ -82,19 +93,6 @@ export function manual(locale: Locale) {
       ],
     },
     {
-      id: "notes", title: t(localeCopy.notes),
-      sections: [
-        {
-          id: "memory", image:"gathering-note", title: t(localeCopy.memory),
-          body: t(localeCopy.memoryGuide),
-        },
-        {
-          id: "files", image:"bot-files", title: t(localeCopy.original),
-          body: t(localeCopy.originalGuide),
-        },
-      ],
-    },
-    {
       id: "schedules", title: t(localeCopy.schedules),
       sections: [
         {
@@ -111,67 +109,42 @@ export function manual(locale: Locale) {
         },
         {
           id: "cancel", title: t(localeCopy.cancel),
-          body: t(localeCopy.cancelGuide),
+          body: t(localeCopy.cancelGuide), details: [t(help.editSchedule)],
         },
       ],
     },
     {
-      id: "devices", title: t(localeCopy.phone),
+      id: "notes", title: t(localeCopy.notes),
       sections: [
         {
-          id: "connect", image:"settings-remote-access", title: t(localeCopy.host),
-          body: t(localeCopy.hostGuide),
+          id: "memory", image:"gathering-note", title: t(localeCopy.memory),
+          body: t(localeCopy.memoryGuide),
         },
         {
-          id: "push", image:"settings-notifications", title: t(localeCopy.notifications),
-          body: t(localeCopy.notificationsGuide),
+          id: "details", title: t(localeCopy.noteDetails), body: t(help.noteDetails),
+        },
+        {
+          id: "versions", title: t(ref.earlierText), body: t(ref.earlierTextGuide),
+        },
+        {
+          id: "files", image:"bot-files", title: t(localeCopy.original),
+          body: t(localeCopy.originalGuide), related: ["notes#versions"],
         },
       ],
     },
-    {
-      id: "worktrees", title: t(localeCopy.worktrees),
-      sections: [
-        {
-          id: "isolate", image:"parallel", title: t(localeCopy.isolate),
-          body: t(localeCopy.isolateGuide),
-        },
-        {
-          id: "definition", image:"phone-definition", title: t(localeCopy.definition),
-          body: t(localeCopy.definitionGuide),
-        },
-        {
-          id: "archive", image:"branch-homepage", title: t(localeCopy.archive),
-          body: t(localeCopy.archiveGuide),
-        },
-      ],
-    },
-    {
-      id: "agents", title: t(localeCopy.agents),
-      sections: [
-        {
-          id: "cli", image:"settings-copilot", title: t(localeCopy.signIn),
-          body: t(localeCopy.signInGuide),
-        },
-        {
-          id: "permissions", image:"approval-card", title: t(localeCopy.approval),
-          body: t(localeCopy.approvalGuide),
-        },
-      ],
-    },
-    {
-      id: "updates", title: t(localeCopy.updates),
-      sections: [
-        {
-          id: "backup", title: t(localeCopy.beforeUpgrade),
-          body: t(localeCopy.beforeUpgradeGuide),
-        },
-        {
-          id: "update", title: t(localeCopy.afterUpgrade),
-          body: t(localeCopy.afterUpgradeGuide),
-        },
-      ],
-    },
-  ]);
+  ];
+
+  // The directory, sidebar, article pager and static page inventory share this order.
+  const group = (name:string, docs:Article[]) => docs.map(doc => ({...doc, group:name}));
+  const articles = [
+    ...group(t(ref.setupGroup), setup(locale)),
+    ...group(t(ref.agentsGroup), agentGuides(locale)),
+    ...group(t(ref.tasksGroup), work(locale)),
+    ...group(t(indexCopy.coordinate), collaboration),
+    ...group(t(ref.inputGroup), controls(locale)),
+    ...group(t(ref.maintenanceGroup), maintenance(locale)),
+  ];
+
   // Keep examples with the searchable article. The recipient is never copied with the message.
   const requests: Record<string, [string, string]> = {
     "bots#role": [prompts.bot, prompts.role],

@@ -95,7 +95,7 @@ async function verify(browser, phone) {
   await hint("#play");
   const player = page.locator("#movie video");
   await el("#movie [role=alert]").waitFor();
-  assert.deepEqual([...new Set(films)],["https://cdn.caffold.dev/intro/v5/caffold-ko-light.mp4"]);
+  assert.deepEqual([...new Set(films)],["https://cdn.caffold.dev/intro/v6/caffold-ko-light.mp4"]);
   await checkFullscreen(page);
   await player.focus();
   await key("Escape");
@@ -178,17 +178,19 @@ async function verify(browser, phone) {
   await capture("dark-"+name);
   await click("#play");
   await el("#movie [role=alert]").waitFor();
-  assert.deepEqual([...new Set(films)],["https://cdn.caffold.dev/intro/v5/caffold-ko-light.mp4",
-    "https://cdn.caffold.dev/intro/v5/caffold-en-dark.mp4"]);
+  assert.deepEqual([...new Set(films)],["https://cdn.caffold.dev/intro/v6/caffold-ko-light.mp4",
+    "https://cdn.caffold.dev/intro/v6/caffold-en-dark.mp4"]);
   await click("#movie .tool:last-child");
   await focused("#play");
   await click(settings);
   await click(".segments button:nth-child(2)");
   await key("Escape");
   assert.equal(await el("html").getAttribute("data-theme"),"light");
+  assert.equal(await el(".release bdi").textContent(),"v0.40.1");
   await click(".release");
   await route("/en/changelog/");
-  assert.equal(await el("article h1").textContent(),"Caffold v0.40.0");
+  assert.equal(await el("article h1").textContent(),"Caffold v0.40.1");
+  assert.equal(await el("article[aria-labelledby=v0-40-1] .inline").getAttribute("href"),"https://github.com/caffold/caffold/releases/tag/v0.40.1");
   assert.equal(await el("article[aria-labelledby=v0-40-0] .inline").getAttribute("href"),"https://github.com/caffold/caffold/releases/tag/v0.40.0");
   assert.equal(await el("article[aria-labelledby=v0-39-0] .inline").getAttribute("href"),"https://github.com/caffold/caffold/releases/tag/v0.39.0");
   assert.equal(await el("article[aria-labelledby=v0-38-0] .inline").getAttribute("href"),"https://github.com/caffold/caffold/releases/tag/v0.38.0");

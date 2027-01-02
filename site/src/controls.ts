@@ -32,7 +32,7 @@ export function controls(locale:DisplayLocale):Article[] {
     ]},
     {id:"voice-chat",title:t(call.name),sections:[
       {id:"voice-chat",title:t(call.setup),body:t(call.distinction),
-        details:[t(call.setupBody),t(copy.menu)],image:"settings-voice-chat",
+        details:[t(call.setupBody),t(copy.keys),t(copy.menu)],image:"settings-voice-chat",
         related:["voice-chat#call","voice-chat#call-data","input#voice"]},
       {id:"call",title:t(call.dial),body:t(call.dialBody),
         details:[t(call.preview),t(call.previewReuse),t(call.start),t(copy.connection)],image:"call-contacts",
@@ -48,7 +48,7 @@ export function controls(locale:DisplayLocale):Article[] {
       {id:"call-input",title:t(call.dictation),body:t(call.dictationBody),
         details:[t(call.dictationEnd)],related:["input#record"]},
       {id:"call-approval",title:t(call.approval),body:t(call.approvalBody),
-        details:[t(call.pause),t(call.ownApproval)],related:["agents#permissions"]},
+        details:[t(call.pause),t(call.ownApproval)],related:["permissions#manual"]},
       {id:"call-data",title:t(call.privacy),body:t(call.privacyBody),
         details:[t(call.retention)],related:["voice-chat#call-history"]},
       {id:"call-history",title:t(call.manageHistory),body:t(call.historyBody),

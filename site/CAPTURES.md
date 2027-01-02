@@ -3,8 +3,8 @@
 [Website setup](README.md#local-setup) · [Capture script](tools/capture.mjs) · [Scene descriptions](src/scenes.ts)
 
 The site shows the Caffold application running a fictional project.
-A complete set has 84 scenes and 50 additional narrow versions. Each
-comes in 12 languages and two themes, for a total of 3,216 WebP files.
+A complete set has 85 scenes and 52 additional narrow versions. Each
+comes in 12 languages and two themes, for a total of 3,288 WebP files.
 The same run captures 12 localized PNGs for link previews.
 The [Caffold introduction](../intro/PRODUCTION.md) and
 [*The Third Star*](../walk/PRODUCTION.md) capture their own scenes.
@@ -31,6 +31,10 @@ Goose settings in dark mode and the other three originals in light mode.
 The trail comparison is a sample web page. Match its routes and the
 preview list to the translated request. The list height varies with
 the translated descriptions.
+
+The v0.40.1 calendar adds 24 snapshots. Keep both English originals.
+Show the month picker with April 2027 selected and Today at the bottom.
+The regular calendar scene uses a different month.
 
 ## First capture
 
@@ -131,6 +135,9 @@ file hash and headline before replacing the preview. Keep
    [the reference](src/reference.ts) or [detailed help](src/help.ts).
    The `help` group captures folder recovery, fonts, the approval model and
    language servers independently of notification settings.
+   The `approval` group shows an automatic decision in command output
+   using a simulated test run. The narrow `calendar` capture opens the
+   month and year picker.
    The `switcher` group opens the conversation switcher with T. The
    `dictation` group shows recording controls using a synthetic audio
    signal. It cancels the recording with transcription requests blocked.

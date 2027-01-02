@@ -406,75 +406,31 @@ kbd {
   padding-block: clamp(32px,6vh,82px) clamp(32px,5vh,56px);
 }
 
-.release-news {
-  --accent: #126550;
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.release {
+  gap: 6px;
   width: fit-content;
   max-width: 100%;
-  background: var(--layer-tint);
-  padding: 4px;
-  padding-inline: 14px 4px;
+  min-height: 36px;
   margin: 0 auto;
+  padding: 4px 12px;
   border-radius: 100px;
+  background: var(--layer-tint);
+  color: #126550;
   font-size: 14px;
-  font-weight: 520;
+  font-weight: 550;
   line-height: 1.4;
 }
 
-[data-theme=dark] .release-news { --accent: #93e1ca }
-
-.release {
-  gap: 2px;
-  min-height: 32px;
-  color: var(--accent);
-  font-weight: 650;
-}
-
+[data-theme=dark] .release { color: #93e1ca }
+.release bdi { font: inherit; font-variant-numeric: tabular-nums }
 .release .icon { width: 1em; height: 1em }
 .release:hover { text-decoration: underline; text-underline-offset: .2em }
 
-#play-walk {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex: none;
-  padding: 8px 14px;
-  border-radius: 100px;
-  background: var(--accent);
-  color: var(--workspace-base);
-  font-weight: 650;
+@media (max-width: 620px), (max-height: 850px) {
+  .release { margin-block-start: 10px }
 }
 
-#play-walk .play { width: .9em; height: .9em; fill: currentColor }
-#play-walk:hover { background: var(--text) }
-
-@container (max-width: 36rem) {
-  .release-news {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    text-align: start;
-    gap: 0 10px;
-    border-radius: 16px;
-    font-size: 13px;
-    padding: 4px 10px 8px;
-    padding-inline-start: 14px;
-  }
-  .release { width: fit-content; min-height: 26px }
-  #play-walk { grid-area: 1 / 2 / 3 / 3; padding: 10px 12px }
-}
-
-/* On very narrow screens give the announcement its own line. */
 @container (max-width: 21rem) {
-  .release-news {
-    font-size: 12px;
-    padding-block: 5px 8px;
-    padding-inline: 12px 8px;
-    gap: 4px;
-  }
-  .release-news > span { grid-column: 1 / -1; text-wrap: pretty }
-  #play-walk { grid-row: 1; padding: 8px 10px }
   .intro .buttons a { padding-inline: 8px; gap: 4px; overflow-wrap: normal; font-size: 13px }
   .intro .buttons .icon { width: 14px }
 }
@@ -802,6 +758,7 @@ article.reading {
 .releases blockquote { margin: 16px 0 }
 .releases .notice p { margin: 0 }
 .releases strong { color: var(--text) }
+.releases :is(p,li) a { text-decoration: underline; text-underline-offset: .2em }
 .releases code { display: inline; overflow-wrap: anywhere; color: var(--text) }
 /* Reserve space for lazy images above deep links and keep small captures at native size. */
 .releases figure.scene { max-width: calc(var(--capture-width) + 2px); margin-inline: auto }
@@ -891,6 +848,8 @@ figure {
 .manual .reading .links { margin-block: 18px; gap: 10px 20px }
 .cli small { display: block; color: var(--muted); margin-block-start: 3px }
 .cli small bdi { font: inherit }
+.cli th a { text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--border) }
+.cli th a:hover { text-decoration-color:currentColor }
 .manual-command {
   margin-block: 8px;
   padding: 12px 16px;
@@ -1051,11 +1010,11 @@ body:has(.panel[open],.player[open],#preview[open]) {
   font-weight: 580;
 }
 .help-link:hover { text-decoration: underline }
-#shortcuts { width: min(510px, 94vw) }
-#shortcuts .line {
+#shortcut-help { width: min(510px, 94vw) }
+#shortcut-help .line {
   font-size: 19px;
 }
-#shortcuts dl { margin: 10px 0 0 }
+#shortcut-help dl { margin: 10px 0 0 }
 .shortcut-row {
   display: grid;
   grid-template-columns: 96px minmax(0, 1fr);
@@ -1185,8 +1144,6 @@ body:has(.panel[open],.player[open],#preview[open]) {
 
 .movie-links {
   display: flex;
-  justify-content: space-between;
-  gap: 16px;
   padding: 10px 18px 12px;
   border-top: 1px solid #ffffff20;
   font-size: 15px;
@@ -1201,7 +1158,6 @@ body:has(.panel[open],.player[open],#preview[open]) {
   border-radius: 4px;
 }
 
-.movie-links a:first-child:not(:only-child) { color: #93e1ca }
 .movie-links a:focus-visible { outline-color: currentColor }
 .movie-links small { color: #bcbcbc; font-size: 12px }
 .movie-links span { font-weight: 600; text-wrap: balance }
@@ -1211,7 +1167,6 @@ body:has(.panel[open],.player[open],#preview[open]) {
 
 @media (max-width:620px) {
   .movie-links { padding-inline: 14px; font-size: 14px }
-  .movie-links a + a { flex: none; max-width: 40% }
 }
 
 @media (max-height:480px) {
@@ -1877,7 +1832,9 @@ html { scrollbar-gutter:stable }
 .manual-search + h2 { margin-top:42px }
 .doc-list { margin-top:24px }
 .doc-list section { display:grid; grid-template-columns:26% minmax(0,1fr); gap:5%; border-top:1px solid var(--border); padding-block:26px }
-.doc-list h3 .inline { font-size:18px; margin:0 }
+.doc-list h3 { margin:36px 0 12px; color:var(--muted); font-size:15px; font-weight:620 }
+.doc-list h4 { margin:0 }
+.doc-list h4 .inline { font-size:18px; margin:0 }
 .doc-list section div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 32px; align-items:start }
 .doc-list section div a { display:block; line-height:1.6; font-size:15px; color:var(--control-fg) }
 @media(max-width:950px) {
@@ -1913,7 +1870,7 @@ html { scrollbar-gutter:stable }
     --focus-ring: var(--text);
   }
   header,.section-button,aside,.home-index,.feature-map nav,.panel,.search-field,
-  .secondary,.page-button,.snippet,.notice,.toggle,.segments button,#play-walk {
+  .secondary,.page-button,.snippet,.notice,.toggle,.segments button {
     border: 1px solid var(--muted);
   }
   header { border-width: 0 0 1px }

@@ -37,7 +37,7 @@ export const featureShots:Record<string,string[]> = {
   display:["settings-appearance","settings-fonts"],
   host:["settings-remote-access"],
   "device-access":["settings-devices"],
-  permissions:["approval-card","settings-decision-model"],
+  permissions:["approval-card","settings-decision-model","command-approval"],
   browser:["settings-browser-use"],
   backup:["about","folder-recovery"],
   workspace:["board-map","board-review","pm-issue","bot-files"],

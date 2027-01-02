@@ -91,7 +91,7 @@ the responsibility of the product release.
 | Home, getting started, changelog, navigation or player | [Lit shell and routing](src/main.ts), [site styles](public/site.css) |
 | Feature or use case | [Feature groups and links](src/content.ts), [directory copy and story decisions](src/explore.locale.ts), [requests and longer guides](src/content.locale.ts), [scene order and follow-ups](src/paths.ts) |
 | Keyboard controls, Voice Input and Voice Chat | [Manuals](src/controls.ts), [instructions](src/controls.locale.ts), [shared call text](src/voice-chat.locale.ts), [call examples](tools/capture.locale.ts) |
-| Reference article or section link | [Articles](src/docs.ts), [section definitions and 34 question destinations](src/reference.ts), [detailed procedures and troubleshooting](src/help.ts) |
+| Reference article or section link | [Group order, collaboration and examples](src/docs.ts), [setup, agents, work and moved links](src/reference.ts), [maintenance and troubleshooting](src/help.ts) |
 | Screenshot, caption or alternative text | [Capture guide](CAPTURES.md), [scene descriptions](src/scenes.ts) |
 | Language or translation | [Supported languages and translator](src/locales.ts), the feature's matching `*.locale.ts` file, [capture text](CAPTURES.md#change-a-scene) |
 | Keyboard interaction | [Action hints](src/hints.ts), [hint geometry](src/hint-model.ts), [scroll mode](src/scroll.ts) |
@@ -153,15 +153,15 @@ its own dialogue and audio mixes.
 
 The [introduction production guide](../intro/PRODUCTION.md#encode-and-verify-the-mp4s)
 describes the local exports. Use the approved `mp4.json` for the target
-version. The v5 manifest has SHA-256
-`8b3fee1a85edf0fc7602d3d2209eca267aaa2ddf86dec02c4503f64469aade29`.
+version. The v6 manifest has SHA-256
+`c368e903efecf53af926b6172c016bb9c0e26bec587ae3b379471ac3bec60bb0`.
 Match all 24 `lang`, `theme` and `file` entries to [the site mapping](src/media.ts),
 preserving the case of `zh-Hans` and `zh-Hant`. Check file sizes and hashes
 before changing the CDN version. Update the expected URLs in the
 [film checks](tools/movie-check.mjs) and [navigation checks](tools/check.mjs).
 
 The poster is the localized `board-review` capture. Pressing play selects
-one MP4 under `https://cdn.caffold.dev/intro/v5/` using the active language
+one MP4 under `https://cdn.caffold.dev/intro/v6/` using the active language
 and resolved light or dark theme. The file includes the full soundtrack.
 Playback keeps its selected file across theme changes. Closing the player
 releases the source. Neither the build nor the browser fetches a manifest.
@@ -170,7 +170,7 @@ releases the source. Neither the build nor the browser fetches a manifest.
 
 The [walk story](src/walk.locale.ts) at `/<locale>/use-cases/walk/` uses
 a shared poster and localized captures from the `walk` and `calls` groups.
-The voice chat video on the homepage and the walk story both play
+The story plays
 `https://cdn.caffold.dev/walk/v2/the-third-star-<locale>.mp4` on demand.
 Both themes use the same cut for each language. The picture includes
 the dialogue, so the player uses no separate caption track or

@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {readFile, readdir} from "node:fs/promises";
 import {dirname,join} from "node:path/posix";
-import {agents,content,languages} from "../.build/app/content.js";
+import {agentNames,agents,content,languages} from "../.build/app/content.js";
 import {manual} from "../.build/app/docs.js";
-import {destinations} from "../.build/app/reference.js";
+import {destinations,movedSections} from "../.build/app/reference.js";
 import {sequences,featureShots,entry,outcome} from "../.build/app/paths.js";
 import {scenes} from "../.build/app/scenes.js";
 import ts from "typescript";
@@ -30,6 +30,8 @@ const voice = root+"releases/v0.39.0/";
 const scenes039 = ["voice-call","choose-voice","call-bar","picture-in-picture","recent-calls","workspace","mobile-tabs"];
 const access = root+"releases/v0.40.0/";
 const scenes040 = ["devices","trails","previews","goose"];
+const patch = root+"releases/v0.40.1/";
+const scenes041 = ["calendar"];
 
 async function checkOutput(){
   const files = fileHashes("dist");
@@ -40,7 +42,7 @@ async function checkOutput(){
   const boards = languages.flatMap(lang=>["light","dark"].map(theme=>lumen+lang+"-"+theme+".webp"));
   assert.deepEqual(assets.filter(name=>name.startsWith(lumen)).sort(),boards.sort());
   assert.equal(new Set(boards.map(name=>files[name])).size,boards.length,"Repeated Lumen screenshot");
-  for(const [folder,scenes] of [[workspace,scenes038],[voice,scenes039],[access,scenes040]]){
+  for(const [folder,scenes] of [[workspace,scenes038],[voice,scenes039],[access,scenes040],[patch,scenes041]]){
     const snapshots = scenes.flatMap(scene=>languages.flatMap(lang=>
       ["light","dark"].map(theme=>folder+scene+"/"+lang+"-"+theme+".webp")));
     assert.deepEqual(assets.filter(name=>name.startsWith(folder)).sort(),snapshots.sort());
@@ -177,7 +179,7 @@ export async function assets(){
   const hashes=new Map();
   const master=Object.keys(frames).filter(k=>!k.includes("/"));
   for(const id of ["github-pr","folder-recovery","settings-language-servers","settings-decision-model","settings-fonts",
-    "settings-devices","settings-previews","settings-goose",
+    "settings-devices","settings-previews","settings-goose","calendar","task-new","command-approval",
     "walk-chat","walk-board","walk-report","walk-note","switcher","voice-recording","settings-voice-chat","call-contacts","call-board","call-record"]){
     assert(frames[id] && frames[id+"-compact"],id+" needs a narrow capture");
   }
@@ -188,10 +190,11 @@ export async function assets(){
     input:["settings-voice-input","voice-recording"],
     "voice-chat":["settings-voice-chat","call-contacts","call-board","call-record"],
     schedules:["automation","history","calendar"],notes:["gathering-note","bot-files"],devices:["settings-remote-access","settings-devices","settings-notifications"],
-    worktrees:["parallel","task-details"],agents:["settings-copilot","settings-goose","approval-card","settings-decision-model"],updates:["about"],
-    host:["settings-fonts"],development:["settings-language-servers","settings-previews"],troubleshooting:["folder-recovery"]};
+    worktrees:["parallel","task-details"],agents:["agents"],"agent-setup":["settings-copilot","settings-goose"],
+    permissions:["approval-card","settings-decision-model","command-approval","settings-browser-use"],updates:["about"],
+    host:["settings-fonts"],development:["phone-menu","phone-definition","settings-language-servers","settings-previews"],troubleshooting:["folder-recovery"]};
   for(const doc of manual("ko")){
-    for(const scene of expected[doc.id]??[])assert(doc.sections.some(s=>s.image===scene),doc.id+" missing "+scene);
+    for(const scene of expected[doc.id]??[])assert(doc.sections.some(s=>s.image===scene||s.comparison===scene),doc.id+" missing "+scene);
   }
   assert.equal(new Set(Object.values(destinations)).size,34);
   assert.equal(Object.values(sequences).flat().length,11);
@@ -222,7 +225,7 @@ export async function assets(){
     if(hashes.has(hash))assert(/^source-package(-dark)?-compact$/.test(name) && hashes.get(hash)===name,"repeated file "+id);
     hashes.set(hash,name);
     for(const value of frame.models??[]) assert.match(value,strip(name)==="task-handoff"?/(?:6\.3 Astra|Opus 5\.5).*xhigh/s:/6\.3 Astra.*xhigh/s);
-    assert(scenes(locale)[strip(name)]?.trim().length>=5,id);
+    assert(scenes(locale,name.endsWith("-compact"))[strip(name)]?.trim().length>=5,id);
   }
   assert.deepEqual((await readdir("public/assets/scenes",{recursive:true})).filter(n=>n.endsWith(".webp")).sort(),keys.map(k=>k+".webp").sort());
   for(const lang of languages){
@@ -242,7 +245,13 @@ export async function assets(){
     for(const id of ["server","pairing","remote","pwa","agent","muse","board-location","no-report","stuck","folder","restore","notifications","voice","voice-chat","report"]){
       assert(targets.has("troubleshooting#"+id),lang+" missing troubleshooting#"+id);
     }
-    assert.equal(new Set(docs.map(d=>d.group)).size,10);
+    const groups=docs.filter((d,i)=>d.group!==docs[i-1]?.group).map(d=>d.group);
+    assert.equal(new Set(groups).size,groups.length,lang+" noncontiguous manual groups");
+    assert.equal(new Set(docs.map(d=>d.id)).size,docs.length);
+    assert.deepEqual(docs.find(d=>d.id==="agent-setup").sections.map(s=>[s.id,s.title]),Object.entries(agentNames));
+    for(const [old,target] of movedSections){
+      assert(!targets.has(old) && targets.has(target),lang+" moved section "+old);
+    }
     for(const path of Object.values(destinations)){
       const [doc,id]=path.split("#");
       const answer=docs.find(d=>d.id===doc)?.sections.find(s=>s.id===id);
@@ -253,6 +262,7 @@ export async function assets(){
       for(const section of doc.sections){
         assert(section.body.trim() && section.title.trim());
         if(section.image) assert(frames[section.image],section.image);
+        if(section.comparison) assert(section.image && frames[section.comparison],section.comparison);
         for(const link of section.related??[])assert(targets.has(link),lang+" broken reference "+link);
       }
     }
@@ -364,6 +374,8 @@ export async function walkthroughs(browser,base,save) {
       }
       await p.goto(root+"docs/agents/#cli");await p.waitForSelector(".cli");await settle();
       assert.deepEqual(await p.locator("table tbody th bdi").allTextContents(),agents);
+      assert.deepEqual(await p.locator(".cli tbody th a").evaluateAll(rows=>rows.map(a=>a.href)),
+        Object.keys(agentNames).map(id=>root+"docs/agent-setup/#"+id));
       assert.match(await p.locator("table tbody tr").filter({hasText:"Goose"}).innerText(),/1\.64\.0/);
       if(lang==="ko")await snap("versions-"+device);
       await p.locator(".pager").scrollIntoViewIfNeeded();
@@ -374,17 +386,24 @@ export async function walkthroughs(browser,base,save) {
       if(lang==="ko")await snap("pager-"+device);
       await p.goto(root+"changelog/#board");await p.waitForSelector("h1");
       const articles=p.locator(".releases article");
-      const versions=["v0.40.0","v0.39.0","v0.38.0","v0.37.0","v0.36.0"];
+      const versions=["v0.40.1","v0.40.0","v0.39.0","v0.38.0","v0.37.0","v0.36.0"];
       assert.deepEqual(await articles.locator(".eyebrow").allTextContents(),
         versions.map(()=>content(lang).nav.changelog),lang);
       assert.deepEqual(await articles.locator(".lead + a").evaluateAll(links=>links.map(a=>a.href)),
         versions.map(version=>"https://github.com/caffold/caffold/releases/tag/"+version),lang);
-      const current=p.locator("article[aria-labelledby=v0-40-0]");
-      assert.equal(await current.locator("h2").count(),6,lang);
-      assert.deepEqual(await current.locator("ul").evaluateAll(lists=>lists.map(list=>list.children.length)),[2,2,2,11],lang);
-      assert.equal(await current.locator("blockquote").count(),1,lang);
-      assert.equal(await current.locator("li code").textContent(),"caffold auth pair",lang);
-      assert.equal(await current.locator('strong a[href="https://goose-docs.ai/"]').textContent(),"Goose",lang);
+      const current=p.locator("article[aria-labelledby=v0-40-1]");
+      assert.deepEqual(await current.locator("h2,ul,figure").evaluateAll(nodes=>
+        nodes.map(node=>node.tagName==="UL"?node.children.length:node.id||node.dataset.scene)),
+        ["v0-40-1-improvements",5,"calendar","v0-40-1-bug-fixes",5],lang);
+      assert.deepEqual(await current.locator("li a").evaluateAll(links=>links.map(a=>[a.textContent,a.href])),[
+        ["Tailscale Serve","https://tailscale.com/docs/features/tailscale-serve"],["Goose","https://goose-docs.ai/"]
+      ],lang);
+      const devices=p.locator("article[aria-labelledby=v0-40-0]");
+      assert.equal(await devices.locator("h3").count(),6,lang);
+      assert.deepEqual(await devices.locator("ul").evaluateAll(lists=>lists.map(list=>list.children.length)),[2,2,2,11],lang);
+      assert.equal(await devices.locator("blockquote").count(),1,lang);
+      assert.equal(await devices.locator("li code").textContent(),"caffold auth pair",lang);
+      assert.equal(await devices.locator('strong a[href="https://goose-docs.ai/"]').textContent(),"Goose",lang);
       const calls=p.locator("article[aria-labelledby=v0-39-0]");
       assert.equal(await calls.locator("h3").count(),6,lang);
       assert.deepEqual(await calls.locator("ul").evaluateAll(lists=>lists.map(list=>list.children.length)),[5,3,7],lang);
@@ -393,7 +412,7 @@ export async function walkthroughs(browser,base,save) {
       assert.equal(await shared.locator("h3").count(),5,lang);
       assert.deepEqual(await shared.locator("ul").evaluateAll(lists=>lists.map(list=>list.children.length)),[2,7],lang);
       assert.equal(await shared.locator("blockquote").count(),3,lang);
-      for(const [article,folder,scenes] of [[current,access,scenes040],[calls,voice,scenes039],[shared,workspace,scenes038]]){
+      for(const [article,folder,scenes] of [[current,patch,scenes041],[devices,access,scenes040],[calls,voice,scenes039],[shared,workspace,scenes038]]){
         assert.deepEqual(await article.locator("figure img").evaluateAll(images=>
           images.map(img=>img.alt.trim() && img.getAttribute("src"))),
           scenes.map(scene=>"/"+folder+scene+"/"+lang+"-light.webp"),lang);
@@ -425,7 +444,10 @@ export async function walkthroughs(browser,base,save) {
         await p.goto(base+"/ko/docs/"+doc.id+"/");await p.waitForSelector(".toc");
         const ids=await load();
         assert.equal(ids.length,new Set(ids).size,doc.id);
-        for(const s of doc.sections)if(s.image)assert(ids.includes(s.image));
+        for(const s of doc.sections){
+          if(s.image)assert(ids.includes(s.image));
+          if(s.comparison)assert(ids.includes(s.comparison));
+        }
       }
     }
   }
@@ -443,6 +465,15 @@ export async function fragments(browser,base){
   p.setDefaultTimeout(4000);
   for(const lang of languages){
     const docs=manual(lang);
+    for(const [old,target] of movedSections){
+      const [source,hash]=old.split("#");
+      const [article,id]=target.split("#");
+      const root=base+"/"+lang+"/docs/";
+      await p.goto(root+source+"/?from=bookmark#"+hash);
+      await p.waitForSelector(".manual h2#"+id);
+      assert.equal(p.url(),root+article+"/?from=bookmark#"+id);
+      assert.equal(await p.locator(".toc [aria-current=location]").getAttribute("href"),"/"+lang+"/docs/"+article+"/#"+id);
+    }
     for(const path of paths){
       const [page,section]=path.split("#");
       const answer=docs.find(d=>d.id===page).sections.find(s=>s.id===section);

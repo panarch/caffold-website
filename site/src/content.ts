@@ -6,7 +6,11 @@ import { displayLanguages, translator, type DisplayLocale } from "./locales.js";
 
 export const languages = Object.keys(displayLanguages) as DisplayLocale[];
 export type Locale = typeof languages[number];
-export const agents = ["Codex", "Claude Code", "Grok", "Antigravity", "GitHub Copilot", "Muse Code", "Goose"];
+export const agentNames = {
+  codex: "Codex", claude: "Claude Code", grok: "Grok", antigravity: "Antigravity",
+  copilot: "GitHub Copilot", muse: "Muse Code", goose: "Goose",
+};
+export const agents = Object.values(agentNames);
 
 export function content(locale: Locale) {
   const t = translator(locale);
@@ -35,7 +39,7 @@ export function content(locale: Locale) {
     },
     {
       id: "agents", icon: "layers", name: featureNames.agents, use: "parallel", group: t(indexCopy.work),
-      links: ["agents", "agents#goose", "agents#choices", "tasks"],
+      links: ["agents", "agent-setup", "permissions", "tasks#provider"],
       headings: [t(localeCopy.agentsFirst),t(localeCopy.agentsSecond),t(localeCopy.agentsThird)],
       title: t(localeCopy.agentsTitle),
       intro: t(localeCopy.agentsIntro),
@@ -124,7 +128,7 @@ export function content(locale: Locale) {
     {
       id: "notes", group: t(indexCopy.coordinate), icon: "notebook",
       name: t(indexCopy.notes), title: t(indexCopy.notesPitch), intro: t(indexCopy.notesBody),
-      links: ["notes#memory","notes#versions"],
+      links: ["notes#memory","notes#details","notes#versions"],
     },
     {
       id: "automation", icon: "calendar-clock", name: featureNames.automation, use: "weekly", group: t(indexCopy.coordinate),
@@ -235,12 +239,12 @@ export function content(locale: Locale) {
     {
       id: "permissions", group: t(indexCopy.trust), icon: "sliders-horizontal",
       name: t(indexCopy.permissions), title: t(indexCopy.permissionsPitch), intro: t(indexCopy.permissionsBody),
-      links: ["agents#permissions","agents#decides"],
+      links: ["permissions#manual","permissions#decides","permissions#command-approval"],
     },
     {
       id: "browser", group: t(indexCopy.trust), icon: "globe",
       name: t(indexCopy.browser), title: t(indexCopy.browserPitch), intro: t(indexCopy.browserBody),
-      links: ["agents#browser"],
+      links: ["permissions#browser"],
     },
     {
       id: "backup", group: t(indexCopy.trust), icon: "folder-open",

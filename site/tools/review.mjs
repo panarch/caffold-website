@@ -9,7 +9,7 @@ import {scenes, sceneNotes} from "../.build/app/scenes.js";
 // Local contact sheet. It is not part of dist or the SPA.
 const escapeHtml=s=>s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 const ids=[...new Set([...Object.values(required).flatMap(p=>p.split(" ")),...Object.keys(frames).filter(id=>!id.includes("/")&&!id.endsWith("-compact")&&!id.endsWith("-dark"))])];
-const labels = new Map(languages.map(lang => [lang, scenes(lang)]));
+const labels = new Map(languages.map(lang => [lang, [scenes(lang),scenes(lang,true)]]));
 const notes = new Map(languages.map(lang => [lang, sceneNotes(lang)]));
 const cards = languages.map(lang=>{
   const url="../public/assets/brand/"+shares[lang].file;
@@ -23,7 +23,7 @@ const previews=ids.map(id=>{
      if (!frames[name]) throw new Error("Missing capture: " + name + ". Run npm run capture first.");
      const {width,height}=frames[name];
      const url="../public/assets/scenes/"+name+".webp";
-     const label=escapeHtml(labels.get(lang)[id]);
+     const label=escapeHtml(labels.get(lang)[Number(compact)][id]);
      const note=notes.get(lang)[id];
      return `<figure lang="${lang}" dir="${lang==="ar"?"rtl":"ltr"}"><strong>${displayLanguages[lang]}</strong><a href="${url}" target="_blank" rel="noopener"><img loading="lazy" width="${width}" height="${height}" src="${url}" alt="${label}"></a>${note?"<figcaption>"+escapeHtml(note)+"</figcaption>":""}</figure>`;
    }).join("");

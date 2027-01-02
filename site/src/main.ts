@@ -1,7 +1,8 @@
 import { copy as walk } from "./walk.locale.js";
 import { copy as indexCopy } from "./explore.locale.js";
 import { copy as call } from "./voice-chat.locale.js";
-import { copy as accessNotes, latest } from "./releases/v0.40.0.locale.js";
+import { copy as patchNotes, latest } from "./releases/v0.40.1.locale.js";
+import { copy as accessNotes, latest as accessRelease } from "./releases/v0.40.0.locale.js";
 import { copy as voiceNotes, latest as voiceRelease } from "./releases/v0.39.0.locale.js";
 import { copy as workspaceNotes, latest as workspaceRelease } from "./releases/v0.38.0.locale.js";
 import { copy as notes, latest as previous } from "./releases/v0.37.0.locale.js";
@@ -10,8 +11,9 @@ import { copy as docsCopy } from "./docs.locale.js";
 import {context, entry, featureShots, instructions, outcome, sequences} from "./paths.js";
 import {scenes, sceneNotes} from "./scenes.js";
 import { LitElement, html, nothing } from "lit";
-import { agents, content, languages, type Locale } from "./content.js";
+import { agentNames, agents, content, languages, type Locale } from "./content.js";
 import { manual } from "./docs.js";
+import { movedSections } from "./reference.js";
 import { origin, pageHead, pageList, pagePath } from "./pages.js";
 import { installHints, resetKeys } from "./hints.js";
 import { displayLanguages, isDisplayLocale, preferredDisplayLocale } from "./locales.js";
@@ -48,12 +50,22 @@ const repoLabel = "GitHub · " + repoName;
 const websiteRepo = "https://github.com/caffold/caffold-website";
 const icon = (name: string) => html`<svg aria-hidden="true" class="icon ${name}"><use href="#icon-${name}"></use></svg>`;
 
-// The release manuscript uses bold text for UI labels and code for MCP field names.
+// Links may appear inside a bold label or in the surrounding sentence.
+function noteLinks(text: string) {
+  const parts = [];
+  let start = 0;
+  for (const match of text.matchAll(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g)) {
+    const [token, label, href] = match;
+    parts.push(text.slice(start, match.index), html`<a data-hint href=${href}>${label}</a>`);
+    start = match.index + token.length;
+  }
+  return [...parts, text.slice(start)];
+}
+
 function inlineNotes(text: string) {
   return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map(part =>
-    part === "**[Goose](https://goose-docs.ai/)**" ? html`<strong><a data-hint href="https://goose-docs.ai/">Goose</a></strong>` :
-    part.startsWith("**") ? html`<strong>${part.slice(2,-2)}</strong>` :
-    part.startsWith("`") ? html`<code dir="ltr">${part.slice(1,-1)}</code>` : part);
+    part.startsWith("**") ? html`<strong>${noteLinks(part.slice(2,-2))}</strong>` :
+    part.startsWith("`") ? html`<code dir="ltr">${part.slice(1,-1)}</code>` : noteLinks(part));
 }
 
 function noteList(...items: string[]) {
@@ -155,6 +167,15 @@ class CaffoldSite extends LitElement {
     this.filter = "";
     this.copy = content(this.locale);
     this.docs = manual(this.locale);
+    if (this.path.startsWith("docs/") && this.section) {
+      const moved = movedSections.get(this.path.slice(5) + "#" + this.section);
+      if (moved) {
+        const [article, section] = moved.split("#");
+        this.path = "docs/" + article;
+        this.section = section;
+        history.replaceState(history.state, "", this.url(this.path) + location.search + "#" + section);
+      }
+    }
     // Old bookmarks use /docs/input/ for all three articles.
     if (this.path === "docs/input" && this.section) {
       const moved = this.docs.find(doc => (doc.id === "keyboard" || doc.id === "voice-chat")
@@ -365,7 +386,7 @@ class CaffoldSite extends LitElement {
   }
 
   private toggleHelp(event?: Event) {
-    const dialog = this.querySelector<HTMLDialogElement>("#shortcuts")!;
+    const dialog = this.querySelector<HTMLDialogElement>("#shortcut-help")!;
     if (dialog.open) return dialog.close();
     resetKeys();
     (event?.currentTarget as HTMLElement | undefined)?.focus({preventScroll:true});
@@ -380,7 +401,7 @@ class CaffoldSite extends LitElement {
         <dt dir="ltr">${keys.split(" ").map(key => html`<kbd>${key}</kbd>`)}</dt>
         <dd>${label}</dd>
       </div>`;
-    return this.panel("shortcuts", t(localeCopy.shortcuts), html`
+    return this.panel("shortcut-help", t(localeCopy.shortcuts), html`
       <small>${this.hints ? t(localeCopy.shortcutScope) : t(localeCopy.shortcutsDisabled)}</small>
       <dl>
         ${row("F", t(localeCopy.showHints))}
@@ -434,7 +455,7 @@ class CaffoldSite extends LitElement {
           }}>${t(localeCopy.shortcuts)}<span class="toggle"></span></button>
           <small>${t(localeCopy.shortcutIntro)}</small>
           <small>${t(localeCopy.scrollKeys)}</small>
-          <button data-hint class="help-link" aria-haspopup="dialog" aria-controls="shortcuts" @click=${this.toggleHelp}>
+          <button data-hint class="help-link" aria-haspopup="dialog" aria-controls="shortcut-help" @click=${this.toggleHelp}>
             ${t(localeCopy.viewShortcuts)} <kbd>?</kbd>
           </button>
         </section>`);
@@ -481,17 +502,9 @@ class CaffoldSite extends LitElement {
     return html`<div class="shell home">
       <div class="home-hero">
         <section class="intro">
-          <div class="release-news">
-            <a data-hint class="release" href=${this.url("changelog")}>
-              <bdi>${latest.version}</bdi> ${nav.changelog} ${icon("chevron-right")}
-            </a>
-            <span>${t(localeCopy.releaseNews)}</span>
-            <button data-hint id="play-walk" aria-haspopup="dialog"
-              aria-label=${t(localeCopy.watchVideo)+" · "+t(walk.film)}
-              @click=${(e: Event) => this.open("movie",e,"walk")}>
-              ${icon("play")} ${t(localeCopy.watchVideo)}
-            </button>
-          </div>
+          <a data-hint class="release" href=${this.url("changelog")}>
+            <bdi>${latest.version}</bdi> ${nav.changelog} ${icon("chevron-right")}
+          </a>
           <h1>${t(localeCopy.heroDelegate)} <span>${t(localeCopy.heroDecide)}</span></h1>
           <p><span class="host-intro">${t(localeCopy.heroHost)}</span>
           ${t(localeCopy.heroDescription)}</p>
@@ -631,11 +644,6 @@ class CaffoldSite extends LitElement {
         ${this.movieFailed ? html`<p role="alert">${t(localeCopy.videoUnavailable)}</p>` : nothing}
         ${intro || this.movieExpanded ? nothing : html`
           <div class="movie-links">
-            ${this.path === "use-cases/walk" ? nothing : html`
-              <a href=${this.url("use-cases/walk")+"#project"}>
-                <small>${nav["use-cases"]}</small>
-                <span>${t(walk.title)}&NoBreak;${icon("arrow-right")}</span>
-              </a>`}
             <a href=${this.url("features")+"#voice-chat"}>
               <small>${nav.features}</small>
               <span>${t(call.name)}&NoBreak;${icon("arrow-right")}</span>
@@ -672,7 +680,7 @@ class CaffoldSite extends LitElement {
     const useSmall=responsive && this.compact.matches && sizes[full+"-compact"];
     const shot=useSmall?full+"-compact":full;
     const [width,height]=sizes[shot];
-    const description=scenes(this.locale)[id];
+    const description=scenes(this.locale,!!useSmall)[id];
     return this.illustration(id, description, width, height,
       () => this.asset(this.shot(id)+(useSmall?"-compact":"")), note);
   }
@@ -756,8 +764,8 @@ class CaffoldSite extends LitElement {
     const checks=["codex","claude","grok","agy","copilot login",
       t(localeCopy.museVersions),"goose --version"];
     return html`<table class="cli"><thead><tr><th>${t(localeCopy.agent)}</th><th>${t(localeCopy.minimum)}</th><th>${t(localeCopy.onHost)}</th></tr></thead>
-      <tbody>${agents.map((a,i)=>html`<tr>
-        <th scope="row"><bdi>${a}</bdi></th><td><bdi>${versions[i]}</bdi></td>
+      <tbody>${Object.entries(agentNames).map(([id,a],i)=>html`<tr>
+        <th scope="row"><a data-hint href=${this.url("docs/agent-setup")+"#"+id}><bdi>${a}</bdi></a></th><td><bdi>${versions[i]}</bdi></td>
         <td><bdi>${checks[i]}</bdi><small>${settings} ${this.locale==="ar"?"←":"→"} <bdi>${a==="Claude Code"?"Claude":a}</bdi></small></td>
       </tr>`)}</tbody></table>`;
   }
@@ -765,15 +773,8 @@ class CaffoldSite extends LitElement {
   private rail(page: "features" | "use-cases" | "docs") {
     const { nav, t, features, cases: stories } = this.copy;
     const isDocs = page === "docs";
-    const selected = this.path.split("/")[1] ?? (isDocs ? "bots" : "pm");
-    const term = this.filter.toLowerCase().trim();
-    const matches = (text:string) => text.toLowerCase().includes(term);
-    const filtered = this.docs.flatMap(doc => {
-      if (!term || matches(doc.group) || matches(doc.title)) return [{...doc, hash:""}];
-      const hit = doc.sections.find(s => [s.title, s.body, s.prompt ?? "",
-        ...(s.details ?? []), ...(s.steps ?? []), ...(s.commands ?? [])].some(matches));
-      return hit ? [{...doc, hash:"#"+hit.id}] : [];
-    });
+    const selected = this.path.split("/")[1] ?? (isDocs ? this.docs[0].id : "pm");
+    const filtered = isDocs ? this.filteredDocs() : [];
     const current = page === "features" ? (features.find(f=>f.id === this.section) ?? features[0]).name :
       isDocs ? (this.docs.find(doc=>doc.id === selected) ?? this.docs[0]).title :
         (stories.find(story=>story.id === selected) ?? stories[0]).title;
@@ -950,14 +951,21 @@ class CaffoldSite extends LitElement {
     </div>`;
   }
 
+  private filteredDocs() {
+    const term = this.filter.trim().toLocaleLowerCase(this.locale);
+    const matches = (text:string) => text.toLocaleLowerCase(this.locale).includes(term);
+    return this.docs.flatMap(doc => {
+      if (!term || matches(doc.group) || matches(doc.title)) return [{...doc, hash:""}];
+      const sections = doc.sections.filter(s => [s.title, s.body, s.prompt ?? "",
+        ...(s.details ?? []), ...(s.steps ?? []), ...(s.commands ?? [])].some(matches));
+      return sections.length ? [{...doc, sections, hash:"#"+sections[0].id}] : [];
+    });
+  }
+
   private docIndex() {
     const {nav,t} = this.copy;
-    const term = this.filter.trim().toLocaleLowerCase(this.locale);
-    const results = this.docs.map(doc => ({...doc, sections:doc.sections.filter(section =>
-      [doc.group, doc.title, section.title, section.body, section.prompt ?? "",
-        ...section.details ?? [], ...section.steps ?? [], ...section.commands ?? []]
-        .some(text => text.toLocaleLowerCase(this.locale).includes(term)))
-    })).filter(doc => doc.sections.length);
+    const term = this.filter.trim();
+    const results = this.filteredDocs();
     const trouble = this.docs.find(d => d.id === "troubleshooting")!;
     return html`<div class="shell directory" data-index="docs">
       <p class="eyebrow">${nav.docs}</p>
@@ -970,8 +978,8 @@ class CaffoldSite extends LitElement {
           ${this.anchor("docs/host",t(indexCopy.browserAccess),"inline","#install")}
           ${this.docLink("devices#connect")}
           ${this.docLink("devices#manage")}
-          ${this.anchor("docs/agents",t(indexCopy.permissions),"inline","#permissions")}
-          ${this.docLink("agents#decides")}
+          ${this.docLink("permissions")}
+          ${this.docLink("permissions#decides")}
           ${this.anchor("docs/updates",t(indexCopy.backup),"inline","#backup")}
           ${this.docLink("updates#recovery")}
         </section>
@@ -983,10 +991,12 @@ class CaffoldSite extends LitElement {
       <h2>${term ? t(indexCopy.lookup) : t(indexCopy.guide)}</h2>
       ${results.length ? nothing : html`<p role="status">${t(localeCopy.noResults)}</p>`}
       <div class="doc-list">
-        ${results.map(doc => html`<section>
-          <h3>${this.anchor("docs/"+doc.id, doc.title, "inline")}</h3>
-          <div>${doc.sections.map(s => this.anchor("docs/"+doc.id, s.title, "", "#"+s.id))}</div>
-        </section>`)}
+        ${results.map((doc,i) => html`
+          ${results[i-1]?.group !== doc.group ? html`<h3>${doc.group}</h3>` : nothing}
+          <section>
+            <h4>${this.anchor("docs/"+doc.id, doc.title, "inline")}</h4>
+            <div>${doc.sections.map(s => this.anchor("docs/"+doc.id, s.title, "", "#"+s.id))}</div>
+          </section>`)}
       </div>
     </div>`;
   }
@@ -1198,7 +1208,7 @@ class CaffoldSite extends LitElement {
           key==="weekly"?html`${this.ask(story.to,prompts.sample)}${step(1)}`:nothing}
         ${key==="gathering"?this.ask(story.to,t(localeCopy.shoppingReply)):nothing}
         ${key==="gathering" || key==="weekly"?html`<p>${guide.finish[key]}</p>`:nothing}
-        ${key==="mobile"?html`${this.scene("desktop-result")}<div class="links">${this.anchor("docs/development",t(localeCopy.definition),"inline","#symbols")}${this.anchor("docs/agents",t(localeCopy.browserSetup),"inline","#browser")}</div>`:nothing}
+        ${key==="mobile"?html`${this.scene("desktop-result")}<div class="links">${this.anchor("docs/development",t(localeCopy.definition),"inline","#symbols")}${this.anchor("docs/permissions",t(localeCopy.browserSetup),"inline","#browser")}</div>`:nothing}
         ${key==="parallel" || key==="mobile" ? this.ask(pm.to,guide.finish[key]) : nothing}
         ${this.scene(outcome[key])}
         <section class="decision">
@@ -1279,7 +1289,7 @@ class CaffoldSite extends LitElement {
     const doc = this.docs.find(item => item.id === id) ?? this.docs[0];
     const prev = this.docs[this.docs.indexOf(doc)-1];
     const next = this.docs[this.docs.indexOf(doc)+1];
-    const related:Record<string,string>={schedules:"weekly",notes:"gathering",devices:"mobile",worktrees:"parallel",development:"mobile",agents:"parallel",keyboard:"parallel",input:"mobile","voice-chat":"walk",tasks:"parallel"};
+    const related:Record<string,string>={schedules:"weekly",notes:"gathering",devices:"mobile",worktrees:"parallel",development:"mobile",agents:"parallel","agent-setup":"parallel",permissions:"mobile",keyboard:"parallel",input:"mobile","voice-chat":"walk",tasks:"parallel"};
     const example=this.copy.cases.find(s=>s.id===(related[doc.id]??"pm"))!;
     return html`<div class="shell layout manual">
       ${this.rail("docs")}
@@ -1299,7 +1309,8 @@ class CaffoldSite extends LitElement {
           ${section.id === "cli" ? this.versions() : nothing}
           ${section.id === "backup" ? html`<code dir="ltr">macOS · ~/Library/Application Support/Caffold/data<br>Linux · ~/.caffold</code>` : nothing}
           ${section.prompt && section.id!=="close" ? this.ask(section.recipient ?? this.copy.prompts.bot, section.prompt) : nothing}
-          ${"image" in section && section.image ? this.scene(section.image) : nothing}
+          ${section.image && section.comparison ? html`<div class="pair">${this.scene(section.image)}${this.scene(section.comparison)}</div>`
+            : section.image ? this.scene(section.image) : nothing}
           ${section.related ? html`<div class="links">${section.related.map(link=>this.docLink(link))}</div>` : nothing}
           ${doc.id==="troubleshooting" && section.id==="report" ? html`<a data-hint class="inline" href=${repo+"/issues"}>GitHub Issues ${icon("arrow-up-right")}</a>` : nothing}
           ${doc.id==="tasks" && section.id==="start" ? this.anchor("get-started",nav["get-started"],"inline","#first-task") : nothing}
@@ -1321,7 +1332,8 @@ class CaffoldSite extends LitElement {
     const pictureFor = (version: string) => (scene: string, alt: string, width: number, height: number) =>
       this.illustration(scene, alt, width, height, () =>
         `${assetRoot}releases/${version}/${scene}/${this.locale}-${this.palette}.webp`);
-    const accessPicture = pictureFor(latest.version);
+    const patchPicture = pictureFor(latest.version);
+    const accessPicture = pictureFor(accessRelease.version);
     const voicePicture = pictureFor(voiceRelease.version);
     // The three preview descriptions wrap to different heights by language.
     const previewHeights: Partial<Record<Locale, number>> = { en:439, ko:419, "zh-Hant":419, "zh-Hans":398, ar:398 };
@@ -1332,7 +1344,18 @@ class CaffoldSite extends LitElement {
     const boardHeight = ["en","ko","ja","zh-Hans","zh-Hant"].includes(this.locale) ? 1332 : 1668;
     const releases = [
       {
-        ...latest, title:t(accessNotes.title), summary:t(accessNotes.summary),
+        ...latest, title:t(patchNotes.title), summary:t(patchNotes.summary),
+        notice:nothing,
+        sections: [
+          {id:"v0-40-1-improvements", label:t(patchNotes.improvements), body:html`
+            ${noteList(t(patchNotes.automatic),t(patchNotes.keys),t(patchNotes.task),t(patchNotes.icons),t(patchNotes.month))}
+            ${patchPicture("calendar",t(patchNotes.calendarAlt),424,646)}`},
+          {id:"v0-40-1-bug-fixes", label:t(patchNotes.fixes), body:html`
+            ${noteList(t(patchNotes.badges),t(patchNotes.links),t(patchNotes.goose),t(patchNotes.review),t(patchNotes.phone))}`},
+        ],
+      },
+      {
+        ...accessRelease, title:t(accessNotes.title), summary:t(accessNotes.summary),
         notice:nothing,
         sections: [
           {id:"device-authentication", label:t(accessNotes.access), body:html`
@@ -1519,7 +1542,7 @@ class CaffoldSite extends LitElement {
         ${project(repo, "Caffold", t(localeCopy.footerProductDescription))}
         ${project(websiteRepo, t(localeCopy.footerWebsite), t(localeCopy.footerWebsiteDescription))}
       </div>
-      <button data-hint aria-haspopup="dialog" aria-controls="shortcuts" @click=${this.toggleHelp}>${icon("keyboard")} ${t(localeCopy.shortcuts)} ${this.hints ? html`<kbd>?</kbd>` : nothing}</button>
+      <button data-hint aria-haspopup="dialog" aria-controls="shortcut-help" @click=${this.toggleHelp}>${icon("keyboard")} ${t(localeCopy.shortcuts)} ${this.hints ? html`<kbd>?</kbd>` : nothing}</button>
     </footer>`;
   }
 

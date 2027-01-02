@@ -149,6 +149,8 @@ export async function navigation(browser, base, shots) {
             await wait("article .decision");
           } else {
             assert.equal(await index.locator(".doc-list section").count(),manual(lang).length);
+            assert.deepEqual(await index.locator(".doc-list h3").allTextContents(),
+              [...new Set(manual(lang).map(doc=>doc.group))]);
             await index.locator("input").fill("--allow-workspace-trust");
             await index.locator("a[href$='#muse']").click();
             await wait(".manual #muse");

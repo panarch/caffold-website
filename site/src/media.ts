@@ -1,6 +1,6 @@
 import type { DisplayLocale } from "./locales.js";
 
-// Filenames from the approved v5 mp4.json. No manifest request at runtime.
+// Filenames from the approved v6 mp4.json. No manifest request at runtime.
 const files = {
   "en": { light: "caffold-en-light.mp4", dark: "caffold-en-dark.mp4" },
   "ko": { light: "caffold-ko-light.mp4", dark: "caffold-ko-dark.mp4" },
@@ -21,6 +21,6 @@ export const film = {
     return `https://cdn.caffold.dev/walk/v2/the-third-star-${locale}.mp4`;
   },
   src(locale: DisplayLocale, theme: "light" | "dark") {
-    return "https://cdn.caffold.dev/intro/v5/" + files[locale][theme];
+    return "https://cdn.caffold.dev/intro/v6/" + files[locale][theme];
   },
 };

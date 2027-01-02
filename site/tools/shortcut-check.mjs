@@ -5,7 +5,7 @@ export async function shortcuts(browser, base) {
   const page=await browser.newPage({viewport:{width:1345,height:900}});
   page.setDefaultTimeout(4000);
   const press=k=>page.keyboard.press(k);
-  const help=page.locator("#shortcuts");
+  const help=page.locator("#shortcut-help");
   const hud=page.locator(".scroll-outline");
   const go=async url=>{
     await page.goto(base+url);
@@ -13,7 +13,7 @@ export async function shortcuts(browser, base) {
     await page.evaluate(()=>document.fonts.ready);
   };
   const focused=s=>page.waitForFunction(s=>document.activeElement.matches(s),s);
-  const closed=async()=>assert.equal(await page.locator("#shortcuts[open]").count(),0);
+  const closed=async()=>assert.equal(await page.locator("#shortcut-help[open]").count(),0);
   const selectPage=async()=>{
     const choices=page.locator(".scroll-choice");
     assert.equal(await choices.count(),2);
@@ -44,6 +44,16 @@ export async function shortcuts(browser, base) {
       await closed();
       await focused(".brand");
     }
+    await page.setViewportSize({width:320,height:740});
+    await go("/ko/docs/keyboard/#shortcuts");
+    assert.equal(await page.locator("#shortcuts").count(),1);
+    assert(await page.locator("h2#shortcuts").isVisible());
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await press("?");
+    await help.waitFor();
+    await press("Escape");
+    await closed();
+    assert.equal(new URL(page.url()).hash,"#shortcuts");
     await page.setViewportSize({width:2400,height:960});
     for(const lang of ["en","ar"]){
       await go("/"+lang+"/changelog/");

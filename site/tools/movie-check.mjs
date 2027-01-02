@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {languages} from "../.build/app/content.js";
+import {content,languages} from "../.build/app/content.js";
 import {film} from "../.build/app/media.js";
 import {copy as home} from "../src/main.locale.ts";
 import {copy as walk} from "../src/walk.locale.ts";
@@ -33,13 +33,13 @@ export async function checkFilmSelection(browser, base) {
     if (r.url().startsWith("http") && (!r.url().startsWith(base+"/") || /\.(?:mp4|json)$/.test(r.url()))) requests.push(r.url());
   });
   const video=page.locator("#movie video");
-  async function checkPlayback(expected,theme,title,trigger="#play",destinations=[]) {
+  async function checkPlayback(expected,theme,title,destinations=[]) {
     await page.emulateMedia({colorScheme:theme});
     await page.waitForFunction(mode=>document.documentElement.dataset.theme===mode,theme);
     assert.equal(await video.getAttribute("preload"),"none");
     assert.equal(await video.getAttribute("src"),null);
     assert.deepEqual(requests,[]);
-    await page.click(trigger);
+    await page.click("#play");
     await page.waitForSelector("#movie [role=alert]");
     assert.equal(await page.locator("#movie strong").innerText(),title);
     assert.deepEqual(await page.locator("#movie a").evaluateAll(links=>links.map(a=>a.href)),destinations);
@@ -63,7 +63,7 @@ export async function checkFilmSelection(browser, base) {
     assert.equal(await video.getAttribute("src"),expected);
     await page.keyboard.press("Escape");
     await page.waitForFunction(()=>!document.querySelector("#movie video").hasAttribute("src"));
-    assert(await page.locator(trigger).evaluate(el=>document.activeElement===el));
+    assert(await page.locator("#play").evaluate(el=>document.activeElement===el));
     assert.deepEqual([...new Set(requests)],[expected]);
     requests.length=0;
   }
@@ -72,21 +72,26 @@ export async function checkFilmSelection(browser, base) {
       const root=base+"/"+lang+"/";
       await page.goto(root);
       await checkPoster(page,lang);
+      const badge=page.locator(".intro > .release");
+      assert.equal(await badge.getAttribute("href"),"/"+lang+"/changelog/");
+      const version=await badge.locator("bdi").textContent();
+      assert.match(version,/^v\d+\.\d+\.\d+$/);
+      assert.equal((await badge.textContent()).trim(),version+" "+content(lang).nav.changelog);
+      assert.equal(await page.locator(".intro button").count(),0);
+
       const story="https://cdn.caffold.dev/walk/v2/the-third-star-"+lang+".mp4";
-      const project=root+"use-cases/walk/#project";
       const feature=root+"features/#voice-chat";
       assert.equal(film.walk(lang),story);
       for(const theme of ["light","dark"]){
         if(theme==="dark") await page.setViewportSize({width:480,height:758});
-        await checkPlayback(story,theme,walk.film[lang],"#play-walk",[project,feature]);
-        const expected="https://cdn.caffold.dev/intro/v5/caffold-"+lang+"-"+theme+".mp4";
+        const expected="https://cdn.caffold.dev/intro/v6/caffold-"+lang+"-"+theme+".mp4";
         assert.equal(film.src(lang,theme),expected);
         await checkPlayback(expected,theme,home.videoTitle[lang]);
       }
       await page.goto(root+"use-cases/walk/");
       assert.equal(await video.getAttribute("crossorigin"),null);
       assert.equal(await video.locator("track").count(),0);
-      for(const theme of ["light","dark"]) await checkPlayback(story,theme,walk.film[lang],"#play",[feature]);
+      for(const theme of ["light","dark"]) await checkPlayback(story,theme,walk.film[lang],[feature]);
     }
     console.log(browser.browserType().name(),languages.length,"languages, intro and walk playback URLs, lazy selection, theme lock and cleanup OK");
   } finally { await page.close(); }

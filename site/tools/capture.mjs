@@ -189,6 +189,7 @@ async function still(page,name,waitText) {
     if(!responsive.has(name))return
     const view={
       'weekly-report':[410,794],shopping:[410,750],'pm-choice':[410,794], 'pm-report':[410,780],history:[410,783],
+      'task-new':[410,610],
       'source-package':[410,332],'diff-homepage':[410,420],'diff-translation':[410,340],
       'diff-readme':[612,350],'bot-files':[410,400],subscriptions:[410,390],
     }[name]??[410,650]
@@ -367,6 +368,7 @@ async function captureIntro(browser,url){
   await json(/\/api\/tasks(?:\?|$)/,activeTaskProjection([]))
   await page.goto('/tasks/new?cwd='+project)
   const form=page.locator('.task-new-form')
+  await expect(page.locator('.task-examples p').last()).toBeVisible()
   await form.locator('textarea[name="prompt"]').fill(tr(contentCopy.firstPrompt))
   await still(page,'task-new')
   await form.locator('.task-model-button').click()
@@ -663,6 +665,10 @@ async function calendar(browser,url){
   await page.goto('/bots/calendar')
   await expect(page.locator('caffold-schedule-calendar')).toContainText(schedule.name)
   await still(page,'calendar')
+  await page.setViewportSize({width:410,height:760})
+  await page.locator('caffold-month-picker .trigger').click()
+  await expect(page.locator('caffold-month-picker .months')).toBeVisible()
+  await still(page,'calendar-compact')
   await page.context().close()
 }
 async function pullRequest(browser,url){
@@ -828,6 +834,28 @@ async function results(browser,url){
     await page.context().close()
   }
 }
+async function approval(browser,url) {
+  const {page,json}=await openPage(browser,url,{width:1040,height:700})
+  const data=detail(home,[user(tr(fixtureCopy.checkPlayback))])
+  data.events.pop()
+  data.events.push(
+    event('decision','approval_resolved',-4000,{
+      turnId:'turn1',approvalId:'test',targetItemId:'playback',outcome:'allow',
+      reviewed:{provider:'Jev',concern:0.02,allows:true},
+    }),
+    event('command','command_execution',-3000,{
+      turnId:'turn1',itemId:'playback',cwd:project,command:'npx playwright test tests/playback.spec.ts',
+      status:'completed',exitCode:0,durationMs:1800,output:'Running 6 tests using 1 worker\n\n  6 passed (1.8s)',
+    }),
+  )
+  await openTask(page,json,data)
+  await page.locator('.task-command-summary-action').click()
+  await expect(page.locator('caffold-command-dialog dd').filter({hasText:'Jev'})).toBeVisible()
+  await still(page,'command-approval')
+  await page.setViewportSize({width:410,height:760})
+  await still(page,'command-approval-compact')
+  await page.context().close()
+}
 // Keep recovery captures independent of account and notification setup.
 async function help(browser,url) {
   await helpScreens(browser,url,false)
@@ -846,8 +874,7 @@ async function helpScreens(browser,url,small) {
     language:'typescript',languageName:'TypeScript/JavaScript',serverName:'typescript-language-server',state:'ready',memoryBytes,
   }]})
   await json('**/api/decision-model/settings',{
-    selected:'jev',criteria:'',jev:{keyConfigured:true,lastCheck:{ok:true,message:null}},
-    openai:{keyConfigured:false,lastCheck:null},
+    selected:'jev',criteria:'',jev:{keyConfigured:true},openai:{keyConfigured:false},
   })
   const registeredAt=Math.floor(now/1000)-86400
   await json('**/api/auth/devices',[
@@ -909,7 +936,7 @@ async function helpScreens(browser,url,small) {
 }
 import {manualGroups} from './manual.mjs'
 const extras=await manualGroups({emitTaskDetailBootstrap,frontend,openPage,openTask,still,detail,user,bot,home,project,cast,activeListTask,now,event,expect})
-const groups={...(locale==='en'?{manual:async (...args)=>{for(const run of Object.values(extras))await run(...args)}}:extras),walk,calls,dictation,switcher,help,results,boards,menus,projectScenes,onboarding,delivery,planning,development,zones,calendar,actions,resources,evidence,closed,narrow,pullRequest,share:(browser,url)=>board(browser,url,'share')}
+const groups={...(locale==='en'?{manual:async (...args)=>{for(const run of Object.values(extras))await run(...args)}}:extras),walk,calls,dictation,switcher,help,approval,results,boards,menus,projectScenes,onboarding,delivery,planning,development,zones,calendar,actions,resources,evidence,closed,narrow,pullRequest,share:(browser,url)=>board(browser,url,'share')}
 
 const port = await selectPlaywrightServerPort('PORT', {})
 const origin = 'http://127.0.0.1:' + port

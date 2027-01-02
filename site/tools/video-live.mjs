@@ -6,7 +6,8 @@ import {film} from "../.build/app/media.js";
 import {preview} from "./serve.mjs";
 import {checkFullscreen} from "./movie-check.mjs";
 
-async function playFilm(browser, url, src, duration, theme, mobile, name, trigger="#play") {
+async function playFilm(browser, url, src, duration, theme, mobile, name) {
+  const trigger="#play";
   const page=await browser.newPage({
     viewport:mobile ? {width:390,height:844} : {width:1440,height:900},
     colorScheme:theme, hasTouch:mobile, isMobile:mobile,
@@ -65,7 +66,7 @@ async function playFilm(browser, url, src, duration, theme, mobile, name, trigge
         v.networkState===v.NETWORK_EMPTY && document.activeElement.matches(selector);
     },trigger);
     if (await page.locator(".poster").count()) {
-      assert.equal(await page.locator(".poster").evaluate(p=>p.hasAttribute("data-played")),trigger==="#play");
+      assert.equal(await page.locator(".poster").evaluate(p=>p.hasAttribute("data-played")),true);
     }
     assert.deepEqual([...new Set(requests)],[src]);
     assert(responses.some(status=>status===206 || status===200));
@@ -93,7 +94,6 @@ if(import.meta.main){
         const lang=mobile?"zh-Hant":"ko";
         const theme=mobile?"dark":"light";
         await playIntro(b,base,lang,theme,mobile);
-        await playFilm(b,base+"/"+lang+"/",film.walk(lang),49,theme,mobile,"release-"+lang,"#play-walk");
         await playWalk(b,base,lang,theme,mobile);
       } finally { await b.close(); }
     }

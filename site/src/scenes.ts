@@ -2,7 +2,7 @@ import { copy as walk } from "./walk.locale.js";
 import { copy as localeCopy } from "./scenes.locale.js";
 import { translator, type DisplayLocale as Locale } from "./locales.js";
 
-export function scenes(locale:Locale):Record<string,string> {
+export function scenes(locale:Locale, compact=false):Record<string,string> {
   const t = translator(locale);
   return {
     "walk-chat":t(walk.chatAlt),
@@ -32,6 +32,7 @@ export function scenes(locale:Locale):Record<string,string> {
     "section-detail":t(localeCopy.sectionDetail),
     "current-plan-checklist":t(localeCopy.plan),
     "approval-card":t(localeCopy.approval),
+    "command-approval":t(localeCopy.commandApproval),
     "settings-copilot":t(localeCopy.account),
     "settings-goose":t(localeCopy.goose),
     "settings-previews":t(localeCopy.previews),
@@ -51,7 +52,7 @@ export function scenes(locale:Locale):Record<string,string> {
     "source-package":t(localeCopy.packageScript),
     "bot-files":t(localeCopy.brief),
     "history":t(localeCopy.history),
-    "calendar":t(localeCopy.calendar),
+    "calendar":compact?t(localeCopy.calendarPicker):t(localeCopy.calendar),
     "automation":t(localeCopy.automation),
     "closed":t(localeCopy.closedIssue),
     "subscriptions":t(localeCopy.subscriptions),

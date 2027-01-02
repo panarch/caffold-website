@@ -27,7 +27,7 @@ let choices: Surface[] = [];
 
 // Shortcut help can sit above a still-open menu or preview.
 export function activePanel() {
-  return document.querySelector<HTMLDialogElement>("#shortcuts[open]") ??
+  return document.querySelector<HTMLDialogElement>("#shortcut-help[open]") ??
     document.querySelector<HTMLDialogElement>("caffold-site dialog[open]");
 }
 

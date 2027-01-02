@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/caffold/caffold.git",
   "commits": {
-    "site": "b0c0f9ba2fc4af72a31379dcd637949c4719ce65",
+    "site": "581b74ef66336ccf88d42267e82955c0ce705cbc",
     "intro": "47ff7e59922b7264cf7d15931625eb0119e61f53",
     "walk": "d1ce4dadb33c87f76bea2f4e56e800a83eb7eb8b"
   },
-  "readyFor": "v0.40.0"
+  "readyFor": "v0.40.1"
 }
